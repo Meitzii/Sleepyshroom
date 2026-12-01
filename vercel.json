@@ -166,7 +166,7 @@
       "destination": "/api/admin/store?route=faqs"
     },
     {
-      "source": "/((?!assets/|wallpapers/|images/|uploads/|src/|api/).*)",
+      "source": "/((?!_vercel/|assets/|wallpapers/|images/|uploads/|src/|api/).*)",
       "destination": "/index.html"
     }
   ]

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { ShopProvider, useShop } from './context/ShopContext.tsx';
 import { Header } from './components/Header.tsx';
 import { MobileNavDrawer } from './components/MobileNavDrawer.tsx';
@@ -149,6 +150,7 @@ export default function App() {
   return (
     <ShopProvider>
       <MainLayout />
+      <Analytics />
     </ShopProvider>
   );
 }
