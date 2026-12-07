@@ -3,7 +3,10 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
 
 export const HeroSection: React.FC = () => {
-  const { navigateTo, commissionSettings } = useShop();
+  const { navigateTo, commissionSettings, settings } = useShop();
+
+  const defaultHeroImage = '/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg';
+  const heroImageSrc = settings?.heroImage?.trim() || defaultHeroImage;
 
   const statusLabel =
     commissionSettings?.availabilityStatus === 'open'
@@ -79,8 +82,15 @@ export const HeroSection: React.FC = () => {
             <div className="p-2.5 bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] shadow-sm">
               <div className="rounded-2xl overflow-hidden bg-[#FAF5F0] aspect-16/10">
                 <img
-                  src="/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg"
+                  src={heroImageSrc}
                   alt="Cheumeitzii cozy desk studio illustration by Mei.tzii"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.src.endsWith('cheumeitzii_hero_studio_1796613191897.jpg')) {
+                      img.src = defaultHeroImage;
+                    }
+                  }}
                   className="w-full h-full object-cover"
                 />
               </div>

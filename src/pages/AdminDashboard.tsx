@@ -1944,11 +1944,17 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 onClick={handleSaveSettings}
-                className="px-5 py-2.5 bg-[#8B6F7A] text-[#F7F3E9] text-xs font-bold rounded-xl hover:bg-[#785E69] flex items-center gap-1.5 shadow-xs"
+                disabled={savingSettings}
+                className="px-5 py-2.5 bg-[#8B6F7A] text-[#F7F3E9] text-xs font-bold rounded-xl hover:bg-[#785E69] flex items-center gap-1.5 shadow-xs disabled:opacity-60 cursor-pointer"
               >
-                <Save className="w-4 h-4" />
-                <span>Save Homepage Changes</span>
+                {savingSettings ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
+                <span>{savingSettings ? 'Saving...' : 'Save Homepage Changes'}</span>
               </button>
             </div>
 
@@ -2814,6 +2820,17 @@ export const AdminDashboard: React.FC = () => {
                 <p className="text-[11px] text-[#8B6F7A]/80 mt-1">
                   All messages sent via the Contact page and order alerts are forwarded here.
                 </p>
+              </div>
+
+              <div className="pt-2 max-w-md">
+                <ImageUploadField
+                  label="Homepage Hero Banner Image"
+                  helperText="Upload or paste an image URL for the main hero banner on the homepage, then click Save Website Settings."
+                  value={settings.heroImage || ''}
+                  onChange={url => setSettings({ ...settings, heroImage: url })}
+                  getToken={getFreshAdminToken}
+                  folder="hero"
+                />
               </div>
             </div>
 

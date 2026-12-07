@@ -205,7 +205,7 @@ const defaultStore: AppStore = {
     heroSupportingText: 'Welcome to Mei’s creative world — explore original character art, dreamy wallpapers, printable stationery, and custom commissions.',
     heroPrimaryBtnText: 'Explore Portfolio',
     heroSecondaryBtnText: 'Browse Shop',
-    heroImage: '/src/assets/images/hero_mushroom_cottage_1794020164209.jpg',
+    heroImage: '/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg',
     brandIntroHeading: 'A cozy creative world by Mei.',
     brandIntroText: 'Cheumeitzii (Mei.tzii) is a personal digital art studio for cute character illustrations, cozy wallpapers, printable stationery, and custom commissions.',
     showHero: true,

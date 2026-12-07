@@ -23,7 +23,7 @@ export const initialSettings: WebsiteSettings = {
   "heroSupportingText": "Welcome to Mei’s personal illustration studio. Explore original artwork, download cozy wallpapers and digital stationery, or commission a custom piece made with love.",
   "heroPrimaryBtnText": "Explore Portfolio",
   "heroSecondaryBtnText": "Visit Digital Shop",
-  "heroImage": "/src/assets/images/hero_mushroom_cottage_1794020164209.jpg",
+  "heroImage": "/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg",
   "brandIntroHeading": "A cozy creative corner by Mei ♡",
   "brandIntroText": "Cheumeitzii is Mei’s personal illustration world—a warm, dreamy space filled with cute characters, gentle digital stationery, and cozy art made to brighten your everyday screens.",
   "showHero": true,
