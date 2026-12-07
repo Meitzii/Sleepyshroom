@@ -103,14 +103,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
               size={32}
               className="transition-transform duration-300 group-hover:-rotate-6 shrink-0"
             />
-            <div className="flex items-baseline gap-1.5 leading-none">
-              <span className="font-section-serif italic font-semibold text-[25px] sm:text-[28px] text-[#26201F] tracking-[-0.02em] leading-none whitespace-nowrap">
-                Cheumeitzii
-              </span>
-              <span className="hidden lg:inline-block font-signature text-base text-[#B04E45] leading-none">
-                by Mei ♡
-              </span>
-            </div>
+            <span className="font-section-serif italic font-semibold text-[24px] sm:text-[27px] text-[#26201F] tracking-[-0.02em] leading-none whitespace-nowrap">
+              Welcome!
+            </span>
           </button>
         </div>
 
