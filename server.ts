@@ -106,6 +106,7 @@ import {
   handleAdminUpdateCommissionRequest,
   handleAdminDeleteCommissionRequest,
   handleAdminSaveCommissionPackage,
+  handleAdminDeleteCommissionPackage,
 } from './lib/portfolio-commissions-service.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1652,6 +1653,11 @@ app.post('/api/admin/commission-packages', async (req: Request, res: Response) =
 
 app.put('/api/admin/commission-packages/:id', async (req: Request, res: Response) => {
   const result = await handleAdminSaveCommissionPackage(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
+});
+
+app.delete('/api/admin/commission-packages/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminDeleteCommissionPackage(req, String(req.params.id || ''));
   res.status(result.status).json(result.body);
 });
 

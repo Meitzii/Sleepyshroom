@@ -434,6 +434,7 @@ export interface CommissionPackage {
   subtitle: string;
   description: string;
   basePrice: number;
+  priceRange?: string;
   turnaroundDays: string;
   sampleImages: string[];
   includedItems: string[];
@@ -462,6 +463,13 @@ export type CommissionStage =
   | 'declined'
   | 'cancelled';
 
+export interface CommissionAttachment {
+  id: string;
+  name: string;
+  url: string;
+  mimeType?: string;
+}
+
 export interface CommissionQueueEntry {
   id: string;
   ticketNumber: string;
@@ -485,13 +493,20 @@ export interface CommissionAdminRequest {
   preferredContact: string;
   selectedAddons: CommissionAddOn[];
   estimatedTotal: number;
+  budget?: string;
+  deadline?: string;
   characterBrief: string;
   referenceUrls?: string;
+  attachments?: CommissionAttachment[];
   stage: CommissionStage | string;
   progressPercent: number;
   paymentStatus: 'unpaid' | 'partial' | 'paid' | string;
   acceptedTerms: boolean;
   artistNotes?: string;
+  privateAdminNotes?: string;
+  completedWorkUrl?: string;
+  completedNotes?: string;
+  completedAt?: string | null;
   showInPublicQueue: boolean;
   createdAt: string;
   updatedAt: string;

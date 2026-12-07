@@ -32,6 +32,7 @@ import {
   handleAdminUpdateCommissionRequest,
   handleAdminDeleteCommissionRequest,
   handleAdminSaveCommissionPackage,
+  handleAdminDeleteCommissionPackage,
 } from '../../lib/portfolio-commissions-service.js';
 
 function firstQueryValue(value) {
@@ -374,7 +375,11 @@ export default async function handler(req, res) {
         const result = await handleAdminSaveCommissionPackage(req, id);
         return res.status(result.status).json(result.body);
       }
-      res.setHeader('Allow', 'POST, PUT, PATCH');
+      if (req.method === 'DELETE' && id) {
+        const result = await handleAdminDeleteCommissionPackage(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      res.setHeader('Allow', 'POST, PUT, PATCH, DELETE');
       return res.status(405).json({ success: false, error: 'Method not allowed' });
     } catch (err) {
       console.error('Admin commission packages error:', err);

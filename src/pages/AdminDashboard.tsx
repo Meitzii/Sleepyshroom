@@ -168,6 +168,7 @@ export const AdminDashboard: React.FC = () => {
   const [emailConfigured, setEmailConfigured] = useState(false);
   const [emailProvider, setEmailProvider] = useState<string | null>(null);
   const [emailUsingSandbox, setEmailUsingSandbox] = useState(false);
+  const [pendingCommissionCount, setPendingCommissionCount] = useState(0);
 
   // Orders section filter & search state
   const [orderFilterStatus, setOrderFilterStatus] = useState<'all' | 'paid' | 'pending' | 'refunded'>('all');
@@ -309,6 +310,16 @@ export const AdminDashboard: React.FC = () => {
       if (checkoutParsed.ok && checkoutParsed.isJson && checkoutParsed.data) setGatewayStatus(checkoutParsed.data);
 
       await fetchAdminMessages(token);
+      void fetch(`/api/admin/commissions?${bust}`, { headers: authHeaders, cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.success && Array.isArray(d.requests)) {
+            setPendingCommissionCount(
+              d.requests.filter((item: any) => String(item?.stage || '') === 'pending_review').length
+            );
+          }
+        })
+        .catch(() => {});
     } catch (err: any) {
       setErrorMessage('Failed to load admin data: ' + err.message);
     } finally {
@@ -1273,7 +1284,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>Orders ({orders.length})</span>
+            <span>Shop Orders ({orders.length})</span>
           </button>
 
           <button
@@ -1333,6 +1344,17 @@ export const AdminDashboard: React.FC = () => {
           >
             <Palette className="w-4 h-4" />
             <span>Portfolio &amp; Commissions</span>
+            {pendingCommissionCount > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${
+                  activeTab === 'portfolio_commissions'
+                    ? 'bg-[#FFFCF7] text-[#A64B3C]'
+                    : 'bg-[#A64B3C] text-[#FFFCF7]'
+                }`}
+              >
+                {pendingCommissionCount}
+              </span>
+            )}
           </button>
 
           <button
@@ -2675,6 +2697,7 @@ export const AdminDashboard: React.FC = () => {
             onNotify={triggerSaveNotification}
             onError={msg => setErrorMessage(msg)}
             onRefreshStorefront={refreshData}
+            onPendingCountChange={setPendingCommissionCount}
           />
         )}
 

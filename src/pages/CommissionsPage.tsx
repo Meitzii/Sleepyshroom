@@ -8,12 +8,14 @@ import {
   Mail,
   FileText,
   Check,
+  ImagePlus,
+  X,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
 import { parseJsonResponse } from '../utils/apiClient.ts';
-import type { CommissionPackage, CommissionQueueEntry } from '../types/index.ts';
+import type { CommissionPackage, CommissionQueueEntry, CommissionAttachment } from '../types/index.ts';
 
 function stageLabel(stage: string): { label: string; className: string } {
   switch (String(stage).toLowerCase()) {
@@ -71,6 +73,10 @@ export const CommissionsPage: React.FC = () => {
   const [preferredContact, setPreferredContact] = useState<'email' | 'instagram' | 'discord' | 'twitter'>('email');
   const [characterBrief, setCharacterBrief] = useState('');
   const [referenceUrls, setReferenceUrls] = useState('');
+  const [budget, setBudget] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [attachments, setAttachments] = useState<CommissionAttachment[]>([]);
+  const [attachmentProcessing, setAttachmentProcessing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -80,6 +86,77 @@ export const CommissionsPage: React.FC = () => {
     estimatedTotal: number;
     packageTitle: string;
   } | null>(null);
+
+  const compressReferenceImage = (file: File): Promise<CommissionAttachment> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read reference file.'));
+      reader.onload = () => {
+        const rawResult = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => reject(new Error('Unsupported image format. Please use PNG, JPG, or WebP.'));
+        img.onload = () => {
+          const maxDim = 1080;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Browser canvas unavailable.'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          resolve({
+            id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            url: compressed.length < rawResult.length ? compressed : rawResult,
+            mimeType: 'image/jpeg',
+          });
+        };
+        img.src = rawResult;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleAttachmentFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setSubmitError(null);
+    const remainingSlots = Math.max(0, 3 - attachments.length);
+    if (remainingSlots === 0) {
+      setSubmitError('You can attach up to 3 reference images (or add extra links above).');
+      return;
+    }
+    setAttachmentProcessing(true);
+    try {
+      const nextItems: CommissionAttachment[] = [];
+      for (const file of Array.from(files).slice(0, remainingSlots)) {
+        if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
+          setSubmitError('Reference attachments must be PNG, JPG, WebP, or GIF images.');
+          continue;
+        }
+        const item = await compressReferenceImage(file);
+        if (item.url.length > 900_000) {
+          setSubmitError(`"${file.name}" is too large even after compression. Please use a link or smaller image.`);
+          continue;
+        }
+        nextItems.push(item);
+      }
+      if (nextItems.length > 0) {
+        setAttachments((prev) => [...prev, ...nextItems].slice(0, 3));
+      }
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Unable to process attachment.');
+    } finally {
+      setAttachmentProcessing(false);
+    }
+  };
 
   const activePackage = useMemo(
     () => packages.find((p) => p.id === selectedPkgId) || packages[0],
@@ -149,6 +226,9 @@ export const CommissionsPage: React.FC = () => {
           preferredContact,
           characterBrief: characterBrief.trim(),
           referenceUrls: referenceUrls.trim(),
+          budget: budget.trim(),
+          deadline: deadline.trim(),
+          attachments,
           acceptedTerms: true,
         }),
       });
@@ -179,6 +259,9 @@ export const CommissionsPage: React.FC = () => {
       }
       setCharacterBrief('');
       setReferenceUrls('');
+      setBudget('');
+      setDeadline('');
+      setAttachments([]);
       setSelectedAddonIds([]);
       setAcceptedTerms(false);
       void refreshData();
@@ -304,7 +387,9 @@ export const CommissionsPage: React.FC = () => {
                               0{idx + 1} · {pkg.turnaroundDays}
                             </span>
                             <span className="text-base font-semibold text-[#A64B3C] tabular-nums">
-                              From ${Number(pkg.basePrice).toFixed(2)}
+                              {pkg.priceRange?.trim()
+                                ? pkg.priceRange.trim()
+                                : `From $${Number(pkg.basePrice).toFixed(2)}`}
                             </span>
                           </div>
                           <h3 className="font-heading font-semibold text-lg text-[#242120]">
@@ -571,6 +656,35 @@ export const CommissionsPage: React.FC = () => {
                   </div>
                 )}
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="comm-budget" className="block text-xs font-semibold text-[#242120] mb-1.5">
+                      Budget (optional)
+                    </label>
+                    <input
+                      id="comm-budget"
+                      type="text"
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                      placeholder="e.g. $25–$40 USD"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="comm-deadline" className="block text-xs font-semibold text-[#242120] mb-1.5">
+                      Target Deadline (optional)
+                    </label>
+                    <input
+                      id="comm-deadline"
+                      type="text"
+                      value={deadline}
+                      onChange={(e) => setDeadline(e.target.value)}
+                      placeholder="e.g. Dec 24 or Flexible"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label htmlFor="comm-refs" className="block text-xs font-semibold text-[#242120] mb-1.5">
                     Reference Image / Roblox Avatar Links
@@ -583,6 +697,71 @@ export const CommissionsPage: React.FC = () => {
                     placeholder="Google Drive, Toyhouse, Imgur, or Roblox profile link..."
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="comm-attachments" className="block text-xs font-semibold text-[#242120]">
+                      Reference Image Attachments (optional, up to 3)
+                    </label>
+                    {attachmentProcessing && (
+                      <span className="text-[11px] font-medium text-[#A64B3C] inline-flex items-center gap-1">
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        Optimizing...
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label
+                      htmlFor="comm-attachments"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF9F7] hover:bg-[#F2ECE6] border border-[#EAE6E1] text-xs font-semibold text-[#242120] cursor-pointer transition-colors"
+                    >
+                      <ImagePlus className="w-3.5 h-3.5 text-[#A64B3C]" />
+                      <span>Upload Reference Image</span>
+                      <input
+                        id="comm-attachments"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        multiple
+                        disabled={attachments.length >= 3 || attachmentProcessing}
+                        onChange={(e) => {
+                          void handleAttachmentFiles(e.target.files);
+                          e.target.value = '';
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                    <span className="text-[11px] text-[#6E6863]">
+                      {attachments.length}/3 attached
+                    </span>
+                  </div>
+
+                  {attachments.length > 0 && (
+                    <div className="flex flex-wrap gap-2.5 pt-1">
+                      {attachments.map((att) => (
+                        <div
+                          key={att.id}
+                          className="relative group w-20 h-20 rounded-xl overflow-hidden border border-[#EAE6E1] bg-[#FAF9F7]"
+                        >
+                          <img
+                            src={att.url}
+                            alt={att.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAttachments((prev) => prev.filter((item) => item.id !== att.id))
+                            }
+                            aria-label={`Remove ${att.name}`}
+                            className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white hover:bg-[#A64B3C] cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>
