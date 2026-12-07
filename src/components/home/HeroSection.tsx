@@ -28,19 +28,17 @@ export const HeroSection: React.FC = () => {
 
             <div className="space-y-4">
               <h1 className="font-section-serif font-medium text-4xl sm:text-5xl lg:text-[54px] text-[#26201F] tracking-[-0.02em] leading-[1.06] text-balance">
-                Dreamy illustrations, digital goods &amp; custom worlds.
+                Welcome to my little shop!
               </h1>
               <p className="text-[15px] sm:text-base text-[#5C5350] font-normal leading-relaxed max-w-lg">
-                Welcome to <span className="font-signature text-xl text-[#B04E45] leading-none">Mei&apos;s</span> creative
-                studio—collect cozy desktop &amp; mobile wallpapers and digital stationery, or
-                commission custom character art.
+                A little shop filled with cozy wallpapers, stationery, and illustrations
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => navigateTo('shop')}
+                onClick={() => navigateTo('collections')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#B04E45] hover:bg-[#913D36] active:scale-98 text-[#FFFFFF] text-sm font-semibold rounded-2xl transition-all cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <span>Browse Shop</span>
@@ -65,8 +63,6 @@ export const HeroSection: React.FC = () => {
             </div>
 
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#7A6F6B]">
-              <span>Instant digital delivery</span>
-              <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => navigateTo('commissions')}

@@ -154,7 +154,7 @@ export const CartDrawer: React.FC = () => {
               <button
                 onClick={() => {
                   setIsCartOpen(false);
-                  navigateTo('shop');
+                  navigateTo('collections');
                 }}
                 className="px-6 py-2.5 bg-[#B04E45] text-[#FFFFFF] rounded-2xl text-xs font-bold hover:bg-[#913D36] transition-all shadow-xs cursor-pointer"
               >

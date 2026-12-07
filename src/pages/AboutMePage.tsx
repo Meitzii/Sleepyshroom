@@ -79,7 +79,7 @@ export const AboutMePage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <button
             type="button"
-            onClick={() => navigateTo('shop')}
+            onClick={() => navigateTo('collections')}
             className="group text-left bg-[#FAF5F0] rounded-3xl p-6 border border-[#EAE1DA] hover:bg-[#FCF5E8] hover:shadow-md transition-all cursor-pointer space-y-3"
           >
             <div className="w-10 h-10 rounded-2xl bg-[#FFFFFF] border border-[#EAE1DA] flex items-center justify-center text-[#B04E45]">
@@ -132,7 +132,7 @@ export const AboutMePage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => navigateTo('shop')}
+              onClick={() => navigateTo('collections')}
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#B04E45] hover:bg-[#913D36] text-[#FFFFFF] text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-all cursor-pointer"
             >
               <span>Browse Digital Shop</span>

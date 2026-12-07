@@ -17,7 +17,6 @@ import { SeoManager } from './components/common/SeoManager.tsx';
 import { Footer } from './components/Footer.tsx';
 
 // Page components
-import { ShopPage } from './pages/ShopPage.tsx';
 import { CommissionsPage } from './pages/CommissionsPage.tsx';
 import { DigitalShopTermsPage } from './pages/DigitalShopTermsPage.tsx';
 import { CommissionTermsPage } from './pages/CommissionTermsPage.tsx';
@@ -90,8 +89,6 @@ const MainLayout: React.FC = () => {
             )}
           </>
         )}
-
-        {activeView === 'shop' && <ShopPage />}
 
         {activeView === 'commissions' && <CommissionsPage />}
 

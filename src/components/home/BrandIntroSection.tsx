@@ -64,13 +64,6 @@ export const BrandIntroSection: React.FC = () => {
             <span>About Cheumeitzii</span>
             <ArrowRight className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => navigateTo('shop')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#26201F] bg-[#FFFFFF] hover:bg-[#FDF1EE] border border-[#EAE1DA] rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <span>Visit Digital Shop</span>
-          </button>
         </div>
       </div>
     </section>

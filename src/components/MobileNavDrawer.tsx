@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   BookOpen,
   Palette,
-  ShoppingBag,
   Brush,
   Clock,
   Scale,
@@ -102,15 +101,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
           <button
             type="button"
-            onClick={() => handleNav('shop')}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
-          >
-            <ShoppingBag className="w-4 h-4 text-[#A64B3C]" />
-            <span>Shop Overview</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => handleNav('collections')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
@@ -156,7 +146,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
           <button
             type="button"
-            onClick={() => handleNav('shop', 'freebies')}
+            onClick={() => handleNav('collections', 'free=true')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#A64B3C] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#A64B3C]" />
@@ -184,15 +174,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
           >
             <Clock className="w-4 h-4 text-[#777777]" />
             <span>Commission Queue</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNav('commission-terms')}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
-          >
-            <Scale className="w-4 h-4 text-[#777777]" />
-            <span>Commission Terms of Service</span>
           </button>
 
           {/* Policies & Support */}

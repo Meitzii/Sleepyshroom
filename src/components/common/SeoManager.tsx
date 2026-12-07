@@ -81,17 +81,12 @@ export const SeoManager: React.FC = () => {
               item:
                 prod.productType === 'stationery'
                   ? `${baseUrl}/collections/digital-stationery`
-                  : `${baseUrl}/#shop`,
+                  : `${baseUrl}/wallpaper-collections`,
             },
             { '@type': 'ListItem', position: 3, name: prod.title, item: canonical },
           ],
         };
       }
-    } else if (activeView === 'shop') {
-      title = 'Digital Shop — Wallpapers, Prints & Stationery | Cheumeitzii';
-      description =
-        'Shop desktop, mobile & tablet wallpapers, digital illustrations, printable art, bundles, digital stationery, and freebies by Cheumeitzii.';
-      canonical = `${baseUrl}/#shop`;
     } else if (activeView === 'commissions') {
       title =
         viewParam === 'queue'

@@ -271,6 +271,15 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           param = window.location.search.slice(1);
         }
       }
+      if (view === 'shop') {
+        if (param?.toLowerCase() === 'freebies') {
+          view = 'collections';
+          param = 'free=true';
+        } else {
+          view = 'home';
+          param = null;
+        }
+      }
       if (view === 'explore') view = 'about';
       if (view === 'services') view = 'commissions';
       if (view === 'privacy') view = 'privacy-policy';
@@ -295,6 +304,15 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const navigateTo = (view: string, param: string | null = null) => {
+    if (view === 'shop') {
+      if (param?.toLowerCase() === 'freebies') {
+        view = 'collections';
+        param = 'free=true';
+      } else {
+        view = 'home';
+        param = null;
+      }
+    }
     const normalizedParam =
       view === 'collections' && param?.toLowerCase() === 'wallpaper-collections' ? null : param;
 

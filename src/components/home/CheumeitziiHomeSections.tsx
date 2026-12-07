@@ -53,7 +53,7 @@ export const FeaturedShopProductsSection: React.FC = () => {
   return (
     <section className="py-14 sm:py-18 bg-[#FFFDFB] border-b border-[#EAE1DA]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div>
           <SectionHeading
             as="h2"
             size="md"
@@ -62,15 +62,6 @@ export const FeaturedShopProductsSection: React.FC = () => {
           >
             Digital Shop
           </SectionHeading>
-
-          <button
-            type="button"
-            onClick={() => navigateTo('shop')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B04E45] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <span>Open Digital Shop</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Clean Segmented Tabs for Quick Home Browsing */}

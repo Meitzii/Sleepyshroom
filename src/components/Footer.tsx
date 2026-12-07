@@ -117,15 +117,6 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('shop')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Shop Overview
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   onClick={() => navigateTo('collections')}
                   className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
@@ -166,15 +157,6 @@ export const Footer: React.FC = () => {
                   className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
                   Commission Queue
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('commission-terms')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Commission Terms of Service
                 </button>
               </li>
             </ul>
