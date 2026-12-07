@@ -10,6 +10,8 @@ import {
   Check,
   ImagePlus,
   X,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
@@ -28,7 +30,7 @@ function stageLabel(stage: string): { label: string; className: string } {
     case 'accepted':
       return { label: 'Accepted in Queue', className: 'bg-sky-50 text-sky-800 border-sky-200' };
     default:
-      return { label: 'Pending Review', className: 'bg-[#F6F4F1] text-[#5A5450] border-[#EAE6E1]' };
+      return { label: 'Pending Review', className: 'bg-[#FCF3E2] text-[#5C5350] border-[#EADCC8]' };
   }
 }
 
@@ -63,17 +65,14 @@ export const CommissionsPage: React.FC = () => {
     }
   }, [viewParam]);
 
-  const [selectedPkgId, setSelectedPkgId] = useState<string>(
-    commissionPackages[0]?.id || 'comm-chibi-ych'
-  );
+  const [selectedPkgId, setSelectedPkgId] = useState<string>('');
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [clientName, setClientName] = useState(user?.name || '');
   const [clientEmail, setClientEmail] = useState(user?.email || '');
   const [clientHandle, setClientHandle] = useState('');
-  const [preferredContact, setPreferredContact] = useState<'email' | 'instagram' | 'discord' | 'twitter'>('email');
+  const [preferredContact, setPreferredContact] = useState<'discord' | 'email' | 'instagram'>('discord');
   const [characterBrief, setCharacterBrief] = useState('');
   const [referenceUrls, setReferenceUrls] = useState('');
-  const [budget, setBudget] = useState('');
   const [deadline, setDeadline] = useState('');
   const [attachments, setAttachments] = useState<CommissionAttachment[]>([]);
   const [attachmentProcessing, setAttachmentProcessing] = useState(false);
@@ -159,7 +158,7 @@ export const CommissionsPage: React.FC = () => {
   };
 
   const activePackage = useMemo(
-    () => packages.find((p) => p.id === selectedPkgId) || packages[0],
+    () => packages.find((p) => p.id === selectedPkgId) || null,
     [packages, selectedPkgId]
   );
 
@@ -169,19 +168,21 @@ export const CommissionsPage: React.FC = () => {
     setSelectedAddonIds((prev) => prev.filter((id) => validIds.has(id)));
   }, [activePackage]);
 
-  const estimatedTotal = useMemo(() => {
-    if (!activePackage) return 0;
-    const addonsSum = (activePackage.addons || [])
-      .filter((a) => selectedAddonIds.includes(a.id))
-      .reduce((sum, a) => sum + Number(a.price || 0), 0);
-    return Number((Number(activePackage.basePrice || 0) + addonsSum).toFixed(2));
+  const selectedAddonsList = useMemo(() => {
+    if (!activePackage) return [];
+    return (activePackage.addons || []).filter((a) => selectedAddonIds.includes(a.id));
   }, [activePackage, selectedAddonIds]);
 
+  const estimatedTotal = useMemo(() => {
+    if (!activePackage) return 0;
+    const addonsSum = selectedAddonsList.reduce((sum, a) => sum + Number(a.price || 0), 0);
+    return Number((Number(activePackage.basePrice || 0) + addonsSum).toFixed(2));
+  }, [activePackage, selectedAddonsList]);
+
   const handleSelectPackage = (pkgId: string) => {
-    setSelectedPkgId(pkgId);
+    setSelectedPkgId((prev) => (prev === pkgId ? '' : pkgId));
     setSubmittedTicket(null);
     setSubmitError(null);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const toggleAddon = (addonId: string) => {
@@ -194,9 +195,12 @@ export const CommissionsPage: React.FC = () => {
     e.preventDefault();
     setSubmitError(null);
 
-    if (!activePackage) return;
+    if (!activePackage) {
+      setSubmitError('Please select a commission category first.');
+      return;
+    }
     if (!clientName.trim()) {
-      setSubmitError('Please enter your name or nickname.');
+      setSubmitError('Please enter your name.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clientEmail.trim())) {
@@ -204,7 +208,7 @@ export const CommissionsPage: React.FC = () => {
       return;
     }
     if (characterBrief.trim().length < 15) {
-      setSubmitError('Please describe your character, pose, colors, and expression details.');
+      setSubmitError('Please describe your character, pose, expression, and details.');
       return;
     }
     if (!acceptedTerms) {
@@ -226,7 +230,6 @@ export const CommissionsPage: React.FC = () => {
           preferredContact,
           characterBrief: characterBrief.trim(),
           referenceUrls: referenceUrls.trim(),
-          budget: budget.trim(),
           deadline: deadline.trim(),
           attachments,
           acceptedTerms: true,
@@ -259,7 +262,6 @@ export const CommissionsPage: React.FC = () => {
       }
       setCharacterBrief('');
       setReferenceUrls('');
-      setBudget('');
       setDeadline('');
       setAttachments([]);
       setSelectedAddonIds([]);
@@ -276,67 +278,79 @@ export const CommissionsPage: React.FC = () => {
     commissionSettings.availabilityStatus === 'closed'
       ? {
           text: 'Commissions Closed',
+          dot: 'bg-red-500',
           badge: 'bg-red-50 text-red-700 border-red-200',
           desc: 'All current slots are full while existing commissions are wrapped up.',
         }
       : commissionSettings.availabilityStatus === 'waitlist'
         ? {
             text: 'Waitlist Open',
+            dot: 'bg-amber-500',
             badge: 'bg-amber-50 text-amber-800 border-amber-200',
             desc: 'Active slots are filled, but waitlist inquiries are reviewed in order.',
           }
         : {
             text: `Open · ${commissionSettings.openSlots} of ${commissionSettings.maxSlots} Slots Available`,
+            dot: 'bg-emerald-500',
             badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
             desc: commissionSettings.turnaroundNotice,
           };
 
   return (
-    <div className="bg-[#FFFDFB] min-h-screen">
-      {/* Studio Commissions Header */}
+    <div className="bg-[#FFFFFF] min-h-screen">
+      {/* Studio Commissions Header — inspired by Stationery Studio & Wallpaper Collections */}
       <section className="border-b border-[#EAE1DA] chm-paper-surface py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-2.5 text-center lg:text-left">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
-                Cheumeitzii Custom Artwork Studio · Mei.tzii ♡
+                Art Studio · Mei ♡
               </p>
-              <SectionHeading as="h1" size="lg" align="left">
-                Custom Art &amp; Roblox GFX Commissions
+              <SectionHeading as="h1" size="lg" align="left" className="lg:text-left text-center">
+                Commissions
               </SectionHeading>
-              <p className="text-sm sm:text-[15px] text-[#5C5350] leading-relaxed">
-                Personalized commission platform, independent from the Digital Shop. Choose a tier
-                below, customize optional add-ons, inspect the live queue, and submit your brief.
+              <p className="text-xs sm:text-sm font-semibold text-[#6E605B]">
+                Cheumeitzii Custom Artwork Commissions · Mei.tzii ♡
               </p>
             </div>
 
-            <div className="bg-[#FFFFFF] rounded-2xl border border-[#EAE6E1] p-5 max-w-sm w-full space-y-3">
-              <span
-                className={`inline-block px-3 py-1 rounded-lg text-xs font-semibold border ${availabilityLabel.badge}`}
-              >
-                {availabilityLabel.text}
-              </span>
-              <p className="text-xs text-[#5A5450] leading-relaxed">
-                {availabilityLabel.desc}
-              </p>
-              <div className="pt-2.5 border-t border-[#F2EFEA] flex flex-wrap items-center gap-3 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() =>
-                    queueSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }
-                  className="text-[#A64B3C] hover:underline cursor-pointer"
-                >
-                  View Queue
-                </button>
-                <span className="text-[#D4CCC3]">·</span>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('commission-terms')}
-                  className="text-[#242120] hover:text-[#A64B3C] hover:underline cursor-pointer"
-                >
-                  Commission Terms
-                </button>
+            {/* Redesigned Commission Slots Container */}
+            <div className="lg:col-span-5">
+              <div className="bg-[#FCF3E2]/70 rounded-3xl border border-[#EADCC8] p-6 sm:p-7 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6B66]">
+                    Studio Slots
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-bold border ${availabilityLabel.badge}`}
+                  >
+                    <span className={`w-2 h-2 rounded-full ${availabilityLabel.dot}`} aria-hidden="true" />
+                    <span>{availabilityLabel.text}</span>
+                  </span>
+                </div>
+
+                <p className="text-xs sm:text-[13px] text-[#5C5350] font-medium leading-relaxed">
+                  {availabilityLabel.desc}
+                </p>
+
+                <div className="pt-3 border-t border-[#EADCC8] flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      queueSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }
+                    className="px-4 py-2 rounded-xl bg-[#FFFFFF] hover:bg-[#FAF5F0] border border-[#EADCC8] text-xs font-bold text-[#292929] hover:text-[#A64B3C] transition-colors cursor-pointer"
+                  >
+                    View Queue
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('commission-terms')}
+                    className="text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer"
+                  >
+                    Commission Terms
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -344,146 +358,176 @@ export const CommissionsPage: React.FC = () => {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-        {/* 4 Core Commission Categories */}
+        {/* Simple Commission Category Selector + Expandable Breakdown */}
         <section className="space-y-6">
-          <div className="space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A64B3C]">
-              Commission Menu
+          <div className="text-center max-w-2xl mx-auto space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A64B3C]">
+              Select a Commission Below
             </span>
-            <SectionHeading as="h2" size="md" align="left">
+            <SectionHeading as="h2" size="md">
               Choose Your Custom Style
             </SectionHeading>
+            <p className="text-xs text-[#7A6B66]">
+              Click any category to view what&apos;s included and optional add-ons.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {packages.map((pkg, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {packages.map((pkg) => {
               const isSelected = activePackage?.id === pkg.id;
               return (
-                <div
+                <button
                   key={pkg.id}
-                  className={`rounded-2xl border overflow-hidden transition-all flex flex-col justify-between bg-[#FFFFFF] ${
+                  type="button"
+                  onClick={() => handleSelectPackage(pkg.id)}
+                  aria-expanded={isSelected}
+                  className={`group text-left rounded-3xl border overflow-hidden transition-all duration-200 flex flex-col bg-[#FFFFFF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A64B3C] ${
                     isSelected
-                      ? 'border-[#A64B3C] ring-1 ring-[#A64B3C]/25 shadow-xs'
-                      : 'border-[#EAE6E1] hover:border-[#D4CCC3]'
+                      ? 'border-[#A64B3C] ring-2 ring-[#A64B3C]/15 shadow-sm'
+                      : 'border-[#EAE1DA] hover:border-[#D4CCC3] hover:shadow-sm'
                   }`}
                 >
-                  <div>
-                    <div className="grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 aspect-square bg-[#F7F5F2] overflow-hidden">
-                        <ProtectedArtworkPreview
-                          src={pkg.sampleImages[0]}
-                          alt={pkg.title}
-                          watermarkOpacity={0.16}
-                          showWatermark={true}
-                          containerClassName="relative w-full h-full select-none"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="text-[#6E6863] font-medium tabular-nums">
-                              0{idx + 1} · {pkg.turnaroundDays}
-                            </span>
-                            <span className="text-base font-semibold text-[#A64B3C] tabular-nums">
-                              {pkg.priceRange?.trim()
-                                ? pkg.priceRange.trim()
-                                : `From $${Number(pkg.basePrice).toFixed(2)}`}
-                            </span>
-                          </div>
-                          <h3 className="font-heading font-semibold text-lg text-[#242120]">
-                            {pkg.title}
-                          </h3>
-                          <p className="text-xs font-medium text-[#6E6863]">{pkg.subtitle}</p>
-                          <p className="text-xs text-[#5A5450] leading-relaxed">
-                            {pkg.description}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="px-5 sm:px-6 pb-5 pt-4 border-t border-[#F2EFEA] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                      <div className="space-y-1.5">
-                        <p className="font-semibold text-[#242120]">Included</p>
-                        <ul className="space-y-1 text-[#5A5450]">
-                          {(pkg.includedItems || []).map((item, i) => (
-                            <li key={i} className="flex items-start gap-1.5">
-                              <Check className="w-3.5 h-3.5 text-[#A64B3C] shrink-0 mt-0.5" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="space-y-1.5">
-                        <p className="font-semibold text-[#242120]">Optional Add-Ons</p>
-                        <ul className="space-y-1 text-[#5A5450]">
-                          {(pkg.addons || []).map((addon) => (
-                            <li key={addon.id} className="flex items-center justify-between gap-2">
-                              <span className="truncate">{addon.label}</span>
-                              <span className="font-semibold text-[#A64B3C] shrink-0 tabular-nums">
-                                +${Number(addon.price).toFixed(2)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
+                  <div className="aspect-square w-full bg-[#FAF5F0] overflow-hidden">
+                    <ProtectedArtworkPreview
+                      src={pkg.sampleImages[0]}
+                      alt={pkg.title}
+                      watermarkOpacity={0.16}
+                      showWatermark={true}
+                      containerClassName="relative w-full h-full select-none"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
                   </div>
 
-                  <div className="px-5 sm:px-6 py-3.5 bg-[#FAF9F7] border-t border-[#EAE6E1] flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-medium text-[#6E6863]">
-                      Est. {pkg.turnaroundDays}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectPackage(pkg.id)}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? 'bg-[#242120] text-[#FFFFFF]'
-                          : 'bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFFFF]'
-                      }`}
-                    >
-                      {isSelected ? 'Selected Tier' : `Select ${pkg.title}`}
-                    </button>
+                  <div className="p-4 sm:p-5 space-y-2 flex-1 flex flex-col justify-between">
+                    <h3 className="font-heading font-bold text-[15px] text-[#26201F] group-hover:text-[#A64B3C] transition-colors">
+                      {pkg.title}
+                    </h3>
+
+                    <div className="flex items-baseline justify-between gap-2 pt-1">
+                      <span className="text-sm font-bold text-[#A64B3C] tabular-nums">
+                        {pkg.priceRange?.trim()
+                          ? pkg.priceRange.trim()
+                          : `From $${Number(pkg.basePrice).toFixed(2)}`}
+                      </span>
+                      <span className="text-xs font-medium text-[#7A6B66] tabular-nums">
+                        {pkg.turnaroundDays}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
+
+          {/* Breakdown Shown Only When a Category Is Selected */}
+          {activePackage && (
+            <div className="rounded-3xl bg-[#FAF5F0]/80 border border-[#EAE1DA] p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#EAE1DA]">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#7A6B66]">
+                    <span className="font-bold text-[#A64B3C] tabular-nums">
+                      {activePackage.priceRange?.trim()
+                        ? activePackage.priceRange.trim()
+                        : `From $${Number(activePackage.basePrice).toFixed(2)}`}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{activePackage.turnaroundDays}</span>
+                  </div>
+                  <h3 className="font-section-serif italic font-semibold text-2xl sm:text-[26px] text-[#26201F]">
+                    {activePackage.title}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 w-fit"
+                >
+                  <span>Request This Style</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 text-xs sm:text-[13px]">
+                <div className="space-y-2.5">
+                  <p className="font-bold text-[#26201F]">Included</p>
+                  <ul className="space-y-2 text-[#5C5350]">
+                    {(activePackage.includedItems || []).map((item, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="w-4 h-4 text-[#A64B3C] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-2.5">
+                  <p className="font-bold text-[#26201F]">Optional Add-Ons</p>
+                  {(activePackage.addons || []).length > 0 ? (
+                    <ul className="space-y-2 text-[#5C5350]">
+                      {(activePackage.addons || []).map((addon) => (
+                        <li
+                          key={addon.id}
+                          className="flex items-center justify-between gap-3 py-1 border-b border-[#EAE1DA]/70 last:border-b-0"
+                        >
+                          <span>{addon.label}</span>
+                          <span className="font-bold text-[#A64B3C] shrink-0 tabular-nums">
+                            +${Number(addon.price).toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-[#7A6B66]">No optional add-ons for this category.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Workflow & Commission Brief Form */}
         <section ref={formSectionRef} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Redesigned How Commissioning Works + Direct Artist Contact */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl bg-[#F7F5F2] border border-[#EAE6E1] p-6 sm:p-7 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#A64B3C]">
-                How Commissioning Works
-              </p>
-              <ol className="space-y-3.5 text-xs sm:text-sm text-[#5A5450]">
+            <div className="rounded-3xl bg-[#FCF3E2]/65 border border-[#EADCC8] p-6 sm:p-8 space-y-5">
+              <div className="space-y-1 border-b border-[#EADCC8] pb-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A64B3C]">
+                  Studio Guide
+                </p>
+                <h2 className="font-section-serif italic font-semibold text-2xl text-[#26201F]">
+                  How Commissioning Works
+                </h2>
+              </div>
+
+              <ol className="space-y-4">
                 {(commissionSettings.orderInstructions || []).map((step, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-semibold text-[#A64B3C] pt-0.5 shrink-0">
-                      0{i + 1}
+                  <li key={i} className="flex items-start gap-3.5">
+                    <span className="w-7 h-7 rounded-xl bg-[#FFFFFF] border border-[#EADCC8] text-[#A64B3C] font-bold text-xs flex items-center justify-center shrink-0 tabular-nums shadow-2xs">
+                      {i + 1}
                     </span>
-                    <span className="leading-relaxed">{step}</span>
+                    <p className="text-xs sm:text-[13px] text-[#5C5350] font-medium leading-relaxed pt-0.5">
+                      {step}
+                    </p>
                   </li>
                 ))}
               </ol>
             </div>
 
-            <div className="rounded-2xl bg-[#FFFFFF] border border-[#EAE6E1] p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#242120]">
+            <div className="rounded-3xl bg-[#FFFFFF] border border-neutral-200 p-6 sm:p-7 space-y-3 shadow-2xs">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#292929]">
                 <Mail className="w-4 h-4 text-[#A64B3C]" />
                 <span>Direct Artist Contact</span>
               </div>
-              <p className="text-xs text-[#6E6863] leading-relaxed">
+              <p className="text-xs text-[#6E605B] leading-relaxed font-medium">
                 {commissionSettings.commissionContactNote}
               </p>
               <button
                 type="button"
                 onClick={() => navigateTo('commission-terms')}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A64B3C] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer pt-1"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Read Commission Terms of Service</span>
@@ -491,21 +535,22 @@ export const CommissionsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-[#FFFFFF] rounded-2xl border border-[#EAE6E1] p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#F2EFEA] pb-4 flex flex-wrap items-center justify-between gap-3">
+          {/* Right Column: Simplified 10-Field Commission Request Form */}
+          <div className="lg:col-span-7 bg-[#FFFFFF] rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-2xs space-y-6">
+            <div className="border-b border-[#EAE1DA] pb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading font-semibold text-xl text-[#242120]">
+                <h2 className="font-section-serif italic font-semibold text-2xl sm:text-[26px] text-[#26201F]">
                   Submit Commission Request
                 </h2>
-                <p className="text-xs text-[#6E6863] mt-0.5">
+                <p className="text-xs text-[#6E605B] font-medium mt-1">
                   Creates a queue ticket for artist review—no shop cart required.
                 </p>
               </div>
-              <div className="text-right">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#6E6863] block">
+              <div className="px-4 py-2.5 rounded-2xl bg-[#FCF3E2]/70 border border-[#EADCC8] text-right">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A6B66] block">
                   Estimated Total
                 </span>
-                <span className="text-xl font-semibold text-[#A64B3C] tabular-nums">
+                <span className="text-lg font-bold text-[#A64B3C] tabular-nums">
                   ${estimatedTotal.toFixed(2)} USD
                 </span>
               </div>
@@ -513,36 +558,37 @@ export const CommissionsPage: React.FC = () => {
 
             {submittedTicket ? (
               <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-800 font-semibold text-base">
+                <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                   <CheckCircle2 className="w-5 h-5" />
                   <span>Request Submitted · {submittedTicket.ticketNumber}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed">
                   Thank you! Your request for <strong>{submittedTicket.packageTitle}</strong> (est.{' '}
                   <strong className="tabular-nums">${submittedTicket.estimatedTotal.toFixed(2)} USD</strong>) is queued under ticket{' '}
-                  <strong className="font-mono">{submittedTicket.ticketNumber}</strong>. Cheumeitzii will reach out once your slot is reviewed.
+                  <strong className="font-mono">{submittedTicket.ticketNumber}</strong>. Mei will reach out once your slot is reviewed.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedTicket(null)}
-                  className="px-4 py-2 rounded-xl bg-emerald-700 text-[#FFFFFF] text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-700 text-[#FFFFFF] text-xs font-bold cursor-pointer"
                 >
                   Submit Another Request
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmitCommission} className="space-y-4">
+              <form onSubmit={handleSubmitCommission} className="space-y-5">
                 {submitError && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700 font-semibold">
+                  <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700 font-bold">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{submitError}</span>
                   </div>
                 )}
 
+                {/* Fields 1 & 2 */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="comm-name" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                      Your Name / Nickname *
+                    <label htmlFor="comm-name" className="block text-xs font-bold text-[#292929] mb-1.5">
+                      Your Name
                     </label>
                     <input
                       id="comm-name"
@@ -551,12 +597,12 @@ export const CommissionsPage: React.FC = () => {
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder="e.g. Mei"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="comm-email" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                      Email Address *
+                    <label htmlFor="comm-email" className="block text-xs font-bold text-[#292929] mb-1.5">
+                      Email Address
                     </label>
                     <input
                       id="comm-email"
@@ -565,30 +611,30 @@ export const CommissionsPage: React.FC = () => {
                       value={clientEmail}
                       onChange={(e) => setClientEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                     />
                   </div>
                 </div>
 
+                {/* Fields 3 & 4 */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="comm-contact-pref" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                      Preferred WIP Update Channel
+                    <label htmlFor="comm-contact-pref" className="block text-xs font-bold text-[#292929] mb-1.5">
+                      Preferred WIP Update Channel (Discord, Email, Instagram)
                     </label>
                     <select
                       id="comm-contact-pref"
                       value={preferredContact}
-                      onChange={(e) => setPreferredContact(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                      onChange={(e) => setPreferredContact(e.target.value as 'discord' | 'email' | 'instagram')}
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                     >
-                      <option value="email">Email</option>
-                      <option value="instagram">Instagram DM</option>
                       <option value="discord">Discord</option>
-                      <option value="twitter">Twitter / X</option>
+                      <option value="email">Email</option>
+                      <option value="instagram">Instagram</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="comm-handle" className="block text-xs font-semibold text-[#242120] mb-1.5">
+                    <label htmlFor="comm-handle" className="block text-xs font-bold text-[#292929] mb-1.5">
                       Social / Discord Handle (masked on queue)
                     </label>
                     <input
@@ -596,22 +642,24 @@ export const CommissionsPage: React.FC = () => {
                       type="text"
                       value={clientHandle}
                       onChange={(e) => setClientHandle(e.target.value)}
-                      placeholder="@yourhandle or discord#0000"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                      placeholder="@yourhandle or discord_user"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                     />
                   </div>
                 </div>
 
+                {/* Field 5: Commission Category * (automatic in selected category) */}
                 <div>
-                  <label htmlFor="comm-pkg" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                    Commission Category *
+                  <label htmlFor="comm-pkg" className="block text-xs font-bold text-[#292929] mb-1.5">
+                    Commission Category * (automatic in selected category)
                   </label>
                   <select
                     id="comm-pkg"
                     value={activePackage?.id || ''}
                     onChange={(e) => setSelectedPkgId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#242120] bg-[#F7F5F2] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#292929] bg-[#FCF3E2]/70 border border-[#EADCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C]"
                   >
+                    <option value="">Select a commission category...</option>
                     {packages.map((pkg) => (
                       <option key={pkg.id} value={pkg.id}>
                         {pkg.title} (${Number(pkg.basePrice).toFixed(2)} base · {pkg.turnaroundDays})
@@ -620,10 +668,11 @@ export const CommissionsPage: React.FC = () => {
                   </select>
                 </div>
 
+                {/* Field 6: Available Add-Ons (automatic in selected category) */}
                 {activePackage && activePackage.addons?.length > 0 && (
                   <div className="space-y-2">
-                    <span className="block text-xs font-semibold text-[#242120]">
-                      Available Add-Ons
+                    <span className="block text-xs font-bold text-[#292929]">
+                      Available Add-Ons (automatic in selected category)
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {activePackage.addons.map((addon) => {
@@ -633,8 +682,8 @@ export const CommissionsPage: React.FC = () => {
                             key={addon.id}
                             className={`flex items-center justify-between gap-2 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                               checked
-                                ? 'bg-[#F7F5F2] border-[#A64B3C] text-[#242120] font-semibold'
-                                : 'bg-[#FAFAFA] border-[#EAE6E1] text-[#5A5450]'
+                                ? 'bg-[#FCF3E2] border-[#A64B3C] text-[#292929] font-bold'
+                                : 'bg-[#FAF5F0]/60 border-[#EAE1DA] text-[#5C5350] hover:border-[#EADCC8]'
                             }`}
                           >
                             <span className="flex items-center gap-2 min-w-0">
@@ -646,7 +695,7 @@ export const CommissionsPage: React.FC = () => {
                               />
                               <span className="truncate">{addon.label}</span>
                             </span>
-                            <span className="text-[#A64B3C] font-semibold shrink-0 tabular-nums">
+                            <span className="text-[#A64B3C] font-bold shrink-0 tabular-nums">
                               +${Number(addon.price).toFixed(2)}
                             </span>
                           </label>
@@ -656,56 +705,44 @@ export const CommissionsPage: React.FC = () => {
                   </div>
                 )}
 
+                {/* Fields 7 & 8 */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="comm-budget" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                      Budget (optional)
-                    </label>
-                    <input
-                      id="comm-budget"
-                      type="text"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      placeholder="e.g. $25–$40 USD"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="comm-deadline" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                      Target Deadline (optional)
+                    <label htmlFor="comm-deadline" className="block text-xs font-bold text-[#292929] mb-1.5">
+                      Target Deadline (with fees) (optional)
                     </label>
                     <input
                       id="comm-deadline"
                       type="text"
                       value={deadline}
                       onChange={(e) => setDeadline(e.target.value)}
-                      placeholder="e.g. Dec 24 or Flexible"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                      placeholder="e.g. Rush date or Flexible"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="comm-refs" className="block text-xs font-bold text-[#292929] mb-1.5">
+                      Reference Image / Roblox Avatar Links
+                    </label>
+                    <input
+                      id="comm-refs"
+                      type="text"
+                      value={referenceUrls}
+                      onChange={(e) => setReferenceUrls(e.target.value)}
+                      placeholder="Google Drive, Toyhouse, Imgur, or Roblox link..."
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="comm-refs" className="block text-xs font-semibold text-[#242120] mb-1.5">
-                    Reference Image / Roblox Avatar Links
-                  </label>
-                  <input
-                    id="comm-refs"
-                    type="text"
-                    value={referenceUrls}
-                    onChange={(e) => setReferenceUrls(e.target.value)}
-                    placeholder="Google Drive, Toyhouse, Imgur, or Roblox profile link..."
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
-                  />
-                </div>
-
+                {/* Field 9: Reference Image Attachments (optional, up to 3) */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="comm-attachments" className="block text-xs font-semibold text-[#242120]">
+                    <label htmlFor="comm-attachments" className="block text-xs font-bold text-[#292929]">
                       Reference Image Attachments (optional, up to 3)
                     </label>
                     {attachmentProcessing && (
-                      <span className="text-[11px] font-medium text-[#A64B3C] inline-flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-[#A64B3C] inline-flex items-center gap-1">
                         <Loader2 className="w-3 h-3 animate-spin" />
                         Optimizing...
                       </span>
@@ -714,7 +751,7 @@ export const CommissionsPage: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-3">
                     <label
                       htmlFor="comm-attachments"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF9F7] hover:bg-[#F2ECE6] border border-[#EAE6E1] text-xs font-semibold text-[#242120] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FCF3E2] hover:bg-[#EADCC8]/70 border border-[#EADCC8] text-xs font-bold text-[#292929] cursor-pointer transition-colors"
                     >
                       <ImagePlus className="w-3.5 h-3.5 text-[#A64B3C]" />
                       <span>Upload Reference Image</span>
@@ -731,7 +768,7 @@ export const CommissionsPage: React.FC = () => {
                         className="sr-only"
                       />
                     </label>
-                    <span className="text-[11px] text-[#6E6863]">
+                    <span className="text-[11px] font-medium text-[#7A6B66]">
                       {attachments.length}/3 attached
                     </span>
                   </div>
@@ -741,7 +778,7 @@ export const CommissionsPage: React.FC = () => {
                       {attachments.map((att) => (
                         <div
                           key={att.id}
-                          className="relative group w-20 h-20 rounded-xl overflow-hidden border border-[#EAE6E1] bg-[#FAF9F7]"
+                          className="relative group w-20 h-20 rounded-xl overflow-hidden border border-[#EADCC8] bg-[#FAF5F0]"
                         >
                           <img
                             src={att.url}
@@ -764,8 +801,9 @@ export const CommissionsPage: React.FC = () => {
                   )}
                 </div>
 
+                {/* Field 10: Character Description, Pose, Expression & Details * */}
                 <div>
-                  <label htmlFor="comm-brief" className="block text-xs font-semibold text-[#242120] mb-1.5">
+                  <label htmlFor="comm-brief" className="block text-xs font-bold text-[#292929] mb-1.5">
                     Character Description, Pose, Expression &amp; Details *
                   </label>
                   <textarea
@@ -775,18 +813,53 @@ export const CommissionsPage: React.FC = () => {
                     value={characterBrief}
                     onChange={(e) => setCharacterBrief(e.target.value)}
                     placeholder="Share hair/eye colors, outfit notes, expression, props, background mood, or YCH pose details..."
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAFAFA] border border-[#EAE6E1] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:bg-[#FFFFFF]"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF5F0]/60 border border-[#EAE1DA] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C] focus:bg-[#FFFFFF]"
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6E1] text-xs text-[#242120] cursor-pointer">
+                {/* Review Summary Box for Easy Customer Verification */}
+                {activePackage && (
+                  <div className="rounded-2xl bg-[#FCF3E2]/55 border border-[#EADCC8] p-4 space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#292929] inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#A64B3C]" />
+                        <span>Request Review Summary</span>
+                      </span>
+                      <span className="font-bold text-[#A64B3C] tabular-nums">
+                        Est. ${estimatedTotal.toFixed(2)} USD
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-[#5C5350]">
+                      <p>
+                        <strong className="text-[#292929]">Category:</strong> {activePackage.title}
+                      </p>
+                      <p>
+                        <strong className="text-[#292929]">WIP Channel:</strong>{' '}
+                        <span className="capitalize">{preferredContact}</span>
+                        {clientHandle.trim() ? ` (${clientHandle.trim()})` : ''}
+                      </p>
+                      <p>
+                        <strong className="text-[#292929]">Add-Ons:</strong>{' '}
+                        {selectedAddonsList.length > 0
+                          ? selectedAddonsList.map((a) => a.label).join(', ')
+                          : 'None selected'}
+                      </p>
+                      <p>
+                        <strong className="text-[#292929]">Deadline / Attachments:</strong>{' '}
+                        {deadline.trim() || 'Flexible'} · {attachments.length} file(s)
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#FAF5F0] border border-[#EAE1DA] text-xs text-[#292929] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={acceptedTerms}
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                     className="mt-0.5 accent-[#A64B3C] rounded cursor-pointer shrink-0"
                   />
-                  <span className="leading-relaxed">
+                  <span className="leading-relaxed font-medium">
                     I have read and agree to Cheumeitzii&apos;s{' '}
                     <button
                       type="button"
@@ -794,7 +867,7 @@ export const CommissionsPage: React.FC = () => {
                         e.preventDefault();
                         navigateTo('commission-terms');
                       }}
-                      className="text-[#A64B3C] font-semibold hover:underline cursor-pointer"
+                      className="text-[#A64B3C] font-bold hover:underline cursor-pointer"
                     >
                       Commission Terms of Service
                     </button>
@@ -805,7 +878,7 @@ export const CommissionsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting || commissionSettings.availabilityStatus === 'closed'}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#A64B3C] hover:bg-[#8E3E30] disabled:opacity-60 text-[#FFFFFF] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#A64B3C] hover:bg-[#8E3E30] disabled:opacity-60 text-[#FFFCF7] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   <span>
@@ -821,83 +894,80 @@ export const CommissionsPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Live Commission Queue Tracker */}
-        <section ref={queueSectionRef} id="commission-queue" className="space-y-5">
+        {/* Redesigned Studio Commission Queue Tracker */}
+        <section ref={queueSectionRef} id="commission-queue" className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A64B3C]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A64B3C]">
                 Live Studio Progress
               </span>
               <SectionHeading as="h2" size="md" align="left">
                 Commission Queue
               </SectionHeading>
             </div>
-            <p className="text-xs text-[#6E6863] flex items-center gap-1.5">
+            <p className="text-xs font-medium text-[#6E605B] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#A64B3C]" />
-              <span>Track active commission tickets and stages</span>
+              <span>Follow active studio slots &amp; artwork stages</span>
             </p>
           </div>
 
-          <div className="bg-[#FFFFFF] rounded-2xl border border-[#EAE6E1] overflow-hidden">
-            {queue.length > 0 ? (
-              <div className="divide-y divide-[#F2EFEA]">
-                {queue.map((entry) => {
-                  const stageBadge = stageLabel(entry.stage);
-                  return (
-                    <div
-                      key={entry.id}
-                      className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
-                    >
-                      <div className="md:col-span-3 space-y-0.5">
-                        <span className="font-mono text-xs font-semibold text-[#A64B3C]">
-                          {entry.ticketNumber}
-                        </span>
-                        <p className="font-heading font-semibold text-sm text-[#242120]">
-                          {entry.clientLabel}
-                        </p>
-                      </div>
-
-                      <div className="md:col-span-3">
-                        <p className="text-xs font-semibold text-[#242120]">{entry.packageTitle}</p>
+          {queue.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {queue.map((entry) => {
+                const stageBadge = stageLabel(entry.stage);
+                return (
+                  <div
+                    key={entry.id}
+                    className="bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] p-5 sm:p-6 shadow-2xs space-y-4 flex flex-col justify-between"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[#FCF3E2] border border-[#EADCC8] font-mono text-[11px] font-bold text-[#A64B3C]">
+                            {entry.ticketNumber}
+                          </span>
+                          <span className="font-heading font-bold text-sm text-[#292929] truncate">
+                            {entry.clientLabel}
+                          </span>
+                        </div>
+                        <p className="text-xs font-bold text-[#5C5350]">{entry.packageTitle}</p>
                         {entry.artistNotes && (
-                          <p className="text-[11px] text-[#6E6863] mt-0.5">
+                          <p className="text-xs text-[#7A6B66] leading-relaxed">
                             {entry.artistNotes}
                           </p>
                         )}
                       </div>
 
-                      <div className="md:col-span-4 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-medium">
-                          <span className="text-[#6E6863]">Progress</span>
-                          <span className="text-[#242120] font-semibold tabular-nums">
-                            {entry.progressPercent}%
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-[#F2EFEA] overflow-hidden">
-                          <div
-                            className="h-full bg-[#A64B3C] rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(100, Math.max(0, entry.progressPercent))}%` }}
-                          />
-                        </div>
-                      </div>
+                      <span
+                        className={`inline-flex px-2.5 py-1 rounded-xl text-[11px] font-bold border shrink-0 ${stageBadge.className}`}
+                      >
+                        {stageBadge.label}
+                      </span>
+                    </div>
 
-                      <div className="md:col-span-2 md:text-right">
-                        <span
-                          className={`inline-flex px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${stageBadge.className}`}
-                        >
-                          {stageBadge.label}
+                    <div className="space-y-1.5 pt-2 border-t border-[#F2EFEA]">
+                      <div className="flex items-center justify-between text-[11px] font-bold">
+                        <span className="text-[#7A6B66]">Studio Progress</span>
+                        <span className="text-[#A64B3C] tabular-nums">
+                          {entry.progressPercent}%
                         </span>
                       </div>
+                      <div className="w-full h-2 rounded-full bg-[#FAF5F0] border border-[#EAE1DA] overflow-hidden">
+                        <div
+                          className="h-full bg-[#A64B3C] rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(100, Math.max(0, entry.progressPercent))}%` }}
+                        />
+                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="p-10 text-center text-xs text-[#6E6863]">
-                Queue is currently clear—great time to request a slot!
-              </div>
-            )}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#FCF3E2]/60 rounded-3xl p-10 text-center border border-[#EADCC8] text-xs font-bold text-[#5C5350]">
+              Queue is currently clear—great time to request a slot!
+            </div>
+          )}
         </section>
       </div>
     </div>

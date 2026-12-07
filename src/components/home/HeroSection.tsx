@@ -20,7 +20,7 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-6 space-y-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Cheumeitzii · Personal Art Studio</span>
+              <span>Art Studio · Mei ♡</span>
             </div>
 
             <div className="space-y-4">
@@ -29,8 +29,8 @@ export const HeroSection: React.FC = () => {
               </h1>
               <p className="text-[15px] sm:text-base text-[#5C5350] font-normal leading-relaxed max-w-lg">
                 Welcome to <span className="font-signature text-xl text-[#B04E45] leading-none">Mei&apos;s</span> creative
-                studio—explore original character illustrations, collect cozy desktop &amp; mobile
-                wallpapers and printable stationery, or commission custom art.
+                studio—collect cozy desktop &amp; mobile wallpapers and digital stationery, or
+                commission custom character art.
               </p>
             </div>
 
@@ -46,24 +46,22 @@ export const HeroSection: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => navigateTo('explore')}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => navigateTo('commissions')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FCF5E8] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Art Portfolio</span>
+                <span>Services</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => navigateTo('commissions')}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FCF5E8] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => navigateTo('about')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Commissions</span>
+                <span>About Mei</span>
               </button>
             </div>
 
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#7A6F6B]">
-              <span>Signed Mei.tzii ♡</span>
-              <span aria-hidden="true">·</span>
               <span>Instant digital delivery</span>
               <span aria-hidden="true">·</span>
               <button

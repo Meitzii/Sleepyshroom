@@ -1343,7 +1343,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
           >
             <Palette className="w-4 h-4" />
-            <span>Portfolio &amp; Commissions</span>
+            <span>Commissions</span>
             {pendingCommissionCount > 0 && (
               <span
                 className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${

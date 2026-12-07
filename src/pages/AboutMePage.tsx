@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, ArrowRight, Palette, ShoppingBag, Brush } from 'lucide-react';
+import { Heart, ArrowRight, ShoppingBag, Brush } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon, SocialPlatformIcon } from '../components/common/Icons.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
@@ -75,28 +75,8 @@ export const AboutMePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Overview of the 3 Creative World Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <button
-            type="button"
-            onClick={() => navigateTo('explore')}
-            className="group text-left bg-[#FAF5F0] rounded-3xl p-6 border border-[#EAE1DA] hover:bg-[#FDF1EE]/70 hover:shadow-md transition-all cursor-pointer space-y-3"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-[#FFFFFF] border border-[#EAE1DA] flex items-center justify-center text-[#B04E45]">
-              <Palette className="w-5 h-5" />
-            </div>
-            <h2 className="font-heading font-bold text-base text-[#26201F] group-hover:text-[#B04E45]">
-              1. Explore Portfolio
-            </h2>
-            <p className="text-xs text-[#5C5350] font-medium leading-relaxed">
-              Original illustrations, character artwork, chibis, and curated visual galleries showcasing my artistic journey.
-            </p>
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B04E45]">
-              <span>View Gallery</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </button>
-
+        {/* Overview of the Creative Studio Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <button
             type="button"
             onClick={() => navigateTo('shop')}
@@ -106,10 +86,10 @@ export const AboutMePage: React.FC = () => {
               <ShoppingBag className="w-5 h-5" />
             </div>
             <h2 className="font-heading font-bold text-base text-[#26201F] group-hover:text-[#B04E45]">
-              2. Digital Shop
+              1. Digital Shop
             </h2>
             <p className="text-xs text-[#5C5350] font-medium leading-relaxed">
-              Desktop, mobile &amp; tablet wallpapers, printable art, digital illustrations, stationery, bundles, and freebies.
+              Wallpaper Collections and Digital Stationery Studio featuring cozy illustrations, planners, and downloadable digital goods.
             </p>
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B04E45]">
               <span>Browse Shop</span>
@@ -126,7 +106,7 @@ export const AboutMePage: React.FC = () => {
               <Brush className="w-5 h-5" />
             </div>
             <h2 className="font-heading font-bold text-base text-[#26201F] group-hover:text-[#B04E45]">
-              3. Custom Commissions
+              2. Custom Commissions
             </h2>
             <p className="text-xs text-[#5C5350] font-medium leading-relaxed">
               Personalized Chibi Icon YCHs, Custom Chibi Icons, Custom Icon Illustrations, and Glossy Roblox GFX.

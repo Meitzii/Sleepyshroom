@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  Palette,
   Brush,
   Plus,
   Trash2,
@@ -8,7 +7,6 @@ import {
   Save,
   Loader2,
   RefreshCw,
-  Check,
   Eye,
   EyeOff,
   Inbox,
@@ -28,7 +26,6 @@ import {
 import { parseJsonResponse } from '../../utils/apiClient.ts';
 import { ImageUploadField } from './ImageUploadField.tsx';
 import type {
-  PortfolioArtwork,
   CommissionPackage,
   CommissionAdminRequest,
   CommissionSettings,
@@ -46,7 +43,7 @@ interface PortfolioCommissionsAdminPanelProps {
   onPendingCountChange?: (count: number) => void;
 }
 
-type SubTabKey = 'portfolio' | 'listings' | 'requests' | 'active' | 'completed';
+type SubTabKey = 'listings' | 'requests' | 'active' | 'completed';
 
 const ACTIVE_STAGES = new Set(['accepted', 'sketching', 'coloring']);
 
@@ -124,16 +121,10 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
   onRefreshStorefront,
   onPendingCountChange,
 }) => {
-  const [subTab, setSubTab] = useState<SubTabKey>('portfolio');
+  const [subTab, setSubTab] = useState<SubTabKey>('listings');
   const [loading, setLoading] = useState(true);
-  const [artworks, setArtworks] = useState<PortfolioArtwork[]>([]);
   const [packages, setPackages] = useState<CommissionPackage[]>([]);
   const [requests, setRequests] = useState<CommissionAdminRequest[]>([]);
-
-  // Portfolio filters & modal
-  const [portfolioStatusFilter, setPortfolioStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
-  const [editingArtwork, setEditingArtwork] = useState<PortfolioArtwork | null>(null);
-  const [savingArtwork, setSavingArtwork] = useState(false);
 
   // Commission listings modal & slots accordion
   const [editingPkg, setEditingPkg] = useState<CommissionPackage | null>(null);
@@ -168,24 +159,21 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
       });
       const parsed = await parseJsonResponse<{
         success?: boolean;
-        artworks?: PortfolioArtwork[];
         packages?: CommissionPackage[];
         requests?: CommissionAdminRequest[];
         error?: string;
       }>(res);
       if (parsed.ok && parsed.data) {
-        const nextArtworks = Array.isArray(parsed.data.artworks) ? parsed.data.artworks : [];
         const nextPackages = Array.isArray(parsed.data.packages) ? parsed.data.packages : [];
         const nextRequests = Array.isArray(parsed.data.requests) ? parsed.data.requests : [];
-        setArtworks(nextArtworks);
         setPackages(nextPackages);
         setRequests(nextRequests);
         onPendingCountChange?.(nextRequests.filter((r) => r.stage === 'pending_review').length);
       } else {
-        onError(parsed.data?.error || 'Could not load portfolio & commission records.');
+        onError(parsed.data?.error || 'Could not load commission records.');
       }
     } catch {
-      onError('Network error loading portfolio & commissions.');
+      onError('Network error loading commissions.');
     } finally {
       setLoading(false);
     }
@@ -253,71 +241,6 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
         .some((v) => String(v).toLowerCase().includes(q))
     );
   }, [requests, pendingRequests, declinedRequests, requestsFilter, requestSearch]);
-
-  const filteredArtworks = useMemo(() => {
-    if (portfolioStatusFilter === 'all') return artworks;
-    return artworks.filter((a) => a.status === portfolioStatusFilter);
-  }, [artworks, portfolioStatusFilter]);
-
-  // --- Portfolio Handlers ---
-  const handleSaveArtwork = async (overrideArt?: PortfolioArtwork) => {
-    const target = overrideArt || editingArtwork;
-    if (!target) return;
-    if (!target.title.trim() || !target.imageUrl.trim()) {
-      onError('Artwork title and preview image are required.');
-      return;
-    }
-    setSavingArtwork(true);
-    try {
-      const token = await getToken();
-      const isExisting = artworks.some((a) => a.id === target.id);
-      const url = isExisting
-        ? `/api/admin/artworks/${encodeURIComponent(target.id)}`
-        : '/api/admin/artworks';
-      const res = await fetch(url, {
-        method: isExisting ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(target),
-      });
-      const parsed = await parseJsonResponse<{ success?: boolean; artwork?: PortfolioArtwork; error?: string }>(res);
-      if (parsed.ok && parsed.data?.success) {
-        if (!overrideArt) setEditingArtwork(null);
-        onNotify(`Artwork "${target.title}" saved!`);
-        await loadData();
-        await onRefreshStorefront();
-      } else {
-        onError(parsed.data?.error || 'Could not save artwork.');
-      }
-    } catch {
-      onError('Error saving artwork.');
-    } finally {
-      setSavingArtwork(false);
-    }
-  };
-
-  const handleDeleteArtwork = async (art: PortfolioArtwork) => {
-    if (!confirm(`Delete artwork "${art.title}" from Explore gallery?`)) return;
-    try {
-      const token = await getToken();
-      const res = await fetch(`/api/admin/artworks/${encodeURIComponent(art.id)}`, {
-        method: 'DELETE',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      const parsed = await parseJsonResponse<{ success?: boolean; error?: string }>(res);
-      if (parsed.ok && parsed.data?.success) {
-        onNotify(`Removed "${art.title}" from portfolio.`);
-        await loadData();
-        await onRefreshStorefront();
-      } else {
-        onError(parsed.data?.error || 'Could not delete artwork.');
-      }
-    } catch {
-      onError('Error deleting artwork.');
-    }
-  };
 
   // --- Commission Listings Handlers ---
   const handleSavePackage = async (overridePkg?: CommissionPackage, createdNew = false) => {
@@ -555,11 +478,10 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
 
   return (
     <div className="space-y-6">
-      {/* Sub-navigation bar: 5 clean subsections */}
+      {/* Sub-navigation bar: 4 clean subsections */}
       <div className="bg-[#F9F6F0] p-4 rounded-3xl border border-[#E8C9C1] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {[
-            { id: 'portfolio' as SubTabKey, label: `Portfolio (${artworks.length})` },
             { id: 'listings' as SubTabKey, label: `Commission Listings (${packages.length})` },
             {
               id: 'requests' as SubTabKey,
@@ -597,158 +519,15 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
         </button>
       </div>
 
-      {loading && artworks.length === 0 ? (
+      {loading && packages.length === 0 ? (
         <div className="bg-[#F9F6F0] p-10 rounded-3xl border border-[#E8C9C1] text-center space-y-2">
           <Loader2 className="w-6 h-6 animate-spin text-[#A64B3C] mx-auto" />
-          <p className="text-xs font-bold text-[#1E1419]">Loading portfolio &amp; commission records...</p>
+          <p className="text-xs font-bold text-[#1E1419]">Loading commission records...</p>
         </div>
       ) : null}
 
       {/* ============================================================
-          SUBSECTION 1: PORTFOLIO
-      ============================================================ */}
-      {subTab === 'portfolio' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-heading font-bold text-lg text-[#1E1419] flex items-center gap-2">
-                <Palette className="w-5 h-5 text-[#A64B3C]" />
-                <span>Explore Portfolio &amp; Featured Projects</span>
-              </h2>
-              <p className="text-xs text-[#45313D]">
-                Upload, edit, publish, and remove original illustrations shown on your Explore portfolio.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex bg-[#F9F6F0] p-1 rounded-xl border border-[#E8C9C1] text-[11px] font-bold">
-                {(['all', 'published', 'draft'] as const).map((statusKey) => (
-                  <button
-                    key={statusKey}
-                    type="button"
-                    onClick={() => setPortfolioStatusFilter(statusKey)}
-                    className={`px-2.5 py-1 rounded-lg capitalize cursor-pointer ${
-                      portfolioStatusFilter === statusKey
-                        ? 'bg-[#A64B3C] text-white'
-                        : 'text-[#45313D] hover:bg-white'
-                    }`}
-                  >
-                    {statusKey}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditingArtwork({
-                    id: `art-${Date.now()}`,
-                    title: '',
-                    category: 'digital-illustration',
-                    collectionName: 'Cheumeitzii Originals',
-                    imageUrl: '/src/assets/images/portfolio_character_meadow_1796613191770.jpg',
-                    caption: '',
-                    description: '',
-                    yearLabel: '2026',
-                    medium: 'Digital Illustration',
-                    featured: true,
-                    sortOrder: artworks.length + 1,
-                    status: 'published',
-                  })
-                }
-                className="px-4 py-2 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Artwork</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredArtworks.map((art) => (
-              <div
-                key={art.id}
-                className="bg-[#F9F6F0] rounded-3xl border border-[#E8C9C1] overflow-hidden flex flex-col justify-between"
-              >
-                <div className="aspect-4/3 bg-white overflow-hidden relative">
-                  <img src={art.imageUrl} alt={art.title} className="w-full h-full object-cover" />
-                  <div className="absolute top-2.5 left-2.5 flex gap-1.5">
-                    {art.featured && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#A64B3C] text-white text-[10px] font-bold">
-                        Featured
-                      </span>
-                    )}
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                        art.status === 'published'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
-                      }`}
-                    >
-                      {art.status === 'published' ? 'Published' : 'Draft'}
-                    </span>
-                  </div>
-                </div>
-                <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase text-[#8B6F7A]">
-                      {art.category} · {art.yearLabel}
-                      {art.collectionName ? ` · ${art.collectionName}` : ''}
-                    </p>
-                    <h4 className="font-heading font-bold text-sm text-[#1E1419]">{art.title}</h4>
-                    <p className="text-xs text-[#45313D] line-clamp-2 mt-1">{art.caption}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E8C9C1]/60">
-                    <button
-                      type="button"
-                      disabled={savingArtwork}
-                      onClick={() =>
-                        void handleSaveArtwork({
-                          ...art,
-                          status: art.status === 'published' ? 'draft' : 'published',
-                        })
-                      }
-                      className="px-2.5 py-1.5 bg-white hover:bg-[#FCF3E2] text-[#292929] border border-[#E8C9C1] rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      {art.status === 'published' ? (
-                        <>
-                          <EyeOff className="w-3 h-3 text-stone-500" />
-                          <span>Unpublish</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye className="w-3 h-3 text-emerald-700" />
-                          <span>Publish</span>
-                        </>
-                      )}
-                    </button>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setEditingArtwork({ ...art })}
-                        className="px-3 py-1.5 bg-white hover:bg-[#FCF3E2] text-[#292929] border border-[#E8C9C1] rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteArtwork(art)}
-                        className="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                        aria-label={`Delete ${art.title}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ============================================================
-          SUBSECTION 2: COMMISSION LISTINGS & SLOTS
+          SUBSECTION 1: COMMISSION LISTINGS & SLOTS
       ============================================================ */}
       {subTab === 'listings' && (
         <div className="space-y-6">
@@ -1631,166 +1410,6 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
               })}
             </div>
           )}
-        </div>
-      )}
-
-      {/* ============================================================
-          MODAL: ADD / EDIT PORTFOLIO ARTWORK
-      ============================================================ */}
-      {editingArtwork && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-[#F7F3E9] rounded-3xl max-w-xl w-full p-6 border border-[#E8C9C1] shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#E8C9C1] pb-3">
-              <h3 className="font-heading font-bold text-base text-[#1E1419]">
-                {artworks.some((a) => a.id === editingArtwork.id) ? 'Edit Portfolio Artwork' : 'Add Portfolio Artwork'}
-              </h3>
-              <button type="button" onClick={() => setEditingArtwork(null)} className="font-bold cursor-pointer">
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-bold mb-1">Artwork Title *</label>
-                <input
-                  type="text"
-                  value={editingArtwork.title}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, title: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
-              <div>
-                <label className="block font-bold mb-1">Publish Status</label>
-                <select
-                  value={editingArtwork.status}
-                  onChange={(e) =>
-                    setEditingArtwork({ ...editingArtwork, status: e.target.value as 'published' | 'draft' })
-                  }
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl font-bold"
-                >
-                  <option value="published">Published (Visible on Explore)</option>
-                  <option value="draft">Draft (Hidden)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-bold mb-1">Category</label>
-                <select
-                  value={editingArtwork.category}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, category: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                >
-                  <option value="featured">Featured Artwork</option>
-                  <option value="digital-illustration">Digital Illustrations</option>
-                  <option value="character-illustration">Character Illustrations</option>
-                  <option value="chibi">Chibi Artwork</option>
-                  <option value="themed-gallery">Themed Galleries</option>
-                </select>
-              </div>
-              <div>
-                <label className="block font-bold mb-1">Collection Series</label>
-                <input
-                  type="text"
-                  value={editingArtwork.collectionName}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, collectionName: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
-              <div>
-                <label className="block font-bold mb-1">Year</label>
-                <input
-                  type="text"
-                  value={editingArtwork.yearLabel}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, yearLabel: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-bold mb-1">Medium</label>
-                <input
-                  type="text"
-                  value={editingArtwork.medium}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, medium: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
-              <div>
-                <label className="block font-bold mb-1">Sort Order</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={editingArtwork.sortOrder}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, sortOrder: Number(e.target.value) || 1 })}
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-bold mb-1">Short Caption</label>
-              <input
-                type="text"
-                value={editingArtwork.caption}
-                onChange={(e) => setEditingArtwork({ ...editingArtwork, caption: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold mb-1">Story / Artwork Notes</label>
-              <textarea
-                rows={3}
-                value={editingArtwork.description}
-                onChange={(e) => setEditingArtwork({ ...editingArtwork, description: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-              />
-            </div>
-
-            <ImageUploadField
-              label="Artwork Image *"
-              value={editingArtwork.imageUrl}
-              onChange={(url) => setEditingArtwork({ ...editingArtwork, imageUrl: url })}
-              getToken={getToken}
-              folder="portfolio"
-              imageFit="cover"
-            />
-
-            <div className="flex items-center justify-between pt-2">
-              <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={editingArtwork.featured}
-                  onChange={(e) => setEditingArtwork({ ...editingArtwork, featured: e.target.checked })}
-                  className="accent-[#A64B3C]"
-                />
-                <span>Feature on Homepage &amp; Explore</span>
-              </label>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingArtwork(null)}
-                  className="px-4 py-2 bg-white border border-[#E8C9C1] rounded-xl font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={savingArtwork}
-                  onClick={() => void handleSaveArtwork()}
-                  className="px-4 py-2 bg-[#A64B3C] text-white rounded-xl font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-                >
-                  {savingArtwork ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  <span>Save Artwork</span>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 

@@ -87,11 +87,6 @@ export const SeoManager: React.FC = () => {
           ],
         };
       }
-    } else if (activeView === 'explore') {
-      title = 'Explore Art Portfolio | Cheumeitzii';
-      description =
-        'Browse original illustrations, character art, chibis, and themed galleries by Cheumeitzii (Mei.tzii).';
-      canonical = `${baseUrl}/#explore`;
     } else if (activeView === 'shop') {
       title = 'Digital Shop — Wallpapers, Prints & Stationery | Cheumeitzii';
       description =

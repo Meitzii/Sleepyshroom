@@ -271,6 +271,8 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           param = window.location.search.slice(1);
         }
       }
+      if (view === 'explore') view = 'about';
+      if (view === 'services') view = 'commissions';
       if (view === 'privacy') view = 'privacy-policy';
       if (view === 'terms') view = 'terms-of-service';
       if (view === 'shop-terms') view = 'digital-shop-terms';

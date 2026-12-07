@@ -61,7 +61,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
                 Cheumeitzii
               </h2>
               <p className="text-[11px] font-semibold text-[#7A6F6B] mt-1">
-                Personal Art Studio · Mei ♡
+                Art Studio · Mei ♡
               </p>
             </div>
           </div>
@@ -88,15 +88,6 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
           <button
             type="button"
-            onClick={() => handleNav('explore')}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
-          >
-            <Palette className="w-4 h-4 text-[#A64B3C]" />
-            <span>Explore · Art Portfolio</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => handleNav('about')}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
@@ -115,16 +106,16 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 text-[#A64B3C]" />
-            <span>All Shop Products</span>
+            <span>Shop Overview</span>
           </button>
 
           <button
             type="button"
-            onClick={() => handleNav('shop', 'digital-illustration')}
+            onClick={() => handleNav('collections')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
             <Palette className="w-4 h-4 text-[#777777]" />
-            <span>Digital Illustrations &amp; Printables</span>
+            <span>Wallpaper Collections</span>
           </button>
 
           <button
@@ -209,12 +200,25 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
             Policies &amp; Support
           </div>
 
+          <p className="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A64B3C]">
+            Digital Shop Policies
+          </p>
+
+          <button
+            type="button"
+            onClick={() => handleNav('policy', 'refund')}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
+          >
+            <FileText className="w-4 h-4 text-[#A64B3C]" />
+            <span>Return &amp; Refund Policy</span>
+          </button>
+
           <button
             type="button"
             onClick={() => handleNav('digital-shop-terms')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-[#A64B3C]" />
+            <FileText className="w-4 h-4 text-[#777777]" />
             <span>Digital Shop Terms &amp; Conditions</span>
           </button>
 
@@ -245,13 +249,17 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
             <span>FAQ &amp; Help Center</span>
           </button>
 
+          <p className="px-3 pt-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A64B3C]">
+            Commission Policies
+          </p>
+
           <button
             type="button"
-            onClick={() => handleNav('policy', 'refund')}
+            onClick={() => handleNav('policy', 'commission-terms')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-[#777777]" />
-            <span>Return &amp; Refund Policy</span>
+            <Scale className="w-4 h-4 text-[#A64B3C]" />
+            <span>Commission Terms of Service</span>
           </button>
 
           <div className="pt-4 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#777777]">

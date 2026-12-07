@@ -80,14 +80,23 @@ export const DigitalShopTermsPage: React.FC = () => {
                 Reach us at {settings?.contactEmail || 'shop.sleepyshroom@gmail.com'} or via our Support page.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigateTo('contact')}
-              className="text-xs font-bold text-[#A64B3C] hover:underline inline-flex items-center gap-1 cursor-pointer w-fit"
-            >
-              <span>Contact Customer Support</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigateTo('policy', 'refund')}
+                className="text-xs font-bold text-[#A64B3C] hover:underline inline-flex items-center gap-1 cursor-pointer w-fit"
+              >
+                <span>Return &amp; Refund Policy</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('contact')}
+                className="text-xs font-bold text-[#6E605B] hover:text-[#A64B3C] hover:underline inline-flex items-center gap-1 cursor-pointer w-fit"
+              >
+                <span>Contact Support</span>
+              </button>
+            </div>
           </div>
 
           <div className="bg-[#FFFFFF] rounded-2xl p-5 border border-neutral-200 flex flex-col justify-between gap-3">

@@ -6,129 +6,277 @@ import {
   BookOpen,
   MessageCircle,
   CheckCircle2,
+  Palette,
+  ShoppingBag,
+  FileCheck,
+  Scale,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
+import {
+  initialCommissionTerms,
+  initialDigitalShopTerms,
+} from '../data/initialData.ts';
 
-type PolicyTab = 'refund' | 'privacy' | 'terms' | 'copyright' | 'support';
+type PolicyTab =
+  | 'refund'
+  | 'shop-terms'
+  | 'privacy'
+  | 'copyright'
+  | 'support'
+  | 'commission-terms';
 
 interface TabConfig {
   id: PolicyTab;
+  category: 'shop' | 'commission';
   label: string;
-  shortLabel: string;
   icon: React.FC<{ className?: string }>;
   title: string;
   lastUpdated: string;
 }
 
-const TABS: TabConfig[] = [
+const SHOP_TABS: TabConfig[] = [
   {
     id: 'refund',
-    label: 'Refund Policy',
-    shortLabel: 'Refunds',
+    category: 'shop',
+    label: 'Return & Refund Policy',
     icon: ShieldAlert,
     title: 'Digital Goods Return & Refund Policy',
     lastUpdated: 'November 2026',
   },
   {
+    id: 'shop-terms',
+    category: 'shop',
+    label: 'Digital Shop Terms & Conditions',
+    icon: FileCheck,
+    title: 'Digital Shop Terms & Conditions',
+    lastUpdated: 'December 2026',
+  },
+  {
     id: 'privacy',
+    category: 'shop',
     label: 'Privacy Policy',
-    shortLabel: 'Privacy',
     icon: Lock,
     title: 'Customer Privacy & Data Protection Policy',
     lastUpdated: 'November 2026',
   },
   {
-    id: 'terms',
-    label: 'Terms of Service',
-    shortLabel: 'Terms',
-    icon: FileText,
-    title: 'Store Terms of Service & Digital Purchase Conditions',
-    lastUpdated: 'November 2026',
-  },
-  {
     id: 'copyright',
+    category: 'shop',
     label: 'Copyright & License',
-    shortLabel: 'Copyright',
     icon: BookOpen,
     title: 'Intellectual Property, Copyright & Personal License',
     lastUpdated: 'November 2026',
   },
   {
     id: 'support',
+    category: 'shop',
     label: 'Contact & Support',
-    shortLabel: 'Support',
     icon: MessageCircle,
     title: 'Customer Care & File Delivery Support Policy',
     lastUpdated: 'November 2026',
   },
 ];
 
+const COMMISSION_TABS: TabConfig[] = [
+  {
+    id: 'commission-terms',
+    category: 'commission',
+    label: 'Commission Terms of Service',
+    icon: Scale,
+    title: 'Commission Terms of Service',
+    lastUpdated: 'December 2026',
+  },
+];
+
+const ALL_TABS: TabConfig[] = [...SHOP_TABS, ...COMMISSION_TABS];
+
+function resolvePolicyTab(param: string | null | undefined): PolicyTab {
+  const clean = String(param || '').trim().toLowerCase();
+  if (clean === 'terms' || clean === 'shop-terms' || clean === 'digital-shop-terms') {
+    return 'shop-terms';
+  }
+  if (clean === 'commission' || clean === 'commission-terms' || clean === 'commissions') {
+    return 'commission-terms';
+  }
+  if (clean === 'privacy' || clean === 'copyright' || clean === 'support' || clean === 'refund') {
+    return clean as PolicyTab;
+  }
+  return 'refund';
+}
+
+function renderPolicyMarkdown(markdown: string) {
+  return markdown.split(/\n\n+/).map((block, idx) => {
+    const trimmed = block.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('## ')) {
+      return (
+        <h2
+          key={idx}
+          className="font-heading font-bold text-lg sm:text-xl text-[#292929] pt-4 border-t border-neutral-100 first:border-t-0 first:pt-0"
+        >
+          {trimmed.replace(/^##\s+/, '')}
+        </h2>
+      );
+    }
+    const lines = trimmed.split('\n');
+    if (lines.every((l) => l.trim().startsWith('- '))) {
+      return (
+        <ul
+          key={idx}
+          className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#555555] font-medium"
+        >
+          {lines.map((l, li) => (
+            <li key={li}>{l.replace(/^-\s+/, '').replace(/\*\*(.*?)\*\*/g, '$1')}</li>
+          ))}
+        </ul>
+      );
+    }
+    return (
+      <p
+        key={idx}
+        className="text-xs sm:text-sm text-[#555555] font-medium leading-relaxed whitespace-pre-line"
+      >
+        {trimmed.replace(/\*\*(.*?)\*\*/g, '$1')}
+      </p>
+    );
+  });
+}
+
 export const ReturnPolicyPage: React.FC = () => {
-  const { viewParam, navigateTo } = useShop();
+  const { viewParam, settings, navigateTo } = useShop();
 
-  // Initialize tab from viewParam if valid
-  const initialTab: PolicyTab =
-    viewParam && ['refund', 'privacy', 'terms', 'copyright', 'support'].includes(viewParam)
-      ? (viewParam as PolicyTab)
-      : 'refund';
-
-  const [activeTab, setActiveTab] = useState<PolicyTab>(initialTab);
+  const [activeTab, setActiveTab] = useState<PolicyTab>(() => resolvePolicyTab(viewParam));
 
   useEffect(() => {
-    if (viewParam && ['refund', 'privacy', 'terms', 'copyright', 'support'].includes(viewParam)) {
-      setActiveTab(viewParam as PolicyTab);
+    if (viewParam) {
+      setActiveTab(resolvePolicyTab(viewParam));
     }
   }, [viewParam]);
 
-  const currentTabConfig = TABS.find(t => t.id === activeTab) || TABS[0];
+  const currentTabConfig = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+  const commissionDoc = settings?.commissionTermsOfService || initialCommissionTerms;
+  const shopTermsDoc = settings?.digitalShopTerms || initialDigitalShopTerms;
+
+  const displayTitle =
+    activeTab === 'commission-terms'
+      ? commissionDoc?.title || currentTabConfig.title
+      : activeTab === 'shop-terms'
+        ? shopTermsDoc?.title || currentTabConfig.title
+        : currentTabConfig.title;
+
+  const displayUpdated =
+    activeTab === 'commission-terms'
+      ? commissionDoc?.lastUpdated || currentTabConfig.lastUpdated
+      : activeTab === 'shop-terms'
+        ? shopTermsDoc?.lastUpdated || currentTabConfig.lastUpdated
+        : currentTabConfig.lastUpdated;
+
+  const handleSelectTab = (tabId: PolicyTab) => {
+    setActiveTab(tabId);
+    if (tabId === 'refund' || tabId === 'privacy' || tabId === 'copyright' || tabId === 'support') {
+      navigateTo('policy', tabId);
+    } else if (tabId === 'shop-terms') {
+      navigateTo('policy', 'shop-terms');
+    } else if (tabId === 'commission-terms') {
+      navigateTo('policy', 'commission-terms');
+    }
+  };
 
   return (
     <div className="py-12 sm:py-16 bg-[#FFFDFB]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
+            Policies &amp; Support · Cheumeitzii
+          </p>
           <SectionHeading as="h1" size="lg">
-            {currentTabConfig.title}
+            {displayTitle}
           </SectionHeading>
           <p className="text-xs text-[#7A6B66] font-medium">
-            Effective Date & Last Updated: {currentTabConfig.lastUpdated} · Cheumeitzii Art Studio
+            Last Updated: {displayUpdated} · Digital Shop and Custom Commission policies are maintained independently.
           </p>
         </div>
 
-        {/* Tab Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-[#FAF5F0] border border-[#EAE1DA] rounded-2xl shadow-2xs">
-          {TABS.map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
-                    : 'text-[#6E605B] hover:text-[#26201F] hover:bg-white'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Categorized Policies & Support Navigation */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Category 1: Digital Shop Policies */}
+          <div className="lg:col-span-8 bg-[#FAF5F0] border border-[#EAE1DA] rounded-3xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#26201F]">
+              <ShoppingBag className="w-4 h-4 text-[#A64B3C]" />
+              <span>Digital Shop Policies &amp; Support</span>
+            </div>
+            <p className="text-[11px] text-[#7A6B66] font-medium">
+              Applies only to digital shop downloads (wallpapers, stationery, and digital bundles).
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {SHOP_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleSelectTab(tab.id)}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
+                        : 'bg-[#FFFFFF] text-[#5C5350] hover:text-[#26201F] border border-[#EAE1DA] hover:border-[#B04E45]/40'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Category 2: Commission Policies */}
+          <div className="lg:col-span-4 bg-[#FCF3E2]/70 border border-[#EADCC8] rounded-3xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#26201F]">
+                <Palette className="w-4 h-4 text-[#A64B3C]" />
+                <span>Commission Policies</span>
+              </div>
+              <p className="text-[11px] text-[#7A6B66] font-medium">
+                Applies exclusively to custom illustration and Roblox GFX commission orders.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {COMMISSION_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleSelectTab(tab.id)}
+                    className={`w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
+                        : 'bg-[#FFFFFF] text-[#26201F] border border-[#EADCC8] hover:border-[#B04E45]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Dynamic Tab Content */}
         {activeTab === 'refund' && (
           <div className="space-y-6">
-            {/* Notice Card */}
             <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
               <ShieldAlert className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Digital Goods Nature & Fairness Guarantee</p>
+                <p className="font-bold">Digital Shop Refund Policy (Independent from Commissions)</p>
                 <p className="text-[#777777]">
-                  Because all wallpapers and stationery files are delivered instantly as unencrypted digital downloads, physical returns are not possible. However, we stand 100% behind file quality, and we gladly refund accidental duplicate purchases.
+                  Because all Digital Shop wallpapers and stationery files are delivered instantly as unencrypted digital downloads, physical returns are not possible. Custom artwork commissions follow separate payment &amp; refund rules under Commission Terms of Service.
                 </p>
               </div>
             </div>
@@ -139,7 +287,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   1. Instant Digital Delivery
                 </h2>
                 <p>
-                  Upon completing checkout through PayPal, digital download tokens are generated immediately. You are presented with direct download links on your confirmation screen, and an automated backup receipt is sent to your email. Because files are delivered irrevocably, standard returns for buyer's remorse or change of mind are not accepted.
+                  Upon completing checkout through PayPal, digital download tokens are generated immediately. You are presented with direct download links on your confirmation screen, and an automated backup receipt is sent to your email. Because files are delivered irrevocably, standard returns for buyer&apos;s remorse or change of mind are not accepted.
                 </p>
               </section>
 
@@ -173,12 +321,30 @@ export const ReturnPolicyPage: React.FC = () => {
           </div>
         )}
 
+        {activeTab === 'shop-terms' && (
+          <div className="space-y-6">
+            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
+              <FileText className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
+                <p className="font-bold">Digital Shop Terms &amp; Conditions (Digital Storefront Only)</p>
+                <p className="text-[#777777]">
+                  Governs instant-download digital shop items on cheumeitzii.vercel.app. Custom art commissions follow their own separate Commission Terms of Service.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs space-y-5">
+              {renderPolicyMarkdown(shopTermsDoc?.content || initialDigitalShopTerms.content)}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'privacy' && (
           <div className="space-y-6">
             <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
               <Lock className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Zero-Tracking & Minimal Data Philosophy</p>
+                <p className="font-bold">Zero-Tracking &amp; Minimal Data Philosophy</p>
                 <p className="text-[#777777]">
                   Cheumeitzii does not sell, rent, or trade your personal data. We collect only what is strictly required to fulfill your digital orders and provide customer support.
                 </p>
@@ -191,7 +357,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   1. Information We Collect
                 </h2>
                 <p>
-                  When you make a purchase or submit a contact inquiry, we receive your name, email address, order details, and IP address for transaction verification and fraud prevention. We never receive, process, or store your credit card numbers or banking passwords—all financial transactions are processed securely through PayPal's PCI-compliant infrastructure.
+                  When you make a purchase or submit a contact inquiry, we receive your name, email address, order details, and IP address for transaction verification and fraud prevention. We never receive, process, or store your credit card numbers or banking passwords—all financial transactions are processed securely through PayPal&apos;s PCI-compliant infrastructure.
                 </p>
               </section>
 
@@ -223,71 +389,10 @@ export const ReturnPolicyPage: React.FC = () => {
 
               <section className="space-y-2">
                 <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  4. Data Retention & Your Rights
+                  4. Data Retention &amp; Your Rights
                 </h2>
                 <p>
                   We retain order records indefinitely so that you may always retrieve your digital files. You have the right to request access to the personal data we hold about you or request its deletion at any time by emailing <strong>shop.sleepyshroom@gmail.com</strong>.
-                </p>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'terms' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <FileText className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Transparent Digital Storefront Terms</p>
-                <p className="text-[#777777]">
-                  By browsing Cheumeitzii or purchasing digital downloads, you agree to these fair terms governing our digital store.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs text-xs sm:text-sm text-[#555555] leading-relaxed space-y-6">
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  1. Acceptance of Terms
-                </h2>
-                <p>
-                  These Terms of Service govern your use of cheumeitzii.vercel.app and all purchases made through this digital shop. If you disagree with any portion of these terms, please refrain from using the store.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  2. Pricing & Currency
-                </h2>
-                <p>
-                  All prices are listed in United States Dollars (USD). We reserve the right to modify prices, launch promotional sales, or retire collections at any time. The total cost displayed at checkout is the full amount charged with no surprise fees.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  3. Digital Product Delivery
-                </h2>
-                <p>
-                  No physical goods will ever be shipped. All purchases are delivered as downloadable electronic files. You are responsible for ensuring that your internet connection and devices are capable of downloading and viewing high-resolution image files.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  4. Account Security & Guest Checkout
-                </h2>
-                <p>
-                  You may purchase products as a guest or with a customer account. If you create an account, you are responsible for maintaining the confidentiality of your login credentials and for all activities that occur under your account.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  5. Store Responsibilities & Limitation of Liability
-                </h2>
-                <p>
-                  Cheumeitzii provides digital artwork on an "as is" and "as available" basis. While we guarantee that all artwork files are thoroughly virus-scanned and crafted to professional standards, Cheumeitzii is not liable for device misconfiguration, third-party software glitches, or unsupported operating systems.
                 </p>
               </section>
             </div>
@@ -299,7 +404,7 @@ export const ReturnPolicyPage: React.FC = () => {
             <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
               <BookOpen className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Original Art Protection & Personal License</p>
+                <p className="font-bold">Original Art Protection &amp; Personal License</p>
                 <p className="text-[#777777]">
                   Every wallpaper, theme, and illustration is the original intellectual property of Cheumeitzii (Mei). Your purchase grants you a personal enjoyment license.
                 </p>
@@ -356,7 +461,7 @@ export const ReturnPolicyPage: React.FC = () => {
             <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
               <MessageCircle className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Human, Warm & Dedicated Support</p>
+                <p className="font-bold">Human, Warm &amp; Dedicated Support</p>
                 <p className="text-[#777777]">
                   Every inquiry is personally answered by Mei, the artist behind Cheumeitzii. We are here to make your experience smooth and joyful.
                 </p>
@@ -372,7 +477,15 @@ export const ReturnPolicyPage: React.FC = () => {
                   Customer support is provided via direct email and our online contact portal. You can reach us at:
                 </p>
                 <div className="p-4 bg-neutral-50/70 border border-neutral-200 rounded-2xl space-y-1 text-xs">
-                  <p><strong>Support &amp; Store Inquiries:</strong> <a href="mailto:shop.sleepyshroom@gmail.com" className="text-[#A64B3C] font-bold hover:underline">shop.sleepyshroom@gmail.com</a></p>
+                  <p>
+                    <strong>Support &amp; Store Inquiries:</strong>{' '}
+                    <a
+                      href="mailto:shop.sleepyshroom@gmail.com"
+                      className="text-[#A64B3C] font-bold hover:underline"
+                    >
+                      shop.sleepyshroom@gmail.com
+                    </a>
+                  </p>
                 </div>
               </section>
 
@@ -389,9 +502,7 @@ export const ReturnPolicyPage: React.FC = () => {
                 <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
                   3. What to Include When Contacting Us
                 </h2>
-                <p>
-                  To help us assist you as swiftly as possible, please provide:
-                </p>
+                <p>To help us assist you as swiftly as possible, please provide:</p>
                 <ul className="list-disc pl-5 space-y-1 text-[#555555]">
                   <li>Your Order ID or PayPal transaction reference.</li>
                   <li>The email address used during checkout.</li>
@@ -403,20 +514,48 @@ export const ReturnPolicyPage: React.FC = () => {
           </div>
         )}
 
-        {/* Contact Help Footer Banner */}
-        <div className="text-center pt-4">
-          <p className="text-xs text-[#777777] font-medium mb-3">
-            Have a specific question not covered in our policies?
-          </p>
-          <button
-            onClick={() => navigateTo('contact')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#A64B3C] text-[#FFFCF7] rounded-xl text-xs font-bold hover:bg-[#8E3E30] transition-all cursor-pointer shadow-xs"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>Open Contact Support Form</span>
-          </button>
-        </div>
+        {activeTab === 'commission-terms' && (
+          <div className="space-y-6">
+            <div className="p-4 sm:p-5 bg-[#FCF3E2]/70 rounded-2xl border border-[#EADCC8] flex items-start gap-3">
+              <Palette className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
+                <p className="font-bold">Custom Commission Policy (Independent from Digital Shop Refunds)</p>
+                <p className="text-[#5C5350]">
+                  Applies strictly to custom illustration and Roblox GFX commissions. Pre-made digital shop downloads follow our separate Digital Goods Return &amp; Refund Policy and Digital Shop Terms &amp; Conditions.
+                </p>
+              </div>
+            </div>
 
+            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EADCC8] shadow-xs space-y-5">
+              {renderPolicyMarkdown(commissionDoc?.content || initialCommissionTerms.content)}
+            </div>
+          </div>
+        )}
+
+        {/* Contact Help Footer Banner */}
+        <div className="text-center pt-4 space-y-3">
+          <p className="text-xs text-[#777777] font-medium">
+            Have a specific question not covered in our Digital Shop or Commission policies?
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigateTo('contact')}
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#A64B3C] text-[#FFFCF7] rounded-xl text-xs font-bold hover:bg-[#8E3E30] transition-all cursor-pointer shadow-xs"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Open Contact Support Form</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('commissions')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFFFFF] text-[#292929] border border-[#EAE1DA] rounded-xl text-xs font-bold hover:border-[#A64B3C] transition-all cursor-pointer"
+            >
+              <Palette className="w-4 h-4 text-[#A64B3C]" />
+              <span>View Commission Menu</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

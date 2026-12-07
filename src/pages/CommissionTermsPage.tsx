@@ -85,6 +85,13 @@ export const CommissionTermsPage: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => navigateTo('policy', 'refund')}
+              className="text-xs font-bold text-[#777777] hover:text-[#292929] hover:underline cursor-pointer"
+            >
+              Policies &amp; Support
+            </button>
+            <button
+              type="button"
               onClick={() => navigateTo('digital-shop-terms')}
               className="text-xs font-bold text-[#777777] hover:text-[#292929] hover:underline cursor-pointer"
             >

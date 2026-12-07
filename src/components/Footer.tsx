@@ -63,7 +63,7 @@ export const Footer: React.FC = () => {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else {
-      navigateTo('explore');
+      navigateTo('about');
     }
   };
 
@@ -81,21 +81,12 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 space-y-10">
         {/* 4-Column Creative World Navigation Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-[#EAE1DA]">
-          {/* Column 1: Explore */}
+          {/* Column 1: About */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
-              Explore
+              Studio
             </h4>
             <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('explore')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Art Portfolio
-                </button>
-              </li>
               <li>
                 <button
                   type="button"
@@ -129,7 +120,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigateTo('shop')}
                   className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  All Products
+                  Shop Overview
                 </button>
               </li>
               <li>
@@ -138,25 +129,16 @@ export const Footer: React.FC = () => {
                   onClick={() => navigateTo('collections')}
                   className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Wallpapers
+                  Wallpaper Collections
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('shop', 'digital-illustration')}
+                  onClick={() => navigateTo('collections', 'digital-stationery')}
                   className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Digital Illustrations
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('shop', 'freebies')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Freebies
+                  Stationery Studio
                 </button>
               </li>
             </ul>
@@ -203,44 +185,77 @@ export const Footer: React.FC = () => {
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
               Policies &amp; Support
             </h4>
-            <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('digital-shop-terms')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Digital Shop Terms &amp; Conditions
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('privacy-policy')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Privacy Policy
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('contact')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  Contact / Support
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('faq')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
-                >
-                  FAQ &amp; Help Center
-                </button>
-              </li>
-            </ul>
+            <div className="space-y-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A64B3C] mb-1.5">
+                  Digital Shop Policies
+                </p>
+                <ul className="space-y-2 text-xs text-[#777777] font-semibold">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('policy', 'refund')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      Digital Goods Return &amp; Refund Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('digital-shop-terms')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      Digital Shop Terms &amp; Conditions
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('privacy-policy')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      Privacy Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('contact')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      Contact / Support
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('faq')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      FAQ &amp; Help Center
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A64B3C] mb-1.5">
+                  Commission Policies
+                </p>
+                <ul className="space-y-2 text-xs text-[#777777] font-semibold">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('policy', 'commission-terms')}
+                      className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                    >
+                      Commission Terms of Service
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
 

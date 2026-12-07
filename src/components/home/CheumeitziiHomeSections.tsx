@@ -3,86 +3,19 @@ import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
 import { SectionHeading } from '../common/SectionHeading.tsx';
 import { ProductCard } from '../common/ProductCard.tsx';
-import { ProtectedArtworkPreview } from '../common/ProtectedArtworkPreview.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
   isStationeryProduct,
 } from '../../data/stationeryCatalog.ts';
 
-type HomeShopTab = 'featured' | 'wallpapers' | 'illustrations' | 'stationery' | 'freebies';
+type HomeShopTab = 'featured' | 'wallpapers' | 'stationery' | 'freebies';
 
 const HOME_SHOP_TABS: { id: HomeShopTab; label: string }[] = [
   { id: 'featured', label: 'Featured' },
   { id: 'wallpapers', label: 'Wallpapers' },
-  { id: 'illustrations', label: 'Illustrations & Prints' },
   { id: 'stationery', label: 'Stationery' },
   { id: 'freebies', label: 'Freebies' },
 ];
-
-export const FeaturedArtworkSection: React.FC = () => {
-  const { artworks, navigateTo } = useShop();
-  const featured = artworks.filter((a) => a.featured).slice(0, 4);
-  const displayList = featured.length > 0 ? featured : artworks.slice(0, 4);
-
-  if (displayList.length === 0) return null;
-
-  return (
-    <section className="py-14 sm:py-18 bg-[#FFFDFB] border-b border-[#EAE1DA]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <SectionHeading
-            as="h2"
-            size="md"
-            align="left"
-            subtitle="Original character art, cozy chibi scenes, and seasonal studies from Cheumeitzii."
-          >
-            Selected Works
-          </SectionHeading>
-
-          <button
-            type="button"
-            onClick={() => navigateTo('explore')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B04E45] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <span>Explore Portfolio</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {displayList.map((art) => (
-            <button
-              key={art.id}
-              type="button"
-              onClick={() => navigateTo('explore')}
-              className="group text-left cursor-pointer flex flex-col gap-3"
-            >
-              <div className="relative aspect-4/5 w-full rounded-2xl overflow-hidden bg-[#FAF5F0] border border-[#EAE1DA]">
-                <ProtectedArtworkPreview
-                  src={art.imageUrl}
-                  alt={art.title}
-                  watermarkOpacity={0.16}
-                  showWatermark={true}
-                  containerClassName="w-full h-full"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                />
-              </div>
-              <div className="space-y-0.5 px-0.5">
-                <p className="text-[11px] font-medium text-[#6E6863]">
-                  {art.collectionName || art.category.replace('-', ' ')} · {art.yearLabel}
-                </p>
-                <h3 className="font-heading font-semibold text-[15px] text-[#242120] group-hover:text-[#A64B3C] transition-colors line-clamp-1">
-                  {art.title}
-                </h3>
-                <p className="text-xs text-[#6E6863] line-clamp-1">{art.caption}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
 
 export const FeaturedShopProductsSection: React.FC = () => {
   const { products, navigateTo } = useShop();
@@ -107,14 +40,6 @@ export const FeaturedShopProductsSection: React.FC = () => {
           !p.isFree &&
           p.price > 0
       );
-    } else if (activeTab === 'illustrations') {
-      list = published.filter(
-        (p) =>
-          p.productType === 'digital-illustration' ||
-          p.productType === 'printable-art' ||
-          p.category === 'digital-illustration' ||
-          p.category === 'printable-art'
-      );
     } else if (activeTab === 'stationery') {
       list = published.filter((p) => isStationeryProduct(p));
     } else if (activeTab === 'freebies') {
@@ -133,7 +58,7 @@ export const FeaturedShopProductsSection: React.FC = () => {
             as="h2"
             size="md"
             align="left"
-            subtitle="Instant-download wallpapers, digital illustrations, printable art, and stationery."
+            subtitle="Instant-download wallpapers, digital stationery, and curated bundles."
           >
             Digital Shop
           </SectionHeading>
@@ -143,7 +68,7 @@ export const FeaturedShopProductsSection: React.FC = () => {
             onClick={() => navigateTo('shop')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B04E45] hover:underline cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <span>Browse All Shop Items</span>
+            <span>Open Digital Shop</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

@@ -66,10 +66,10 @@ export const BrandIntroSection: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigateTo('explore')}
+            onClick={() => navigateTo('shop')}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#26201F] bg-[#FFFFFF] hover:bg-[#FDF1EE] border border-[#EAE1DA] rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>Explore Portfolio</span>
+            <span>Visit Digital Shop</span>
           </button>
         </div>
       </div>

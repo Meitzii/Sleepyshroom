@@ -6,10 +6,8 @@ import { MobileNavDrawer } from './components/MobileNavDrawer.tsx';
 import { CartDrawer } from './components/cart/CartDrawer.tsx';
 import { HeroSection } from './components/home/HeroSection.tsx';
 import {
-  FeaturedArtworkSection,
   FeaturedShopProductsSection,
   CommissionsPreviewSection,
-  LatestAnnouncementsSection,
 } from './components/home/CheumeitziiHomeSections.tsx';
 import { BrandIntroSection } from './components/home/BrandIntroSection.tsx';
 import { LiveActivityToast } from './components/common/LiveActivityToast.tsx';
@@ -19,7 +17,6 @@ import { SeoManager } from './components/common/SeoManager.tsx';
 import { Footer } from './components/Footer.tsx';
 
 // Page components
-import { ExplorePage } from './pages/ExplorePage.tsx';
 import { ShopPage } from './pages/ShopPage.tsx';
 import { CommissionsPage } from './pages/CommissionsPage.tsx';
 import { DigitalShopTermsPage } from './pages/DigitalShopTermsPage.tsx';
@@ -81,16 +78,10 @@ const MainLayout: React.FC = () => {
               </ScrollReveal>
             )}
             <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
-              <FeaturedArtworkSection />
-            </ScrollReveal>
-            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
               <FeaturedShopProductsSection />
             </ScrollReveal>
             <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
               <CommissionsPreviewSection />
-            </ScrollReveal>
-            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
-              <LatestAnnouncementsSection />
             </ScrollReveal>
             {settings?.showBrandIntro !== false && (
               <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
@@ -99,8 +90,6 @@ const MainLayout: React.FC = () => {
             )}
           </>
         )}
-
-        {activeView === 'explore' && <ExplorePage />}
 
         {activeView === 'shop' && <ShopPage />}
 
