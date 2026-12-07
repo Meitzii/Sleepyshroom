@@ -60,7 +60,7 @@ export const HeroSection: React.FC = () => {
                 onClick={() => navigateTo('about')}
                 className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>About Mei</span>
+                <span>About</span>
               </button>
             </div>
 

@@ -3,7 +3,6 @@ import {
   ShieldCheck, 
   LayoutDashboard, 
   Package, 
-  Sliders, 
   Home, 
   FolderKanban, 
   Settings as SettingsIcon, 
@@ -14,9 +13,6 @@ import {
   Edit3, 
   Upload, 
   Eye, 
-  EyeOff, 
-  ArrowUp, 
-  ArrowDown, 
   Save, 
   Check, 
   AlertCircle,
@@ -73,7 +69,6 @@ import {
 } from '../data/stationeryCatalog.ts';
 import type { 
   Product, 
-  CarouselSlide, 
   Collection, 
   WebsiteSettings, 
   Order, 
@@ -82,7 +77,7 @@ import type {
 } from '../types/index.ts';
 
 export const AdminDashboard: React.FC = () => {
-  const { user, settings: storefrontSettings, carouselSlides: storefrontSlides, navigateTo, refreshData, applyUpdatedSettings } = useShop();
+  const { user, settings: storefrontSettings, navigateTo, refreshData, applyUpdatedSettings } = useShop();
 
   const normalizeAdminSettings = (raw: Partial<WebsiteSettings> | null | undefined): WebsiteSettings => {
     const base: WebsiteSettings = {
@@ -141,7 +136,6 @@ export const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     | 'overview'
     | 'portfolio_commissions'
-    | 'carousel'
     | 'products'
     | 'collections'
     | 'homepage'
@@ -157,7 +151,6 @@ export const AdminDashboard: React.FC = () => {
   const [adminToken, setAdminToken] = useState<string | null>(null);
 
   // Editable state loaded from server (seeded with live storefront settings so Settings tab never stays blank)
-  const [slides, setSlides] = useState<CarouselSlide[]>(storefrontSlides || []);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [allCollections, setAllCollections] = useState<Collection[]>([]);
   const [settings, setSettings] = useState<WebsiteSettings | null>(() => normalizeAdminSettings(storefrontSettings));
@@ -200,8 +193,6 @@ export const AdminDashboard: React.FC = () => {
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [productCatalogFilter, setProductCatalogFilter] = useState<'all' | 'wallpaper' | 'stationery' | 'other'>('all');
   const [productSearchQuery, setProductSearchQuery] = useState('');
-  const [uploadingSlideId, setUploadingSlideId] = useState<string | null>(null);
-  const [brokenSlideIds, setBrokenSlideIds] = useState<Record<string, boolean>>({});
   const [uploadingProductGallery, setUploadingProductGallery] = useState(false);
   const [uploadingProductDownloadFile, setUploadingProductDownloadFile] = useState(false);
 
@@ -293,13 +284,11 @@ export const AdminDashboard: React.FC = () => {
       if (statsParsed.ok && statsParsed.isJson && statsParsed.data) setStats(statsParsed.data);
       if (contentParsed.ok && contentParsed.isJson && contentParsed.data) {
         if (contentParsed.data.settings) setSettings(normalizeAdminSettings(contentParsed.data.settings));
-        if (Array.isArray(contentParsed.data.carouselSlides)) setSlides(contentParsed.data.carouselSlides);
       } else {
         const publicContentRes = await fetch(`/api/content?${bust}`, { cache: 'no-store' });
         const publicContentParsed = await parseJsonResponse<any>(publicContentRes);
         if (publicContentParsed.ok && publicContentParsed.isJson && publicContentParsed.data) {
           if (publicContentParsed.data.settings) setSettings(normalizeAdminSettings(publicContentParsed.data.settings));
-          if (Array.isArray(publicContentParsed.data.carouselSlides)) setSlides(publicContentParsed.data.carouselSlides);
         } else if (storefrontSettings) {
           setSettings(prev => prev || normalizeAdminSettings(storefrontSettings));
         }
@@ -431,116 +420,6 @@ export const AdminDashboard: React.FC = () => {
   const triggerSaveNotification = (msg: string) => {
     setSaveStatus(msg);
     setTimeout(() => setSaveStatus(null), 3500);
-  };
-
-  // 1. CAROUSEL ACTIONS
-  const handleSlideChange = (id: string, field: keyof CarouselSlide, val: any) => {
-    setSlides(prev => prev.map(s => s.id === id ? { ...s, [field]: val } : s));
-  };
-
-  const handleAddNewSlide = () => {
-    const newSlide: CarouselSlide = {
-      id: `slide-${Date.now()}`,
-      themeTitle: 'New Wallpaper Theme',
-      description: 'A cozy description for this theme collection.',
-      imageUrl: '',
-      linkDestination: '/collections',
-      exploreButtonText: 'Explore Theme',
-      order: slides.length + 1,
-      visible: true,
-      status: 'draft',
-    };
-    setSlides([...slides, newSlide]);
-  };
-
-  const handleDeleteSlide = (id: string) => {
-    setSlides(prev => prev.filter(s => s.id !== id).map((s, i) => ({ ...s, order: i + 1 })));
-  };
-
-  const handleMoveSlide = (index: number, direction: 'up' | 'down') => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= slides.length) return;
-
-    const copy = [...slides];
-    const [moved] = copy.splice(index, 1);
-    copy.splice(targetIndex, 0, moved);
-    copy.forEach((s, i) => { s.order = i + 1; });
-    setSlides(copy);
-  };
-
-  const handleSaveCarousel = async (publishAll = false) => {
-    try {
-      const token = await getFreshAdminToken();
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = `Bearer ${token}`;
-
-      const payload = publishAll
-        ? slides.map(s => ({ ...s, status: 'published' }))
-        : slides;
-
-      const res = await fetch('/api/admin/slides', {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        setSlides(payload as any);
-        triggerSaveNotification(publishAll ? 'Carousel changes published to live site!' : 'Carousel draft saved successfully!');
-        refreshData();
-      } else {
-        const errData = await res.json().catch(() => null);
-        throw new Error(errData?.error || 'Save failed');
-      }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Could not update carousel slides.');
-    }
-  };
-
-  // Image upload helper for carousel slides (uploads & immediately persists slide array)
-  const handleUploadImageForSlide = async (slideId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    setErrorMessage(null);
-    setUploadingSlideId(slideId);
-    try {
-      const token = await getFreshAdminToken();
-      const uploaded = await uploadStoreAsset(file, {
-        token,
-        folder: 'carousel',
-        optimizeImage: true,
-      });
-
-      const updatedSlides = slides.map(s =>
-        s.id === slideId ? { ...s, imageUrl: uploaded.url } : s
-      );
-      setSlides(updatedSlides);
-      setBrokenSlideIds(prev => {
-        const next = { ...prev };
-        delete next[slideId];
-        return next;
-      });
-
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const saveRes = await fetch('/api/admin/slides', {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(updatedSlides),
-      });
-      if (saveRes.ok) {
-        triggerSaveNotification('Carousel slide picture uploaded & saved!');
-        refreshData();
-      } else {
-        triggerSaveNotification('Picture uploaded! Click "Publish Changes" to save.');
-      }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to upload slide image.');
-    } finally {
-      setUploadingSlideId(null);
-    }
   };
 
   // 2. PRODUCT ACTIONS
@@ -1228,18 +1107,6 @@ export const AdminDashboard: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setActiveTab('carousel')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
-              activeTab === 'carousel'
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'text-[#292929] hover:bg-[#FCF3E2]'
-            }`}
-          >
-            <Sliders className="w-4 h-4" />
-            <span>Carousel Management</span>
-          </button>
-
-          <button
             onClick={() => setActiveTab('products')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeTab === 'products'
@@ -1470,12 +1337,12 @@ export const AdminDashboard: React.FC = () => {
             {/* Quick Actions */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <button
-                onClick={() => setActiveTab('carousel')}
+                onClick={() => setActiveTab('homepage')}
                 className="p-5 bg-white rounded-2xl border border-[#D5C2BB] text-left hover:border-[#8B6F7A] transition-colors cursor-pointer"
               >
-                <Sliders className="w-5 h-5 text-[#8B6F7A] mb-2" />
-                <h4 className="font-bold text-sm text-[#1E1419]">Manage Carousel Slides</h4>
-                <p className="text-xs text-[#33222C] font-medium mt-1">Upload and rearrange theme carousel slides.</p>
+                <Home className="w-5 h-5 text-[#8B6F7A] mb-2" />
+                <h4 className="font-bold text-sm text-[#1E1419]">Edit Homepage &amp; Hero</h4>
+                <p className="text-xs text-[#33222C] font-medium mt-1">Update your hero banner artwork, headline, and About Me intro.</p>
               </button>
 
               <button
@@ -1495,243 +1362,6 @@ export const AdminDashboard: React.FC = () => {
                 <h4 className="font-bold text-sm text-[#1E1419]">Store &amp; Payment Settings</h4>
                 <p className="text-xs text-[#33222C] font-medium mt-1">PayPal, Google Pay, GCash &amp; Maya QR, social links, and policies.</p>
               </button>
-            </div>
-
-          </div>
-        )}
-
-        {/* TAB 2: CAROUSEL MANAGEMENT (VERY IMPORTANT REQUIREMENT) */}
-        {activeTab === 'carousel' && (
-          <div className="space-y-6">
-            
-            {/* Top Toolbar */}
-            <div className="bg-[#F9F6F0] p-5 rounded-3xl border border-[#E8C9C1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="font-heading font-bold text-lg text-[#1E1419]">
-                  Visual Carousel Editor
-                </h2>
-                <p className="text-xs text-[#33222C]">
-                  Edit, reorder, upload images, and control visibility for the "Explore the Themes" section.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={handleAddNewSlide}
-                  className="px-4 py-2 bg-white hover:bg-[#F4EAE6] text-[#8B6F7A] border border-[#E8C9C1] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>+ Add New Slide</span>
-                </button>
-
-                <button
-                  onClick={() => handleSaveCarousel(false)}
-                  className="px-4 py-2 bg-[#E8C9C1] hover:bg-[#D8B9B1] text-[#1E1419] rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>Save Draft</span>
-                </button>
-
-                <button
-                  onClick={() => handleSaveCarousel(true)}
-                  className="px-5 py-2 bg-[#8B6F7A] hover:bg-[#785E69] text-[#F7F3E9] rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>Publish Changes</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Slides Cards List */}
-            <div className="space-y-4">
-              {slides.map((slide, index) => (
-                <div
-                  key={slide.id}
-                  className={`bg-[#F9F6F0] rounded-3xl p-5 border transition-all ${
-                    slide.visible ? 'border-[#E8C9C1]' : 'border-dashed border-[#8B6F7A]/40 opacity-70'
-                  }`}
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                    
-                    {/* Reorder and Sequence */}
-                    <div className="md:col-span-1 flex md:flex-col items-center justify-center gap-2 text-xs font-bold text-[#8B6F7A]">
-                      <button
-                        onClick={() => handleMoveSlide(index, 'up')}
-                        disabled={index === 0}
-                        aria-label="Move slide up"
-                        className="p-1 hover:bg-[#E8C9C1]/50 rounded disabled:opacity-30"
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </button>
-                      <span className="w-6 h-6 rounded-full bg-[#E8C9C1]/50 flex items-center justify-center">
-                        {index + 1}
-                      </span>
-                      <button
-                        onClick={() => handleMoveSlide(index, 'down')}
-                        disabled={index === slides.length - 1}
-                        aria-label="Move slide down"
-                        className="p-1 hover:bg-[#E8C9C1]/50 rounded disabled:opacity-30"
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {/* Image Preview & Upload / Replace Button */}
-                    <div className="md:col-span-3 space-y-2">
-                      <div className="relative aspect-16/10 rounded-2xl overflow-hidden bg-[#E8C9C1]/30 border border-[#E8C9C1] flex items-center justify-center">
-                        {slide.imageUrl && !brokenSlideIds[slide.id] ? (
-                          <img
-                            src={slide.imageUrl}
-                            alt={slide.themeTitle}
-                            onError={() =>
-                              setBrokenSlideIds(prev => ({ ...prev, [slide.id]: true }))
-                            }
-                            className="w-full h-full object-cover"
-                          />
-                        ) : brokenSlideIds[slide.id] ? (
-                          <div className="text-center p-3 space-y-1">
-                            <AlertCircle className="w-5 h-5 text-amber-700 mx-auto" />
-                            <p className="text-[10px] font-bold text-amber-900">
-                              Image failed to load — upload a file below
-                            </p>
-                          </div>
-                        ) : (
-                          /* Image Placeholder if empty */
-                          <div className="text-center p-3">
-                            <ImagePlus className="w-6 h-6 text-[#8B6F7A] mx-auto mb-1 opacity-70" />
-                            <p className="text-[10px] font-bold text-[#8B6F7A]">
-                              Upload your theme image here
-                            </p>
-                          </div>
-                        )}
-
-                        {uploadingSlideId === slide.id && (
-                          <div className="absolute inset-0 bg-[#FFFCF7]/85 backdrop-blur-xs flex flex-col items-center justify-center gap-1 text-[#A64B3C]">
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                            <span className="text-[10px] font-bold">Uploading...</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* File upload trigger */}
-                      <label className="cursor-pointer block">
-                        <span className="w-full py-1.5 px-3 bg-white hover:bg-[#F4EAE6] text-[#A64B3C] border border-[#E8C9C1] rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors">
-                          {uploadingSlideId === slide.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Upload className="w-3.5 h-3.5" />
-                          )}
-                          <span>
-                            {uploadingSlideId === slide.id
-                              ? 'Uploading...'
-                              : slide.imageUrl
-                                ? 'Replace Picture'
-                                : 'Upload Picture'}
-                          </span>
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          disabled={uploadingSlideId === slide.id}
-                          onChange={e => void handleUploadImageForSlide(slide.id, e)}
-                          className="hidden"
-                        />
-                      </label>
-
-                      <input
-                        type="text"
-                        value={slide.imageUrl}
-                        onChange={e => {
-                          setBrokenSlideIds(prev => {
-                            const next = { ...prev };
-                            delete next[slide.id];
-                            return next;
-                          });
-                          handleSlideChange(slide.id, 'imageUrl', e.target.value);
-                        }}
-                        placeholder="/uploads/... or URL"
-                        className="w-full px-2.5 py-1 text-[10px] bg-white border border-[#E8C9C1] rounded-lg text-[#45313D] font-mono"
-                      />
-                    </div>
-
-                    {/* Text Inputs */}
-                    <div className="md:col-span-6 space-y-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#1E1419] mb-0.5">
-                          Theme Title
-                        </label>
-                        <input
-                          type="text"
-                          value={slide.themeTitle}
-                          onChange={e => handleSlideChange(slide.id, 'themeTitle', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419] font-bold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-[#1E1419] mb-0.5">
-                          Short Description
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={slide.description}
-                          onChange={e => handleSlideChange(slide.id, 'description', e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419] resize-none"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-bold text-[#1E1419] mb-0.5">
-                            Button Label
-                          </label>
-                          <input
-                            type="text"
-                            value={slide.exploreButtonText}
-                            onChange={e => handleSlideChange(slide.id, 'exploreButtonText', e.target.value)}
-                            className="w-full px-3 py-1.5 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-[#1E1419] mb-0.5">
-                            Link Destination
-                          </label>
-                          <input
-                            type="text"
-                            value={slide.linkDestination}
-                            onChange={e => handleSlideChange(slide.id, 'linkDestination', e.target.value)}
-                            className="w-full px-3 py-1.5 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Visibility & Delete Controls */}
-                    <div className="md:col-span-2 flex md:flex-col items-center justify-end gap-2">
-                      <button
-                        onClick={() => handleSlideChange(slide.id, 'visible', !slide.visible)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                          slide.visible
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-stone-200 text-stone-600'
-                        }`}
-                      >
-                        {slide.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                        <span>{slide.visible ? 'Visible' : 'Hidden'}</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleDeleteSlide(slide.id)}
-                        className="p-2 text-[#8B6F7A]/60 hover:text-red-600 rounded-xl hover:bg-red-50 transition-colors"
-                        title="Delete Slide"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                  </div>
-                </div>
-              ))}
             </div>
 
           </div>
