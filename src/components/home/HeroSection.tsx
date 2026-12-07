@@ -1,17 +1,95 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { useShop } from '../../context/ShopContext.tsx';
 
 export const HeroSection: React.FC = () => {
+  const { navigateTo, commissionSettings } = useShop();
+
+  const statusLabel =
+    commissionSettings?.availabilityStatus === 'open'
+      ? `Commissions open · ${commissionSettings.openSlots} slots`
+      : commissionSettings?.availabilityStatus === 'waitlist'
+        ? 'Commission waitlist open'
+        : 'Commissions closed';
+
   return (
-    <section className="bg-[#FFFFFF] pt-6 pb-0 sm:pt-8 sm:pb-0 overflow-x-clip">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#A64B3C]">
-          <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>Digital Stationery &amp; Cozy Wallpapers.</span>
+    <section className="chm-paper-surface border-b border-[#EAE1DA] py-10 sm:py-16 lg:py-20 overflow-x-clip">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+          {/* Editorial Copy & Clear Navigation Entry Points */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Cheumeitzii · Personal Art Studio</span>
+            </div>
+
+            <div className="space-y-4">
+              <h1 className="font-section-serif font-medium text-4xl sm:text-5xl lg:text-[54px] text-[#26201F] tracking-[-0.02em] leading-[1.06] text-balance">
+                Dreamy illustrations, digital goods &amp; custom worlds.
+              </h1>
+              <p className="text-[15px] sm:text-base text-[#5C5350] font-normal leading-relaxed max-w-lg">
+                Welcome to <span className="font-signature text-xl text-[#B04E45] leading-none">Mei&apos;s</span> creative
+                studio—explore original character illustrations, collect cozy desktop &amp; mobile
+                wallpapers and printable stationery, or commission custom art.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => navigateTo('shop')}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#B04E45] hover:bg-[#913D36] active:scale-98 text-[#FFFFFF] text-sm font-semibold rounded-2xl transition-all cursor-pointer whitespace-nowrap shadow-xs"
+              >
+                <span>Browse Shop</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('explore')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Art Portfolio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('commissions')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FFFFFF] hover:bg-[#FCF5E8] text-[#26201F] border border-[#EAE1DA] text-sm font-semibold rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Commissions</span>
+              </button>
+            </div>
+
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#7A6F6B]">
+              <span>Signed Mei.tzii ♡</span>
+              <span aria-hidden="true">·</span>
+              <span>Instant digital delivery</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => navigateTo('commissions')}
+                className="text-[#B04E45] font-semibold hover:underline cursor-pointer"
+              >
+                {statusLabel}
+              </button>
+            </div>
+          </div>
+
+          {/* Gentle Framed Studio Showcase Artwork */}
+          <div className="lg:col-span-6">
+            <div className="p-2.5 bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] shadow-sm">
+              <div className="rounded-2xl overflow-hidden bg-[#FAF5F0] aspect-16/10">
+                <img
+                  src="/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg"
+                  alt="Cheumeitzii cozy desk studio illustration by Mei.tzii"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 };
-
-

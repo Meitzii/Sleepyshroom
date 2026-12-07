@@ -25,6 +25,14 @@ import {
   handleAdminDeleteBundle,
   handleAdminGetStats,
 } from '../../lib/catalog-service.js';
+import {
+  handleAdminGetPortfolioAndCommissions,
+  handleAdminSaveArtwork,
+  handleAdminDeleteArtwork,
+  handleAdminUpdateCommissionRequest,
+  handleAdminDeleteCommissionRequest,
+  handleAdminSaveCommissionPackage,
+} from '../../lib/portfolio-commissions-service.js';
 
 function firstQueryValue(value) {
   if (Array.isArray(value)) return String(value[0] || '').trim();
@@ -98,6 +106,15 @@ function resolveAdminStoreRoute(req) {
   }
   if (explicit === 'faqs' || pathname === '/api/admin/faqs' || pathname.startsWith('/api/admin/faqs/')) {
     return { route: 'faqs', id: extractId(queryId, pathname, '/api/admin/faqs/') };
+  }
+  if (explicit === 'artworks' || pathname === '/api/admin/artworks' || pathname.startsWith('/api/admin/artworks/')) {
+    return { route: 'artworks', id: extractId(queryId, pathname, '/api/admin/artworks/') };
+  }
+  if (explicit === 'commissions' || pathname === '/api/admin/commissions' || pathname.startsWith('/api/admin/commissions/')) {
+    return { route: 'commissions', id: extractId(queryId, pathname, '/api/admin/commissions/') };
+  }
+  if (explicit === 'commission-packages' || pathname === '/api/admin/commission-packages' || pathname.startsWith('/api/admin/commission-packages/')) {
+    return { route: 'commission-packages', id: extractId(queryId, pathname, '/api/admin/commission-packages/') };
   }
 
   return { route: explicit, id: queryId };
@@ -296,6 +313,72 @@ export default async function handler(req, res) {
         success: false,
         error: err?.message || 'Unable to process FAQ admin request.',
       });
+    }
+  }
+
+  if (route === 'artworks') {
+    try {
+      if (req.method === 'GET') {
+        const result = await handleAdminGetPortfolioAndCommissions(req);
+        return res.status(result.status).json(result.body?.artworks ?? result.body);
+      }
+      if (req.method === 'POST') {
+        const result = await handleAdminSaveArtwork(req, null);
+        return res.status(result.status).json(result.body);
+      }
+      if ((req.method === 'PUT' || req.method === 'PATCH') && id) {
+        const result = await handleAdminSaveArtwork(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      if (req.method === 'DELETE' && id) {
+        const result = await handleAdminDeleteArtwork(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      res.setHeader('Allow', 'GET, POST, PUT, PATCH, DELETE');
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    } catch (err) {
+      console.error('Admin artworks error:', err);
+      return res.status(500).json({ success: false, error: err?.message || 'Unable to manage portfolio artworks.' });
+    }
+  }
+
+  if (route === 'commissions') {
+    try {
+      if (req.method === 'GET') {
+        const result = await handleAdminGetPortfolioAndCommissions(req);
+        return res.status(result.status).json(result.body);
+      }
+      if ((req.method === 'PUT' || req.method === 'PATCH') && id) {
+        const result = await handleAdminUpdateCommissionRequest(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      if (req.method === 'DELETE' && id) {
+        const result = await handleAdminDeleteCommissionRequest(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      res.setHeader('Allow', 'GET, PUT, PATCH, DELETE');
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    } catch (err) {
+      console.error('Admin commissions error:', err);
+      return res.status(500).json({ success: false, error: err?.message || 'Unable to manage commissions.' });
+    }
+  }
+
+  if (route === 'commission-packages') {
+    try {
+      if (req.method === 'POST') {
+        const result = await handleAdminSaveCommissionPackage(req, null);
+        return res.status(result.status).json(result.body);
+      }
+      if ((req.method === 'PUT' || req.method === 'PATCH') && id) {
+        const result = await handleAdminSaveCommissionPackage(req, id);
+        return res.status(result.status).json(result.body);
+      }
+      res.setHeader('Allow', 'POST, PUT, PATCH');
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    } catch (err) {
+      console.error('Admin commission packages error:', err);
+      return res.status(500).json({ success: false, error: err?.message || 'Unable to update commission package.' });
     }
   }
 

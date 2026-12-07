@@ -84,7 +84,7 @@ export const ReturnPolicyPage: React.FC = () => {
   const currentTabConfig = TABS.find(t => t.id === activeTab) || TABS[0];
 
   return (
-    <div className="py-12 sm:py-16 bg-[#FFFFFF]">
+    <div className="py-12 sm:py-16 bg-[#FFFDFB]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Header */}
@@ -92,13 +92,13 @@ export const ReturnPolicyPage: React.FC = () => {
           <SectionHeading as="h1" size="lg">
             {currentTabConfig.title}
           </SectionHeading>
-          <p className="text-xs text-[#777777] font-medium">
-            Effective Date & Last Updated: {currentTabConfig.lastUpdated} · Sleepyshroom Digital Studio
+          <p className="text-xs text-[#7A6B66] font-medium">
+            Effective Date & Last Updated: {currentTabConfig.lastUpdated} · Cheumeitzii Art Studio
           </p>
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-[#FFFFFF] border border-neutral-200 rounded-2xl shadow-xs">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-[#FAF5F0] border border-[#EAE1DA] rounded-2xl shadow-2xs">
           {TABS.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -108,8 +108,8 @@ export const ReturnPolicyPage: React.FC = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                    : 'text-[#777777] hover:text-[#292929] hover:bg-neutral-50'
+                    ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
+                    : 'text-[#6E605B] hover:text-[#26201F] hover:bg-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -180,7 +180,7 @@ export const ReturnPolicyPage: React.FC = () => {
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
                 <p className="font-bold">Zero-Tracking & Minimal Data Philosophy</p>
                 <p className="text-[#777777]">
-                  Sleepyshroom does not sell, rent, or trade your personal data. We collect only what is strictly required to fulfill your digital orders and provide customer support.
+                  Cheumeitzii does not sell, rent, or trade your personal data. We collect only what is strictly required to fulfill your digital orders and provide customer support.
                 </p>
               </div>
             </div>
@@ -240,7 +240,7 @@ export const ReturnPolicyPage: React.FC = () => {
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
                 <p className="font-bold">Transparent Digital Storefront Terms</p>
                 <p className="text-[#777777]">
-                  By browsing Sleepyshroom or purchasing digital downloads, you agree to these fair terms governing our digital store.
+                  By browsing Cheumeitzii or purchasing digital downloads, you agree to these fair terms governing our digital store.
                 </p>
               </div>
             </div>
@@ -251,7 +251,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   1. Acceptance of Terms
                 </h2>
                 <p>
-                  These Terms of Service govern your use of sleepyshroom.vercel.app and all purchases made through this storefront. If you disagree with any portion of these terms, please refrain from using the store.
+                  These Terms of Service govern your use of cheumeitzii.vercel.app and all purchases made through this digital shop. If you disagree with any portion of these terms, please refrain from using the store.
                 </p>
               </section>
 
@@ -287,7 +287,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   5. Store Responsibilities & Limitation of Liability
                 </h2>
                 <p>
-                  Sleepyshroom provides digital artwork on an "as is" and "as available" basis. While we guarantee that all artwork files are thoroughly virus-scanned and crafted to professional standards, Sleepyshroom is not liable for device misconfiguration, third-party software glitches, or unsupported operating systems.
+                  Cheumeitzii provides digital artwork on an "as is" and "as available" basis. While we guarantee that all artwork files are thoroughly virus-scanned and crafted to professional standards, Cheumeitzii is not liable for device misconfiguration, third-party software glitches, or unsupported operating systems.
                 </p>
               </section>
             </div>
@@ -301,7 +301,7 @@ export const ReturnPolicyPage: React.FC = () => {
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
                 <p className="font-bold">Original Art Protection & Personal License</p>
                 <p className="text-[#777777]">
-                  Every wallpaper, theme, and illustration is the original intellectual property of Sleepyshroom. Your purchase grants you a personal enjoyment license.
+                  Every wallpaper, theme, and illustration is the original intellectual property of Cheumeitzii (Mei). Your purchase grants you a personal enjoyment license.
                 </p>
               </div>
             </div>
@@ -312,7 +312,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   1. Ownership of Artwork
                 </h2>
                 <p>
-                  All illustrations, color palettes, digital compositions, character designs, and branding associated with Sleepyshroom are protected by copyright and intellectual property laws. Purchasing a wallpaper transfers a license to display the art—it does not transfer copyright ownership.
+                  All illustrations, color palettes, digital compositions, character designs, and branding associated with Cheumeitzii are protected by copyright and intellectual property laws. Purchasing a wallpaper transfers a license to display the art—it does not transfer copyright ownership.
                 </p>
               </section>
 
@@ -327,7 +327,7 @@ export const ReturnPolicyPage: React.FC = () => {
                   </div>
                   <div className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>Displaying personal desktop setups or phone home screens featuring our wallpapers on social media (tagging <em>@sleepyshroom</em> is always loved!).</span>
+                    <span>Displaying personal desktop setups or phone home screens featuring our wallpapers on social media (tagging <em>@meitzii.art</em> is always loved!).</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
@@ -343,7 +343,7 @@ export const ReturnPolicyPage: React.FC = () => {
                 <ul className="list-disc pl-5 space-y-1.5 text-[#555555]">
                   <li><strong>No Reselling or Redistribution:</strong> You may not resell, redistribute, sublicense, share via public download links, or include our files in digital asset packs.</li>
                   <li><strong>No Commercial Merchandising:</strong> You may not print our designs onto physical merchandise (stickers, t-shirts, mugs, phone cases, physical posters) for sale or distribution.</li>
-                  <li><strong>No AI Model Training:</strong> Scraping, ingestion, or feeding of Sleepyshroom artwork into generative AI models, LoRA weights, or datasets is strictly prohibited.</li>
+                  <li><strong>No AI Model Training:</strong> Scraping, ingestion, or feeding of Cheumeitzii artwork into generative AI models, LoRA weights, or datasets is strictly prohibited.</li>
                   <li><strong>No Blockchain or NFTs:</strong> Minting, tokenizing, or associating our artwork with NFTs or crypto assets is strictly forbidden.</li>
                 </ul>
               </section>
@@ -358,7 +358,7 @@ export const ReturnPolicyPage: React.FC = () => {
               <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
                 <p className="font-bold">Human, Warm & Dedicated Support</p>
                 <p className="text-[#777777]">
-                  Every inquiry is personally answered by the artist behind Sleepyshroom. We are here to make your experience smooth and joyful.
+                  Every inquiry is personally answered by Mei, the artist behind Cheumeitzii. We are here to make your experience smooth and joyful.
                 </p>
               </div>
             </div>

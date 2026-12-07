@@ -1,51 +1,76 @@
 import React from 'react';
-import { ArrowRight, Heart } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
-import { ShroomLogoIcon } from '../common/Icons.tsx';
+import { CheumeitziiLogoIcon, SocialPlatformIcon } from '../common/Icons.tsx';
 import { SectionHeading } from '../common/SectionHeading.tsx';
+import { getVisibleSocialPlatforms } from '../../utils/socialMedia.ts';
+
+const DEFAULT_BRAND_INTRO =
+  'Cheumeitzii is a cozy creative world by Mei (Mei.tzii ♡)—uniting original character artwork, downloadable wallpapers and printable stationery, and custom character commissions.';
 
 export const BrandIntroSection: React.FC = () => {
   const { settings, navigateTo } = useShop();
+  const activeSocials = getVisibleSocialPlatforms(settings);
 
-  const heading = settings?.brandIntroHeading || 'A little corner of cozy.';
-  const text =
-    settings?.brandIntroText ||
-    'sleepyshroom is a little digital corner for people who love soft colors, dreamy illustrations, and making their devices feel like home.';
+  const heading = settings?.brandIntroHeading || 'A cozy world crafted by Mei ♡';
+  const rawSavedText = settings?.brandIntroText || '';
+  const hasLegacyBrandMention = /sleepyshroom/i.test(rawSavedText);
+  const text = !rawSavedText || hasLegacyBrandMention ? DEFAULT_BRAND_INTRO : rawSavedText;
 
   return (
-    <section className="py-14 sm:py-20 bg-[#FFFFFF] border-t border-neutral-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Clean White Minimalist Card */}
-        <div className="bg-[#FFFFFF] rounded-3xl p-8 sm:p-12 border border-neutral-200 shadow-xs">
-          {/* Mushroom Illustration */}
-          <div className="flex justify-center mb-5">
-            <div className="p-3 bg-[#FFFFFF] rounded-2xl border border-neutral-200">
-              <ShroomLogoIcon size={52} />
-            </div>
+    <section className="py-14 sm:py-18 chm-paper-surface border-t border-[#EAE1DA]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        <div className="flex justify-center">
+          <div className="p-3.5 bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] shadow-2xs">
+            <CheumeitziiLogoIcon size={48} />
           </div>
+        </div>
 
-          {/* Centered Delicate Heading */}
-          <SectionHeading as="h2" size="md" className="mb-4">
-            {heading}
-          </SectionHeading>
+        <SectionHeading as="h2" size="md">
+          {heading}
+        </SectionHeading>
 
-          {/* Text */}
-          <p className="text-base sm:text-lg text-[#777777] font-medium leading-relaxed max-w-2xl mx-auto mb-7">
-            {text}
-          </p>
+        <p className="text-sm sm:text-base text-[#5C5350] leading-relaxed max-w-2xl mx-auto">
+          {text}
+        </p>
 
-          {/* About Me Button */}
-          <div>
-            <button
-              type="button"
-              onClick={() => navigateTo('about')}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-[#FFFFFF] bg-[#A64B3C] hover:bg-[#8E3E30] active:scale-98 rounded-xl shadow-xs transition-all cursor-pointer"
-            >
-              <Heart className="w-4 h-4 text-[#FFFFFF]" />
-              <span>About Me</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+        <p className="font-signature text-2xl text-[#B04E45]">
+          — Mei.tzii ♡
+        </p>
+
+        {activeSocials.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {activeSocials.map((platform) => (
+              <a
+                key={platform.key}
+                href={platform.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FFFFFF] hover:bg-[#B04E45] text-[#26201F] hover:text-[#FFFFFF] border border-[#EAE1DA] hover:border-[#B04E45] rounded-2xl text-xs font-semibold transition-colors"
+              >
+                <SocialPlatformIcon platform={platform.key} size={14} />
+                <span>{platform.label}</span>
+              </a>
+            ))}
           </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => navigateTo('about')}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] bg-[#B04E45] hover:bg-[#913D36] rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span>About Cheumeitzii</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateTo('explore')}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#26201F] bg-[#FFFFFF] hover:bg-[#FDF1EE] border border-[#EAE1DA] rounded-2xl transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span>Explore Portfolio</span>
+          </button>
         </div>
       </div>
     </section>

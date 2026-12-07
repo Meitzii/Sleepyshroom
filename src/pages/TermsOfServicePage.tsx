@@ -37,7 +37,7 @@ export const TermsOfServicePage: React.FC = () => {
   const doc = settings?.termsOfService;
 
   const fallbackTerms = `## 1. General Website Terms
-By browsing or purchasing from Sleepyshroom, you agree to these Terms of Service and our Store Policies.
+By browsing or purchasing from Cheumeitzii, you agree to these Terms of Service and our Store Policies.
 
 ## 2. Digital Product Purchases & Payment
 All products sold in this store are digital downloads priced in USD and fulfilled electronically after server-verified PayPal or card payment capture. No physical items are shipped.
@@ -55,37 +55,37 @@ Because digital downloads cannot be returned after delivery, sales are final exc
 For help with orders, licensing, or downloads, reach us at shop.sleepyshroom@gmail.com.`;
 
   return (
-    <div className="py-12 sm:py-16 bg-[#FFFFFF] min-h-screen">
+    <div className="py-12 sm:py-16 bg-[#FFFDFB] min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center space-y-2">
           <SectionHeading as="h1" size="lg">
             {doc?.title || 'Terms of Service'}
           </SectionHeading>
-          <p className="text-xs font-bold text-[#777777]">
-            Last updated: {doc?.lastUpdated || 'November 2026'}
+          <p className="text-xs font-bold text-[#7A6B66]">
+            Last updated: {doc?.lastUpdated || 'December 2026'}
           </p>
         </div>
 
         {doc?.ownerReviewRequiredNotice && (
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-[#A64B3C]/30 flex items-start gap-3 text-xs text-[#292929]">
-            <AlertCircle className="w-4 h-4 text-[#A64B3C] shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-[#FAF5F0] border border-[#B04E45]/30 flex items-start gap-3 text-xs text-[#26201F]">
+            <AlertCircle className="w-4 h-4 text-[#B04E45] shrink-0 mt-0.5" />
             <p className="font-semibold">{doc.ownerReviewRequiredNotice}</p>
           </div>
         )}
 
-        <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 space-y-4">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#EAE1DA] space-y-4 shadow-2xs">
           {renderTermsParagraphs(doc?.content || fallbackTerms)}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#FFFFFF] rounded-2xl p-5 border border-neutral-200">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#292929]">
-            <Mail className="w-4 h-4 text-[#A64B3C]" />
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#FAF5F0] rounded-2xl p-5 border border-[#EAE1DA]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#26201F]">
+            <Mail className="w-4 h-4 text-[#B04E45]" />
             <span>Questions about these terms? Email shop.sleepyshroom@gmail.com</span>
           </div>
           <button
             type="button"
             onClick={() => navigateTo('privacy-policy')}
-            className="text-xs font-bold text-[#A64B3C] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            className="text-xs font-bold text-[#B04E45] hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
             <span>Read Privacy Policy</span>
             <ArrowRight className="w-3.5 h-3.5" />

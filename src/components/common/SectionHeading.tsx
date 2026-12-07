@@ -5,6 +5,7 @@ interface SectionHeadingProps {
   as?: 'h1' | 'h2' | 'h3';
   subtitle?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  align?: 'center' | 'left';
   className?: string;
   headingClassName?: string;
   subtitleClassName?: string;
@@ -12,9 +13,9 @@ interface SectionHeadingProps {
 
 const SIZE_CLASSES: Record<NonNullable<SectionHeadingProps['size']>, string> = {
   sm: 'text-2xl sm:text-[28px]',
-  md: 'text-2xl sm:text-3xl lg:text-[38px]',
+  md: 'text-2xl sm:text-3xl lg:text-[36px]',
   lg: 'text-3xl sm:text-4xl lg:text-[44px]',
-  xl: 'text-3xl sm:text-4xl lg:text-[48px]',
+  xl: 'text-3xl sm:text-4xl lg:text-[50px]',
 };
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
@@ -22,32 +23,25 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   as: Tag = 'h2',
   subtitle,
   size = 'md',
+  align = 'center',
   className = '',
   headingClassName = '',
   subtitleClassName = '',
 }) => {
+  const isLeft = align === 'left';
+
   return (
-    <div className={`text-center mx-auto py-1 ${className}`}>
+    <div className={`${isLeft ? 'text-left' : 'text-center mx-auto'} ${className}`}>
       <Tag
-        className={`font-section-serif font-normal tracking-[0.015em] leading-[1.2] text-[#292929] inline-flex items-center justify-center gap-3 sm:gap-4 max-w-full ${SIZE_CLASSES[size]} ${headingClassName}`}
+        className={`font-section-serif font-medium tracking-[-0.015em] leading-[1.15] text-[#242120] text-balance ${SIZE_CLASSES[size]} ${headingClassName}`}
       >
-        <span
-          aria-hidden="true"
-          className="text-[0.54em] text-[#A64B3C] select-none shrink-0 leading-none"
-        >
-          ✦
-        </span>
-        <span className="text-balance">{children}</span>
-        <span
-          aria-hidden="true"
-          className="text-[0.54em] text-[#A64B3C] select-none shrink-0 leading-none"
-        >
-          ✦
-        </span>
+        {children}
       </Tag>
       {subtitle && (
         <p
-          className={`mt-2.5 text-sm sm:text-base text-[#777777] font-medium max-w-2xl mx-auto leading-relaxed ${subtitleClassName}`}
+          className={`mt-2 text-sm sm:text-[15px] text-[#6E6863] font-normal leading-relaxed ${
+            isLeft ? 'max-w-2xl' : 'max-w-2xl mx-auto'
+          } ${subtitleClassName}`}
         >
           {subtitle}
         </p>

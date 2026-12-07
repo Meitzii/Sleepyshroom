@@ -170,6 +170,7 @@ export const CheckoutPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fallbackApproveUrl, setFallbackApproveUrl] = useState<string | null>(null);
   const [showPolicyAccordion, setShowPolicyAccordion] = useState(false);
+  const [acceptedShopTerms, setAcceptedShopTerms] = useState(false);
 
   const paypalContainerRef = useRef<HTMLDivElement | null>(null);
   const processedCancelTokenRef = useRef<string | null>(null);
@@ -260,6 +261,7 @@ export const CheckoutPage: React.FC = () => {
     cart,
     appliedDiscount,
     breakdown,
+    acceptedShopTerms,
   });
 
   checkoutStateRef.current = {
@@ -273,9 +275,13 @@ export const CheckoutPage: React.FC = () => {
     cart,
     appliedDiscount,
     breakdown,
+    acceptedShopTerms,
   };
 
-  const validateBillingState = (state: typeof checkoutStateRef.current): string | null => {
+  const validateBillingState = (
+    state: typeof checkoutStateRef.current,
+    options?: { requireTerms?: boolean }
+  ): string | null => {
     const trimmedName = state.customerName.trim();
     const trimmedEmail = state.customerEmail.trim();
 
@@ -287,6 +293,9 @@ export const CheckoutPage: React.FC = () => {
     }
     if (!state.billingCountry.trim()) {
       return 'Please select your billing country or region.';
+    }
+    if (options?.requireTerms && !state.acceptedShopTerms) {
+      return 'Please check the Digital Shop Terms & Conditions acknowledgment before completing your order.';
     }
     return null;
   };
@@ -388,7 +397,7 @@ export const CheckoutPage: React.FC = () => {
     approveUrl: string;
   }> => {
     const latest = checkoutStateRef.current;
-    const validationErr = validateBillingState(latest);
+    const validationErr = validateBillingState(latest, { requireTerms: true });
     if (validationErr) {
       setErrorMessage(validationErr);
       throw new Error(validationErr);
@@ -618,7 +627,7 @@ export const CheckoutPage: React.FC = () => {
             tagline: false,
           },
           onClick: (_data, actions) => {
-            const err = validateBillingState(checkoutStateRef.current);
+            const err = validateBillingState(checkoutStateRef.current, { requireTerms: true });
             if (err) {
               setErrorMessage(err);
               return actions.reject();
@@ -870,7 +879,7 @@ export const CheckoutPage: React.FC = () => {
   };
 
   const handleSubmitZeroTotalOrder = async () => {
-    const validationErr = validateBillingState(checkoutStateRef.current);
+    const validationErr = validateBillingState(checkoutStateRef.current, { requireTerms: true });
     if (validationErr) {
       setErrorMessage(validationErr);
       return;
@@ -942,7 +951,7 @@ export const CheckoutPage: React.FC = () => {
     e.preventDefault();
     if (selectedMethod !== 'gcash' && selectedMethod !== 'maya') return;
 
-    const validationErr = validateBillingState(checkoutStateRef.current);
+    const validationErr = validateBillingState(checkoutStateRef.current, { requireTerms: true });
     if (validationErr) {
       setErrorMessage(validationErr);
       return;
@@ -1592,6 +1601,33 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                 </div>
 
+                {/* Digital Shop Terms & Conditions Acknowledgment */}
+                <label className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#FCF3E2]/50 border border-[#EADCC8] text-xs text-[#292929] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acceptedShopTerms}
+                    onChange={(e) => {
+                      setAcceptedShopTerms(e.target.checked);
+                      if (e.target.checked) setErrorMessage(null);
+                    }}
+                    className="mt-0.5 rounded border-[#EADCC8] accent-[#A64B3C] cursor-pointer shrink-0"
+                  />
+                  <span className="font-medium leading-relaxed">
+                    I understand this is a digital download purchase (no physical shipping) for personal use and agree to the{' '}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('digital-shop-terms');
+                      }}
+                      className="text-[#A64B3C] font-bold hover:underline cursor-pointer"
+                    >
+                      Digital Shop Terms &amp; Conditions
+                    </button>
+                    .
+                  </span>
+                </label>
+
                 <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
@@ -1626,6 +1662,12 @@ export const CheckoutPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!acceptedShopTerms) {
+                          setErrorMessage(
+                            'Please check the Digital Shop Terms & Conditions acknowledgment before proceeding to payment.'
+                          );
+                          return;
+                        }
                         setErrorMessage(null);
                         setCheckoutStep('payment');
                         if (typeof window !== 'undefined') {
@@ -1917,7 +1959,7 @@ export const CheckoutPage: React.FC = () => {
                                       </div>
                                       <a
                                         href={resolvedQrUrl}
-                                        download={`sleepyshroom_${selectedMethod}_${phpTotal.toFixed(2)}_qr.png`}
+                                        download={`cheumeitzii_${selectedMethod}_${phpTotal.toFixed(2)}_qr.png`}
                                         className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A64B3C] hover:underline"
                                       >
                                         <Download className="w-3 h-3" />
@@ -2111,17 +2153,36 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-center text-[#777777] font-medium">
-                  By completing checkout, you agree to our{' '}
-                  <button
-                    type="button"
-                    onClick={() => setShowPolicyAccordion(prev => !prev)}
-                    className="text-[#A64B3C] font-bold hover:underline cursor-pointer"
-                  >
-                    Digital Goods Return Policy
-                  </button>
-                  .
-                </p>
+                <div className="p-3.5 rounded-2xl bg-[#FCF3E2]/50 border border-[#EADCC8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555555]">
+                  <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-[#292929]">
+                    <input
+                      type="checkbox"
+                      checked={acceptedShopTerms}
+                      onChange={(e) => {
+                        setAcceptedShopTerms(e.target.checked);
+                        if (e.target.checked) setErrorMessage(null);
+                      }}
+                      className="rounded border-[#EADCC8] accent-[#A64B3C] cursor-pointer"
+                    />
+                    <span>I accept the Digital Shop Terms &amp; Conditions</span>
+                  </label>
+                  <div className="flex items-center gap-3 font-bold">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('digital-shop-terms')}
+                      className="text-[#A64B3C] hover:underline cursor-pointer"
+                    >
+                      Read Shop Terms
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPolicyAccordion(prev => !prev)}
+                      className="text-[#777777] hover:text-[#292929] hover:underline cursor-pointer"
+                    >
+                      Refund Policy
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>

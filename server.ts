@@ -96,6 +96,17 @@ import {
   DEFAULT_TERMS_OF_SERVICE,
   isCollectionCurrentlyActive,
 } from './lib/shop-data.js';
+import {
+  handleGetArtworks,
+  handleGetCommissionsPublic,
+  handleSubmitCommissionRequest,
+  handleAdminGetPortfolioAndCommissions,
+  handleAdminSaveArtwork,
+  handleAdminDeleteArtwork,
+  handleAdminUpdateCommissionRequest,
+  handleAdminDeleteCommissionRequest,
+  handleAdminSaveCommissionPackage,
+} from './lib/portfolio-commissions-service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1579,6 +1590,69 @@ app.post('/api/admin/email-logs', async (req: Request, res: Response) => {
 app.post('/api/admin/orders/:idOrToken/resend-email', async (req: Request, res: Response) => {
   const result = await handleAdminResendOrderConfirmation(req, String(req.params.idOrToken || ''));
   res.status(result.status ?? 500).json(result.body);
+});
+
+// 17b. Explore Portfolio Artworks & Independent Commissions Platform APIs
+app.get('/api/artworks', async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const result = await handleGetArtworks(req);
+  res.status(result.status).json(result.body);
+});
+
+app.get('/api/commissions', async (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const result = await handleGetCommissionsPublic();
+  res.status(result.status).json(result.body);
+});
+
+app.post('/api/commissions', async (req: Request, res: Response) => {
+  const result = await handleSubmitCommissionRequest(req);
+  res.status(result.status).json(result.body);
+});
+
+app.get('/api/admin/artworks', async (req: Request, res: Response) => {
+  const result = await handleAdminGetPortfolioAndCommissions(req);
+  res.status(result.status).json(result.body?.artworks ?? result.body);
+});
+
+app.post('/api/admin/artworks', async (req: Request, res: Response) => {
+  const result = await handleAdminSaveArtwork(req, null);
+  res.status(result.status).json(result.body);
+});
+
+app.put('/api/admin/artworks/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminSaveArtwork(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
+});
+
+app.delete('/api/admin/artworks/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminDeleteArtwork(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
+});
+
+app.get('/api/admin/commissions', async (req: Request, res: Response) => {
+  const result = await handleAdminGetPortfolioAndCommissions(req);
+  res.status(result.status).json(result.body);
+});
+
+app.patch('/api/admin/commissions/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminUpdateCommissionRequest(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
+});
+
+app.delete('/api/admin/commissions/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminDeleteCommissionRequest(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
+});
+
+app.post('/api/admin/commission-packages', async (req: Request, res: Response) => {
+  const result = await handleAdminSaveCommissionPackage(req, null);
+  res.status(result.status).json(result.body);
+});
+
+app.put('/api/admin/commission-packages/:id', async (req: Request, res: Response) => {
+  const result = await handleAdminSaveCommissionPackage(req, String(req.params.id || ''));
+  res.status(result.status).json(result.body);
 });
 
 // 18. Dynamic Sitemap XML & Robots TXT for SEO

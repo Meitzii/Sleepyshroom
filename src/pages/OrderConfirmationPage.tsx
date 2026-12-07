@@ -682,7 +682,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                   <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#666666]">
                     <li>Tap <strong>Download Files</strong> to save the high-resolution file to your Gallery or Files.</li>
                     <li>Tap and hold any empty area on your home screen, then tap <strong>Wallpaper &amp; Style</strong>.</li>
-                    <li>Choose your downloaded Sleepyshroom wallpaper and apply to Home or Lock Screen.</li>
+                    <li>Choose your downloaded Cheumeitzii wallpaper and apply to Home or Lock Screen.</li>
                   </ol>
                 </div>
               )}
@@ -809,7 +809,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
 
             <div className="pt-2 border-t border-[#EADCC8]/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] font-medium">
               <span>
-                Saved permanently in Sleepyshroom Supabase database.
+                Saved permanently in Cheumeitzii Supabase database.
               </span>
               <span>
                 14-day duplicate purchase guarantee active.

@@ -744,7 +744,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Back to Full Sleepyshroom Catalog</span>
+          <span>Back to Full Cheumeitzii Catalog</span>
         </button>
       </div>
     </div>

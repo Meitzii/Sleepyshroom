@@ -241,7 +241,7 @@ export const NewsletterEmailsAdminPanel: React.FC<NewsletterEmailsAdminPanelProp
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `sleepyshroom_subscribers_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `cheumeitzii_subscribers_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

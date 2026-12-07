@@ -106,7 +106,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
             name: product.title,
             description: product.description,
             image: product.images.map(img =>
-              img.startsWith('http') ? img : `https://sleepyshroom.vercel.app${img}`
+              img.startsWith('http') ? img : `https://cheumeitzii.vercel.app${img}`
             ),
             offers: {
               '@type': 'Offer',
@@ -115,7 +115,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               availability: 'https://schema.org/InStock',
               seller: {
                 '@type': 'Organization',
-                name: 'sleepyshroom',
+                name: 'Cheumeitzii',
               },
             },
           }),
@@ -157,23 +157,23 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
         {/* 2-Column Product Detail View */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
-          {/* Left Column: Image Previews (Gallery for Stationery, Interactive Screen Preview for Wallpapers) */}
+              {/* Left Column: Image Previews (Gallery for Stationery, Interactive Screen Preview for Wallpapers) */}
           <div className="lg:col-span-7 space-y-4">
             {!isStationery && (
               <>
                 {/* Device Mockup Toggle Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-neutral-200">
-                  <span className="text-xs font-bold text-[#292929] uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex items-center justify-between pb-2 border-b border-[#EAE6E1]">
+                  <span className="text-xs font-semibold text-[#242120] uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#A64B3C]" />
-                    <span>Interactive Screen Preview</span>
+                    <span>Screen Preview</span>
                   </span>
-                  <div className="flex items-center gap-1 bg-neutral-50 p-1 rounded-xl border border-neutral-200">
+                  <div className="flex items-center gap-1 bg-[#F5F3F0] p-1 rounded-xl">
                     <button
                       onClick={() => setDevicePreview('desktop')}
-                      className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         devicePreview === 'desktop'
-                          ? 'bg-[#A64B3C] text-[#FFFCF7]'
-                          : 'text-[#292929] hover:bg-neutral-200/60'
+                          ? 'bg-[#FFFFFF] text-[#A64B3C] shadow-xs'
+                          : 'text-[#6E6863] hover:text-[#242120]'
                       }`}
                       title="Desktop Monitor Frame"
                     >
@@ -181,10 +181,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                     </button>
                     <button
                       onClick={() => setDevicePreview('mobile')}
-                      className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         devicePreview === 'mobile'
-                          ? 'bg-[#A64B3C] text-[#FFFCF7]'
-                          : 'text-[#292929] hover:bg-neutral-200/60'
+                          ? 'bg-[#FFFFFF] text-[#A64B3C] shadow-xs'
+                          : 'text-[#6E6863] hover:text-[#242120]'
                       }`}
                       title="Phone Lock Screen Frame"
                     >
@@ -192,10 +192,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                     </button>
                     <button
                       onClick={() => setDevicePreview('tablet')}
-                      className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         devicePreview === 'tablet'
-                          ? 'bg-[#A64B3C] text-[#FFFCF7]'
-                          : 'text-[#292929] hover:bg-neutral-200/60'
+                          ? 'bg-[#FFFFFF] text-[#A64B3C] shadow-xs'
+                          : 'text-[#6E6863] hover:text-[#242120]'
                       }`}
                       title="Tablet Screen Frame"
                     >
@@ -205,7 +205,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                 </div>
 
                 {/* Main Interactive Screen Frame (Wallpapers) */}
-                <div className="bg-neutral-50/70 p-4 sm:p-6 rounded-3xl border border-neutral-200 flex items-center justify-center min-h-[380px] sm:min-h-[460px]">
+                <div className="bg-[#F7F5F2] p-4 sm:p-6 rounded-2xl border border-[#EAE6E1] flex items-center justify-center min-h-[380px] sm:min-h-[460px]">
                   {devicePreview === 'desktop' && (
                     /* Desktop Monitor Frame */
                     <div className="w-full max-w-2xl bg-[#292929] rounded-2xl p-2.5 sm:p-3.5 shadow-2xl border-2 border-[#EADCC8]/40 flex flex-col items-center">
@@ -335,61 +335,53 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
           {/* Right Column: Contiguous Purchase Module */}
           <div className="lg:col-span-5 space-y-6">
             
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-8 border border-neutral-200 shadow-xs space-y-6">
+            <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-7 border border-[#EAE6E1] space-y-6">
               
               {/* Category & Theme Metadata */}
-              <div className="flex items-center gap-2 text-xs text-[#777777] font-bold">
+              <div className="flex items-center gap-2 text-xs text-[#6E6863] font-medium">
                 <span>{product.theme}</span>
                 <span aria-hidden="true">·</span>
                 <span>{product.collection}</span>
               </div>
 
               {/* Title */}
-              <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#292929] tracking-tight leading-tight">
+              <h1 className="font-heading font-semibold text-2xl sm:text-3xl text-[#242120] tracking-tight leading-tight">
                 {product.title}
               </h1>
 
-              {/* Social Proof: Download Numbers & Live recent activity ticker */}
-              <div className="p-3 bg-neutral-50/80 rounded-2xl border border-neutral-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-1.5 text-[#292929] font-bold">
-                  <Download className="w-4 h-4 text-[#A64B3C]" />
-                  <span>
-                    {(product.downloadCount || 0).toLocaleString()}{' '}
-                    {isStationery ? 'downloads' : 'happy screens downloaded'}
-                  </span>
+              {/* Clean Download Summary Bar (no pulsing activity dots) */}
+              <div className="px-3.5 py-2.5 bg-[#F7F5F2] rounded-xl border border-[#EAE6E1] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-1.5 text-[#242120] font-semibold tabular-nums">
+                  <Download className="w-3.5 h-3.5 text-[#A64B3C]" />
+                  <span>{(product.downloadCount || 0).toLocaleString()} downloads</span>
                 </span>
-                <span className="text-[11px] font-bold text-[#292929] flex items-center gap-1 bg-[#FFFFFF] px-2 py-0.5 rounded-full border border-neutral-200">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>
-                    {product.recentDownloadTime === 'just now'
-                      ? 'Live: Just downloaded right now!'
-                      : `Live: Downloaded ${product.recentDownloadTime || 'recently'}`}
-                  </span>
+                <span className="text-[11px] font-medium text-[#6E6863]">
+                  Instant digital access
                 </span>
               </div>
 
-              {/* Price Row (Prices in Mushroom Red #A64B3C) */}
+              {/* Price Row */}
               <div className="flex items-baseline gap-3">
                 {Boolean(product.isFree || product.price === 0) ? (
-                  <span className="text-3xl sm:text-4xl font-extrabold text-[#A64B3C] tracking-tight">
-                    FREE
+                  <span className="text-3xl sm:text-4xl font-semibold text-[#A64B3C] tracking-tight">
+                    Free
                   </span>
                 ) : (
-                  <span className="text-3xl sm:text-4xl font-extrabold text-[#A64B3C] tabular-nums tracking-tight">
+                  <span className="text-3xl sm:text-4xl font-semibold text-[#A64B3C] tabular-nums tracking-tight">
                     ${product.price.toFixed(2)}
                   </span>
                 )}
                 {product.compareAtPrice && (
-                  <span className="text-base text-[#777777] font-medium line-through tabular-nums">
+                  <span className="text-base text-[#8D8680] font-normal line-through tabular-nums">
                     ${product.compareAtPrice.toFixed(2)}
                   </span>
                 )}
-                <span className="text-xs font-bold text-[#292929] bg-neutral-50 px-2.5 py-0.5 rounded-full border border-neutral-200">
+                <span className="text-xs font-medium text-[#6E6863]">
                   {Boolean(product.isFree || product.price === 0)
-                    ? '100% Free Complimentary Gift'
+                    ? 'Complimentary gift'
                     : isStationery
-                      ? 'Instant Digital Download'
-                      : 'All Resolutions Included'}
+                      ? 'Instant download'
+                      : 'All resolutions included'}
                 </span>
               </div>
 

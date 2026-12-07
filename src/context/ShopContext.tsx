@@ -9,7 +9,12 @@ import type {
   DiscountCode, 
   UserAccount,
   Order,
-  ThemeBundle
+  ThemeBundle,
+  PortfolioArtwork,
+  CommissionPackage,
+  CommissionSettings,
+  CommissionQueueEntry,
+  SiteAnnouncement,
 } from '../types/index.ts';
 import { 
   initialSettings, 
@@ -17,7 +22,12 @@ import {
   initialProducts, 
   initialCollections,
   initialBundles,
-  initialDiscountCodes 
+  initialDiscountCodes,
+  initialArtworks,
+  initialCommissionPackages,
+  initialCommissionSettings,
+  initialCommissionQueue,
+  initialAnnouncements,
 } from '../data/initialData.ts';
 import { downloadWallpaperFile } from '../utils/downloadHelper.ts';
 import { parseJsonResponse } from '../utils/apiClient.ts';
@@ -85,6 +95,11 @@ interface ShopContextType {
   clearCancelledCheckoutNotice: () => void;
   paypalReturnOrderId: string | null;
   clearPaypalReturnOrderId: () => void;
+  artworks: PortfolioArtwork[];
+  commissionPackages: CommissionPackage[];
+  commissionQueue: CommissionQueueEntry[];
+  commissionSettings: CommissionSettings;
+  announcements: SiteAnnouncement[];
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -95,6 +110,11 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [bundles, setBundles] = useState<ThemeBundle[]>(initialBundles);
   const [carouselSlides, setCarouselSlides] = useState<CarouselSlide[]>(initialCarouselSlides);
   const [settings, setSettings] = useState<WebsiteSettings | null>(initialSettings);
+  const [artworks, setArtworks] = useState<PortfolioArtwork[]>(initialArtworks);
+  const [commissionPackages, setCommissionPackages] = useState<CommissionPackage[]>(initialCommissionPackages);
+  const [commissionQueue, setCommissionQueue] = useState<CommissionQueueEntry[]>(initialCommissionQueue);
+  const [commissionSettings, setCommissionSettings] = useState<CommissionSettings>(initialCommissionSettings);
+  const [announcements, setAnnouncements] = useState<SiteAnnouncement[]>(initialAnnouncements);
   const [loading, setLoading] = useState(false);
   const [liveToast, setLiveToast] = useState<string | null>(null);
   const [oauthError, setOauthError] = useState<string | null>(null);
@@ -253,6 +273,8 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (view === 'privacy') view = 'privacy-policy';
       if (view === 'terms') view = 'terms-of-service';
+      if (view === 'shop-terms') view = 'digital-shop-terms';
+      if (view === 'commission-tos') view = 'commission-terms';
       if (view === 'faqs') view = 'faq';
 
       setActiveView(view);
@@ -360,30 +382,65 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshData = async () => {
     try {
       const bust = `t=${Date.now()}`;
-      const [contentRes, prodsRes, colsRes, bundlesRes] = await Promise.all([
+      const [contentRes, prodsRes, colsRes, bundlesRes, artworksRes, commissionsRes] = await Promise.all([
         fetch(`/api/content?${bust}`, { cache: 'no-store' }),
         fetch(`/api/products?includeDrafts=false&${bust}`, { cache: 'no-store' }),
         fetch(`/api/collections?${bust}`, { cache: 'no-store' }),
         fetch(`/api/bundles?${bust}`, { cache: 'no-store' }),
+        fetch(`/api/artworks?${bust}`, { cache: 'no-store' }),
+        fetch(`/api/commissions?${bust}`, { cache: 'no-store' }),
       ]);
 
-      const [contentParsed, prodsParsed, colsParsed, bundlesParsed] = await Promise.all([
-        parseJsonResponse(contentRes),
-        parseJsonResponse(prodsRes),
-        parseJsonResponse(colsRes),
-        parseJsonResponse(bundlesRes),
-      ]);
+      const [contentParsed, prodsParsed, colsParsed, bundlesParsed, artworksParsed, commissionsParsed] =
+        await Promise.all([
+          parseJsonResponse(contentRes),
+          parseJsonResponse(prodsRes),
+          parseJsonResponse(colsRes),
+          parseJsonResponse(bundlesRes),
+          parseJsonResponse(artworksRes),
+          parseJsonResponse(commissionsRes),
+        ]);
 
       if (contentParsed.ok && contentParsed.isJson && contentParsed.data) {
         if (contentParsed.data.settings) {
+          const incoming = contentParsed.data.settings;
+          const cleanStoreName =
+            !incoming.storeName || /^sleepyshroom$/i.test(incoming.storeName.trim())
+              ? 'Cheumeitzii'
+              : incoming.storeName;
+          const cleanBrandIntro =
+            !incoming.brandIntroText || /sleepyshroom is a little digital corner/i.test(incoming.brandIntroText)
+              ? initialSettings.brandIntroText
+              : incoming.brandIntroText;
+          const cleanSeo = incoming.seo
+            ? {
+                ...incoming.seo,
+                siteUrl:
+                  !incoming.seo.siteUrl || /sleepyshroom\.vercel\.app/i.test(incoming.seo.siteUrl)
+                    ? 'https://cheumeitzii.vercel.app'
+                    : incoming.seo.siteUrl,
+              }
+            : undefined;
           setSettings(prev => ({
             ...(prev || initialSettings),
-            ...contentParsed.data.settings,
+            ...incoming,
+            storeName: cleanStoreName,
+            brandIntroText: cleanBrandIntro,
+            ...(cleanSeo ? { seo: cleanSeo } : {}),
             socialMedia:
-              contentParsed.data.settings.socialMedia ??
+              incoming.socialMedia ??
               prev?.socialMedia ??
               initialSettings.socialMedia,
           }));
+          if (incoming.commissionSettings) {
+            setCommissionSettings(prev => ({
+              ...prev,
+              ...incoming.commissionSettings,
+            }));
+          }
+          if (Array.isArray(incoming.announcements)) {
+            setAnnouncements(incoming.announcements);
+          }
         }
         if (Array.isArray(contentParsed.data.carouselSlides) && contentParsed.data.carouselSlides.length > 0) {
           setCarouselSlides(contentParsed.data.carouselSlides);
@@ -398,8 +455,28 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (bundlesParsed.ok && bundlesParsed.isJson && Array.isArray(bundlesParsed.data) && bundlesParsed.data.length > 0) {
         setBundles(bundlesParsed.data);
       }
+      if (artworksParsed.ok && artworksParsed.isJson && Array.isArray(artworksParsed.data) && artworksParsed.data.length > 0) {
+        setArtworks(artworksParsed.data);
+      }
+      if (commissionsParsed.ok && commissionsParsed.isJson && commissionsParsed.data) {
+        if (Array.isArray(commissionsParsed.data.packages) && commissionsParsed.data.packages.length > 0) {
+          setCommissionPackages(commissionsParsed.data.packages);
+        }
+        if (Array.isArray(commissionsParsed.data.queue)) {
+          setCommissionQueue(commissionsParsed.data.queue);
+        }
+        if (commissionsParsed.data.availability) {
+          setCommissionSettings(prev => ({
+            ...prev,
+            ...commissionsParsed.data.availability,
+          }));
+        }
+        if (Array.isArray(commissionsParsed.data.announcements)) {
+          setAnnouncements(commissionsParsed.data.announcements);
+        }
+      }
     } catch {
-      // Running statically (e.g. Vercel, GitHub Pages) - initial state is already loaded!
+      // Running statically - initial state is already loaded!
     } finally {
       setLoading(false);
     }
@@ -613,7 +690,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       'email';
 
     let resolvedName =
-      isOwnerEmail && metaName === email.split('@')[0] ? 'Sleepyshroom Owner' : metaName;
+      isOwnerEmail && metaName === email.split('@')[0] ? 'Cheumeitzii Owner' : metaName;
     let resolvedRole: 'admin' | 'customer' = isOwnerEmail ? 'admin' : 'customer';
     let resolvedCreatedAt = supaUser.created_at || new Date().toISOString();
 
@@ -1542,6 +1619,11 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearCancelledCheckoutNotice,
         paypalReturnOrderId,
         clearPaypalReturnOrderId,
+        artworks,
+        commissionPackages,
+        commissionQueue,
+        commissionSettings,
+        announcements,
       }}
     >
       {children}

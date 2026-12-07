@@ -1,49 +1,53 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Soft Warm Cream Backdrop -->
-  <circle cx="32" cy="32" r="30" fill="#FCF3E2" />
+  <!-- Dreamy Porcelain Blush Studio Backdrop -->
+  <circle cx="32" cy="32" r="30" fill="#FDF1EE" stroke="#EAE1DA" stroke-width="2" />
 
-  <!-- Cute Mushroom Stem -->
+  <!-- Cozy Ribbon Bow Charm -->
   <path
-    d="M22 34C22 34 21 50 23 54.5C24 56.5 27 57.5 32 57.5C37 57.5 40 56.5 41 54.5C43 50 42 34 42 34"
-    fill="#FFFCF7"
-    stroke="#292929"
-    stroke-width="2.8"
+    d="M19 42C15 39 14.5 34 18.5 32.5C22.5 31 28 35.5 30 38.5C27.5 41.5 22.5 44.5 19 42Z"
+    fill="#F3D5CE"
+    stroke="#26201F"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M45 42C49 39 49.5 34 45.5 32.5C41.5 31 36 35.5 34 38.5C36.5 41.5 41.5 44.5 45 42Z"
+    fill="#F3D5CE"
+    stroke="#26201F"
+    stroke-width="2.2"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
 
-  <!-- Cute Sleeping Eyes -->
+  <!-- Soft Painter Beret / Cloud Crown -->
   <path
-    d="M26.5 44C27.5 45.8 29.5 45.8 30.5 44"
-    stroke="#292929"
-    stroke-width="2.2"
+    d="M15 33C14.5 21 23 14 33.5 14.5C43.5 15 51 22 49.5 33C46 35.5 39 36.5 32 36.5C25 36.5 18 35.5 15 33Z"
+    fill="#B04E45"
+    stroke="#26201F"
+    stroke-width="2.4"
     stroke-linecap="round"
+    stroke-linejoin="round"
   />
+  <!-- Beret Stem Tip -->
   <path
-    d="M33.5 44C34.5 45.8 36.5 45.8 37.5 44"
-    stroke="#292929"
-    stroke-width="2.2"
+    d="M32 10.5C32.5 12.2 33 13.8 33 15"
+    stroke="#26201F"
+    stroke-width="2.4"
     stroke-linecap="round"
   />
 
-  <!-- Rosy Cheeks -->
-  <circle cx="25" cy="47.5" r="2" fill="#A64B3C" fill-opacity="0.55" />
-  <circle cx="39" cy="47.5" r="2" fill="#A64B3C" fill-opacity="0.55" />
-
-  <!-- Mushroom Cap (#A64B3C) -->
+  <!-- Center Rosy Heart Seal -->
   <path
-    d="M9 34C9 17.5 19 8 32 8C45 8 55 17.5 55 34C55 36.5 52.5 37.5 48.5 36.5C43 35 37.5 36.5 32 35.8C26.5 36.5 21 35 15.5 36.5C11.5 37.5 9 36.5 9 34Z"
-    fill="#A64B3C"
-    stroke="#292929"
-    stroke-width="2.8"
+    d="M32 45.5C32 45.5 25.5 41.4 25.5 36.8C25.5 34.4 27.4 32.8 29.6 32.8C30.9 32.8 31.6 33.5 32 34.3C32.4 33.5 33.1 32.8 34.4 32.8C36.6 32.8 38.5 34.4 38.5 36.8C38.5 41.4 32 45.5 32 45.5Z"
+    fill="#FFFDFB"
+    stroke="#26201F"
+    stroke-width="2.2"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
 
-  <!-- Mushroom Cap Spots -->
-  <circle cx="20.5" cy="21" r="3.8" fill="#FFFCF7" />
-  <circle cx="33.5" cy="17" r="4.5" fill="#FFFCF7" />
-  <circle cx="44.5" cy="24" r="3.4" fill="#FFFCF7" />
-  <circle cx="16.5" cy="30" r="2.2" fill="#FCF3E2" />
-  <circle cx="30" cy="28" r="2.6" fill="#FCF3E2" />
+  <!-- Twinkling Artist Stars -->
+  <path d="M23 22.5L24 25L26.5 26L24 27L23 29.5L22 27L19.5 26L22 25L23 22.5Z" fill="#FCF5E8" />
+  <path d="M47 16L48.2 19L51 20.2L48.2 21.4L47 24.4L45.8 21.4L43 20.2L45.8 19L47 16Z" fill="#B04E45" />
 </svg>

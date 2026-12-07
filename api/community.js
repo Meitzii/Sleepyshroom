@@ -8,6 +8,11 @@ import {
   handleNewsletterSubscribe,
   handleNewsletterUnsubscribe,
 } from '../lib/newsletter-service.js';
+import {
+  handleGetArtworks,
+  handleGetCommissionsPublic,
+  handleSubmitCommissionRequest,
+} from '../lib/portfolio-commissions-service.js';
 
 function firstQueryValue(value) {
   if (Array.isArray(value)) return String(value[0] || '').trim();
@@ -31,6 +36,8 @@ function resolveCommunityRoute(req) {
   if (pathname === '/api/reviews') return 'reviews';
   if (pathname === '/api/faqs') return 'faqs';
   if (pathname === '/api/newsletter') return 'newsletter';
+  if (pathname === '/api/artworks') return 'artworks';
+  if (pathname === '/api/commissions') return 'commissions';
   return '';
 }
 
@@ -117,6 +124,38 @@ export default async function handler(req, res) {
         success: false,
         error: err?.message || 'Unable to process newsletter request.',
       });
+    }
+  }
+
+  if (route === 'artworks') {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    }
+    try {
+      const result = await handleGetArtworks(req);
+      return res.status(result.status).json(result.body);
+    } catch (err) {
+      console.error('Artworks endpoint error:', err);
+      return res.status(500).json({ success: false, error: err?.message || 'Unable to load artworks.' });
+    }
+  }
+
+  if (route === 'commissions') {
+    try {
+      if (req.method === 'GET') {
+        const result = await handleGetCommissionsPublic();
+        return res.status(result.status).json(result.body);
+      }
+      if (req.method === 'POST') {
+        const result = await handleSubmitCommissionRequest(req);
+        return res.status(result.status).json(result.body);
+      }
+      res.setHeader('Allow', 'GET, POST');
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    } catch (err) {
+      console.error('Commissions endpoint error:', err);
+      return res.status(500).json({ success: false, error: err?.message || 'Unable to process commission request.' });
     }
   }
 

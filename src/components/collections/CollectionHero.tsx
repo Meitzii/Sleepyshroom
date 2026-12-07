@@ -133,9 +133,9 @@ export const CollectionHero: React.FC<CollectionHeroProps> = ({ collection, tota
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
             
             {/* Theme watermark badge */}
-            <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#EADCC8] text-[11px] font-bold text-[#292929] shadow-xs flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#A64B3C]" />
-              <span>sleepyshroom original artwork</span>
+            <div className="absolute bottom-3 right-3 bg-[#FFFDFB]/92 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#EAE1DA] text-[11px] font-bold text-[#26201F] shadow-xs flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#B04E45]" />
+              <span>Cheumeitzii original artwork · Mei ♡</span>
             </div>
           </div>
 

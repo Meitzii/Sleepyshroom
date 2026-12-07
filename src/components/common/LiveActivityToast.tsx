@@ -9,16 +9,16 @@ export const LiveActivityToast: React.FC = () => {
 
   return (
     <div className="fixed bottom-5 left-5 z-50 max-w-sm sm:max-w-md animate-bounce-in transition-all">
-      <div className="bg-[#FCF3E2] border border-[#EADCC8] shadow-xl rounded-2xl p-3.5 flex items-center gap-3 backdrop-blur-sm">
-        <div className="w-9 h-9 rounded-xl bg-[#FFFCF7] border border-[#EADCC8] flex items-center justify-center shrink-0 text-[#A64B3C]">
-          <Sparkles className="w-4 h-4 animate-spin text-[#A64B3C]" style={{ animationDuration: '6s' }} />
+      <div className="bg-[#FAF5F0] border border-[#EAE1DA] shadow-xl rounded-2xl p-3.5 flex items-center gap-3 backdrop-blur-sm">
+        <div className="w-9 h-9 rounded-xl bg-[#FFFDFB] border border-[#EAE1DA] flex items-center justify-center shrink-0 text-[#B04E45]">
+          <Sparkles className="w-4 h-4 animate-spin text-[#B04E45]" style={{ animationDuration: '6s' }} />
         </div>
         <div className="flex-1 min-w-0 pr-1">
-          <p className="text-[11px] font-bold text-[#A64B3C] uppercase tracking-wider flex items-center gap-1.5">
+          <p className="text-[11px] font-bold text-[#B04E45] uppercase tracking-wider flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
-            <span>Live Activity</span>
+            <span>Studio Activity</span>
           </p>
-          <p className="text-xs font-semibold text-[#292929] leading-snug truncate">
+          <p className="text-xs font-semibold text-[#26201F] leading-snug truncate">
             {liveToast}
           </p>
         </div>

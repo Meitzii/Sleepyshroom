@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
-import { SocialPlatformIcon, PaymentBadges } from './common/Icons.tsx';
+import { SocialPlatformIcon, PaymentBadges, CheumeitziiLogoIcon } from './common/Icons.tsx';
 import { parseJsonResponse } from '../utils/apiClient.ts';
 import { getVisibleSocialPlatforms } from '../utils/socialMedia.ts';
 
@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
       return;
     }
     if (!consentChecked) {
-      setSubscribeError('Please check the consent box to receive wallpaper updates.');
+      setSubscribeError('Please check the consent box to receive studio updates.');
       return;
     }
 
@@ -42,7 +42,7 @@ export const Footer: React.FC = () => {
       const parsed = await parseJsonResponse(res);
       if (parsed.ok && parsed.data?.success) {
         setSubscribeMessage(
-          parsed.data.message || 'Thank you for subscribing! Check your inbox for new wallpaper drops.'
+          parsed.data.message || 'Thank you for subscribing! Watch your inbox for new art, shop drops, and openings.'
         );
         setSubscribeEmail('');
         setConsentChecked(false);
@@ -58,6 +58,15 @@ export const Footer: React.FC = () => {
     }
   };
 
+  const scrollToSocials = () => {
+    const el = document.getElementById('footer-socials');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      navigateTo('explore');
+    }
+  };
+
   const providers = settings?.paymentProviders || {
     paypalEnabled: true,
     paypalAllowCards: true,
@@ -68,57 +77,147 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#FFFFFF] border-t border-neutral-200 text-[#292929] mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-        {/* Main 3-Section Footer Grid: Helpful Links | Socials | Newsletter */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-neutral-200">
-          {/* Section 1: About & Help */}
-          <div className="md:col-span-3 space-y-3.5">
+    <footer className="bg-[#FAF5F0] border-t border-[#EAE1DA] text-[#26201F] mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 space-y-10">
+        {/* 4-Column Creative World Navigation Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-[#EAE1DA]">
+          {/* Column 1: Explore */}
+          <div className="space-y-3.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
-              About &amp; Help
+              Explore
             </h4>
             <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
               <li>
                 <button
                   type="button"
+                  onClick={() => navigateTo('explore')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Art Portfolio
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => navigateTo('about')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  About Me
+                  About the Artist
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('faq')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  onClick={scrollToSocials}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  FAQ &amp; Help Center
+                  Social Media
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 2: Shop */}
+          <div className="space-y-3.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
+              Shop
+            </h4>
+            <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('shop')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  All Products
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('contact')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  onClick={() => navigateTo('collections')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Contact &amp; Support
+                  Wallpapers
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('policy', 'refund')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  onClick={() => navigateTo('shop', 'digital-illustration')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Return &amp; Refund Policy
+                  Digital Illustrations
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('shop', 'freebies')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Freebies
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Commissions */}
+          <div className="space-y-3.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
+              Commissions
+            </h4>
+            <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('commissions')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Commission Menu
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('commissions', 'queue')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Commission Queue
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('commission-terms')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Commission Terms of Service
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Policies & Support */}
+          <div className="space-y-3.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
+              Policies &amp; Support
+            </h4>
+            <ul className="space-y-2.5 text-xs text-[#777777] font-semibold">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('digital-shop-terms')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
+                >
+                  Digital Shop Terms &amp; Conditions
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => navigateTo('privacy-policy')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
                   Privacy Policy
                 </button>
@@ -126,44 +225,50 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('terms-of-service')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  onClick={() => navigateTo('contact')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Terms of Service
+                  Contact / Support
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => navigateTo('policy', 'copyright')}
-                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer"
+                  onClick={() => navigateTo('faq')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                 >
-                  Copyright &amp; License
+                  FAQ &amp; Help Center
                 </button>
               </li>
             </ul>
           </div>
+        </div>
 
-          {/* Section 2: Socials */}
-          <div className="md:col-span-4 space-y-3.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
-              Socials
-            </h4>
+        {/* Brand Socials + Newsletter Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#EAE1DA] items-start">
+          {/* Socials */}
+          <div id="footer-socials" className="md:col-span-6 space-y-3.5">
+            <div className="flex items-center gap-2.5">
+              <CheumeitziiLogoIcon size={26} />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#26201F]">
+                Connect with Cheumeitzii · <span className="font-signature text-sm normal-case text-[#B04E45]">Mei.tzii</span>
+              </h4>
+            </div>
             {activeSocialPlatforms.length > 0 ? (
-              <nav aria-label="Sleepyshroom Social Media">
-                <ul className="grid grid-cols-2 sm:grid-cols-2 gap-2.5 max-w-sm">
+              <nav aria-label="Cheumeitzii Social Media">
+                <ul className="flex flex-wrap gap-2.5">
                   {activeSocialPlatforms.map((platform) => (
                     <li key={platform.key}>
                       <a
                         href={platform.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Follow ${settings?.storeName || 'sleepyshroom'} on ${platform.label} (opens in a new tab)`}
-                        className="group w-full inline-flex items-center gap-2.5 px-3.5 py-2.5 min-h-[42px] bg-[#FFFFFF] hover:bg-[#A64B3C] text-[#292929] hover:text-[#FFFFFF] border border-neutral-200 hover:border-[#A64B3C] rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A64B3C]/50"
+                        aria-label={`Follow Cheumeitzii on ${platform.label} (opens in a new tab)`}
+                        className="group inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] bg-[#FFFFFF] hover:bg-[#A64B3C] text-[#292929] hover:text-[#FFFFFF] border border-neutral-200 hover:border-[#A64B3C] rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A64B3C]/50"
                       >
                         <SocialPlatformIcon
                           platform={platform.key}
-                          size={16}
+                          size={15}
                           className="text-[#A64B3C] group-hover:text-[#FFFFFF] transition-colors shrink-0"
                         />
                         <span className="text-xs font-bold whitespace-nowrap">{platform.label}</span>
@@ -174,18 +279,18 @@ export const Footer: React.FC = () => {
               </nav>
             ) : (
               <p className="text-xs text-[#777777] font-medium">
-                Follow along for seasonal wallpaper previews and studio drops.
+                Follow along for artwork previews, new digital downloads, and commission openings.
               </p>
             )}
           </div>
 
-          {/* Section 3: Newsletter */}
-          <div className="md:col-span-5 space-y-3.5">
+          {/* Newsletter */}
+          <div className="md:col-span-6 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#292929]">
               Newsletter
             </h4>
             <p className="text-xs text-[#777777] font-medium leading-relaxed">
-              Subscribe for new wallpaper drops, seasonal releases, and freebies sent straight to your inbox.
+              Get updates on new illustrations, shop releases, commission slots, and freebies.
             </p>
 
             <form onSubmit={handleSubscribe} className="space-y-2.5">
@@ -230,7 +335,7 @@ export const Footer: React.FC = () => {
                     onChange={(e) => setConsentChecked(e.target.checked)}
                     className="mt-0.5 rounded border-neutral-300 accent-[#A64B3C] cursor-pointer"
                   />
-                  <span>Yes, email me new wallpaper drops &amp; freebies.</span>
+                  <span>Yes, email me new art releases, shop drops &amp; freebies.</span>
                 </label>
                 <button
                   type="button"
@@ -244,8 +349,8 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom-most Footer: Accepted Payment Methods in One Clean Row */}
-        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4">
+        {/* Bottom Footer: Accepted Payment Methods + Copyright */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777] whitespace-nowrap">
               Accepted Payment Methods
@@ -253,8 +358,8 @@ export const Footer: React.FC = () => {
             <PaymentBadges providers={providers} className="justify-center sm:justify-start" />
           </div>
 
-          <p className="text-xs text-[#777777] font-medium whitespace-nowrap">
-            © 2026 {settings?.storeName || 'sleepyshroom'}. All rights reserved.
+          <p className="text-xs text-[#7A6F6B] font-medium whitespace-nowrap">
+            © 2026 Cheumeitzii · Crafted by <span className="font-signature text-sm text-[#B04E45]">Mei ♡</span> All rights reserved.
           </p>
         </div>
       </div>

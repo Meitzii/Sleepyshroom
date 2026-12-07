@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShroomLogoIcon } from './Icons.tsx';
+import { CheumeitziiLogoIcon } from './Icons.tsx';
 import { useShop } from '../../context/ShopContext.tsx';
 
 interface ProtectedArtworkPreviewProps {
@@ -16,14 +16,14 @@ interface ProtectedArtworkPreviewProps {
 
 /**
  * ProtectedArtworkPreview
- * 
+ *
  * Provides professional storefront preview protection:
  * 1. Deterrence against right-click context menu "Save Image As..."
  * 2. Drag-and-drop prevention (draggable=false & onDragStart preventDefault)
  * 3. Text and image selection disabled (user-select: none)
- * 4. Aesthetically integrated diagonal Sleepyshroom watermark pattern
+ * 4. Aesthetically integrated diagonal Cheumeitzii watermark pattern
  * 5. Transparent protective shield layer covering the rendered bitmap
- * 
+ *
  * Note: Purchased downloads through the verified order token endpoint (/api/downloads/:token)
  * deliver the original, lossless, unwatermarked high-resolution archive files.
  */
@@ -70,6 +70,8 @@ export const ProtectedArtworkPreview: React.FC<ProtectedArtworkPreviewProps> = (
     e.preventDefault();
   };
 
+  const patternId = `cheumeitzii-watermark-${alt.slice(0, 8).replace(/[^a-zA-Z0-9]/g, '') || 'art'}`;
+
   return (
     <div
       className={containerClassName}
@@ -106,61 +108,61 @@ export const ProtectedArtworkPreview: React.FC<ProtectedArtworkPreviewProps> = (
             >
               <defs>
                 <pattern
-                  id={`shroom-watermark-pattern-${alt.slice(0, 8).replace(/\s+/g, '')}`}
-                  width="180"
-                  height="110"
+                  id={patternId}
+                  width="190"
+                  height="112"
                   patternUnits="userSpaceOnUse"
-                  patternTransform="rotate(-25)"
+                  patternTransform="rotate(-24)"
                 >
                   <text
-                    x="20"
+                    x="18"
                     y="40"
                     fill="#FFFFFF"
-                    stroke="#292929"
-                    strokeWidth="0.5"
+                    stroke="#26201F"
+                    strokeWidth="0.45"
                     fontSize="11"
                     fontWeight="700"
-                    fontFamily="Quicksand, sans-serif"
-                    letterSpacing="0.05em"
+                    fontFamily="Plus Jakarta Sans, sans-serif"
+                    letterSpacing="0.06em"
                   >
-                    🍄 sleepyshroom
+                    ♡ Cheumeitzii
                   </text>
                   <text
-                    x="24"
+                    x="22"
                     y="55"
                     fill="#FFFFFF"
-                    stroke="#292929"
-                    strokeWidth="0.4"
+                    stroke="#26201F"
+                    strokeWidth="0.35"
                     fontSize="8"
                     fontWeight="600"
-                    fontFamily="Quicksand, sans-serif"
-                    letterSpacing="0.08em"
-                    opacity="0.85"
+                    fontFamily="Plus Jakarta Sans, sans-serif"
+                    letterSpacing="0.09em"
+                    opacity="0.88"
                   >
-                    PREVIEW · ORIGINAL ART
+                    MEI.TZII · PREVIEW
                   </text>
                 </pattern>
               </defs>
               <rect
                 width="100%"
                 height="100%"
-                fill={`url(#shroom-watermark-pattern-${alt.slice(0, 8).replace(/\s+/g, '')})`}
+                fill={`url(#${patternId})`}
               />
             </svg>
           )}
 
           {effectiveType === 'center' && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="flex items-center gap-2 px-4 py-2 bg-black/30 backdrop-blur-xs rounded-2xl text-white font-heading font-bold text-xs tracking-wider border border-white/20">
-                <ShroomLogoIcon size={20} />
-                <span>sleepyshroom · Preview</span>
+              <div className="flex items-center gap-2 px-4 py-2 bg-[#26201F]/35 backdrop-blur-xs rounded-2xl text-white font-heading font-bold text-xs tracking-wider border border-white/25">
+                <CheumeitziiLogoIcon size={20} />
+                <span>Cheumeitzii · Preview</span>
               </div>
             </div>
           )}
 
           {effectiveType === 'corner' && (
-            <div className="absolute bottom-2.5 right-2.5 bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-xl text-[10px] text-white font-bold tracking-wider border border-white/20">
-              © sleepyshroom
+            <div className="absolute bottom-2.5 right-2.5 bg-[#26201F]/45 backdrop-blur-xs px-2.5 py-1 rounded-xl text-[10px] text-white font-bold tracking-wider border border-white/25">
+              © Cheumeitzii · Mei.tzii
             </div>
           )}
         </div>
@@ -176,9 +178,9 @@ export const ProtectedArtworkPreview: React.FC<ProtectedArtworkPreviewProps> = (
       {/* Polite Deterrence Notice Toast */}
       {showNotice && (
         <div className="absolute bottom-3 inset-x-3 z-30 pointer-events-none transition-all duration-200">
-          <div className="mx-auto max-w-xs bg-[#292929]/95 text-[#FFFCF7] text-[11px] font-semibold px-3 py-2 rounded-xl shadow-lg border border-[#EADCC8]/30 text-center flex items-center justify-center gap-1.5 backdrop-blur-sm">
-            <span>🍄</span>
-            <span>Protected preview. Purchased downloads are delivered 100% watermark-free!</span>
+          <div className="mx-auto max-w-xs bg-[#26201F]/95 text-[#FFFDFB] text-[11px] font-semibold px-3 py-2 rounded-xl shadow-lg border border-[#EAE1DA]/30 text-center flex items-center justify-center gap-1.5 backdrop-blur-sm">
+            <span>♡</span>
+            <span>Cheumeitzii preview. Purchased files are delivered 100% watermark-free!</span>
           </div>
         </div>
       )}

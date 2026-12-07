@@ -260,7 +260,7 @@ export const ReviewsFaqsAdminPanel: React.FC<ReviewsFaqsAdminPanelProps> = ({
               <span>Verified Customer Reviews ({reviews.length})</span>
             </h2>
             <p className="text-xs text-[#33222C] mt-0.5">
-              Moderate authentic reviews submitted by verified Sleepyshroom buyers.
+              Moderate authentic reviews submitted by verified Cheumeitzii buyers.
             </p>
           </div>
           <button

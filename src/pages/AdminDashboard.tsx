@@ -33,6 +33,7 @@ import {
   ExternalLink,
   QrCode,
   X,
+  Palette,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { supabase } from '../lib/supabase.ts';
@@ -52,6 +53,7 @@ import { ContactMessagesPanel } from '../components/admin/ContactMessagesPanel.t
 import { CollectionsBundlesAdminPanel } from '../components/admin/CollectionsBundlesAdminPanel.tsx';
 import { NewsletterEmailsAdminPanel } from '../components/admin/NewsletterEmailsAdminPanel.tsx';
 import { ReviewsFaqsAdminPanel } from '../components/admin/ReviewsFaqsAdminPanel.tsx';
+import { PortfolioCommissionsAdminPanel } from '../components/admin/PortfolioCommissionsAdminPanel.tsx';
 import { ImageUploadField } from '../components/admin/ImageUploadField.tsx';
 import {
   PaypalIcon,
@@ -119,11 +121,26 @@ export const AdminDashboard: React.FC = () => {
       socialMedia: src.socialMedia ?? base.socialMedia,
       privacyPolicy: src.privacyPolicy ?? base.privacyPolicy,
       termsOfService: src.termsOfService ?? base.termsOfService,
+      digitalShopTerms: src.digitalShopTerms ?? base.digitalShopTerms,
+      commissionTermsOfService: src.commissionTermsOfService ?? base.commissionTermsOfService,
+      commissionSettings: {
+        ...(base.commissionSettings || {
+          availabilityStatus: 'open',
+          openSlots: 4,
+          maxSlots: 5,
+          turnaroundNotice: 'Estimated turnaround is 5–14 days.',
+          orderInstructions: [],
+          commissionContactNote: '',
+        }),
+        ...(src.commissionSettings || {}),
+      },
+      announcements: src.announcements ?? base.announcements,
     };
   };
 
   const [activeTab, setActiveTab] = useState<
     | 'overview'
+    | 'portfolio_commissions'
     | 'carousel'
     | 'products'
     | 'collections'
@@ -519,12 +536,12 @@ export const AdminDashboard: React.FC = () => {
   const WALLPAPER_DEFAULT_RES = ['4K UHD (3840 x 2160)', '5K Retina'];
   const WALLPAPER_DEFAULT_FMT = 'Lossless PNG (300 DPI)';
   const WALLPAPER_DEFAULT_INC = ['High-res wallpaper variant', 'Setup guide'];
-  const WALLPAPER_DEFAULT_FILE = 'sleepyshroom_wallpaper.zip';
+  const WALLPAPER_DEFAULT_FILE = 'cheumeitzii_wallpaper.zip';
 
   const STATIONERY_DEFAULT_RES = ['GoodNotes / Notability / Tablet PDF', 'Printable A4 & US Letter'];
   const STATIONERY_DEFAULT_FMT = 'Interactive Hyperlinked PDF + High-Res PNGs';
   const STATIONERY_DEFAULT_INC = ['Hyperlinked Digital PDF', 'Quick Import Guide'];
-  const STATIONERY_DEFAULT_FILE = 'sleepyshroom_stationery.pdf';
+  const STATIONERY_DEFAULT_FILE = 'cheumeitzii_stationery.pdf';
 
   const arraysEqual = (a?: string[], b?: string[]) =>
     JSON.stringify(a || []) === JSON.stringify(b || []);
@@ -623,8 +640,16 @@ export const AdminDashboard: React.FC = () => {
           ? 'bundle'
           : nextType === 'icon_pack'
             ? 'icon_pack'
-            : 'desktop'
-        : prev.category,
+            : nextType === 'digital-illustration'
+              ? 'digital-illustration'
+              : nextType === 'printable-art'
+                ? 'printable-art'
+                : 'desktop'
+        : nextType === 'digital-illustration'
+          ? 'digital-illustration'
+          : nextType === 'printable-art'
+            ? 'printable-art'
+            : prev.category,
       collectionId: wasInStationeryCol ? defaultWallpaperCol?.id || '' : prev.collectionId,
       collection: wasInStationeryCol
         ? defaultWallpaperCol?.name || 'Dreamy Night'
@@ -858,7 +883,7 @@ export const AdminDashboard: React.FC = () => {
         },
         body: JSON.stringify({
           action: 'refund',
-          reason: reasonText.trim() || 'Refunded by administrator via Sleepyshroom',
+          reason: reasonText.trim() || 'Refunded by administrator via Cheumeitzii',
         }),
       });
       const parsed = await parseJsonResponse<{
@@ -1128,7 +1153,7 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-heading font-bold text-xl sm:text-2xl text-[#292929]">
-                  sleepyshroom Admin
+                  Cheumeitzii Admin
                 </h1>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
                   Live
@@ -1296,6 +1321,18 @@ export const AdminDashboard: React.FC = () => {
           >
             <Star className="w-4 h-4" />
             <span>Reviews &amp; FAQs</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('portfolio_commissions')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
+              activeTab === 'portfolio_commissions'
+                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                : 'text-[#292929] hover:bg-[#FCF3E2]'
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>Portfolio &amp; Commissions</span>
           </button>
 
           <button
@@ -1776,11 +1813,15 @@ export const AdminDashboard: React.FC = () => {
                       const isStat = isStationeryProduct(prod);
                       const typeBadgeLabel = isStat
                         ? `Stationery · ${getStationeryCategoryLabel(prod.category)}`
-                        : prod.productType === 'bundle'
-                          ? 'Bundle'
-                          : prod.productType === 'icon_pack'
-                            ? 'Icon Pack'
-                            : 'Wallpaper';
+                        : prod.productType === 'digital-illustration'
+                          ? 'Digital Illustration'
+                          : prod.productType === 'printable-art'
+                            ? 'Printable Art'
+                            : prod.productType === 'bundle'
+                              ? 'Bundle'
+                              : prod.productType === 'icon_pack'
+                                ? 'Icon Pack'
+                                : 'Wallpaper';
 
                       return (
                         <div key={prod.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -2624,6 +2665,19 @@ export const AdminDashboard: React.FC = () => {
           />
         )}
 
+        {/* TAB: PORTFOLIO & COMMISSIONS */}
+        {activeTab === 'portfolio_commissions' && (
+          <PortfolioCommissionsAdminPanel
+            getToken={getFreshAdminToken}
+            settings={settings}
+            onUpdateSettings={(next) => setSettings(next)}
+            onSaveSettings={handleSaveSettings}
+            onNotify={triggerSaveNotification}
+            onError={msg => setErrorMessage(msg)}
+            onRefreshStorefront={refreshData}
+          />
+        )}
+
         {/* TAB 7: WEBSITE SETTINGS */}
         {activeTab === 'settings' && !settings && (
           <div className="bg-[#F9F6F0] p-8 rounded-3xl border border-[#E8C9C1] text-center space-y-3">
@@ -2756,7 +2810,7 @@ export const AdminDashboard: React.FC = () => {
                         Social Media Accounts (Footer)
                       </h3>
                       <p className="text-[11px] text-[#45313D] mt-0.5">
-                        Configure your official Sleepyshroom profile links. Only enabled platforms with a valid URL appear in the storefront footer.
+                        Configure your official Cheumeitzii profile links. Only enabled platforms with a valid URL appear in the storefront footer.
                       </p>
                     </div>
                     <span className="text-xs font-bold text-[#292929] tabular-nums">
@@ -3557,7 +3611,7 @@ export const AdminDashboard: React.FC = () => {
                   <label className="block font-bold text-[#1E1419] mb-1">Canonical Store URL</label>
                   <input
                     type="text"
-                    value={settings.seo?.siteUrl || 'https://sleepyshroom.vercel.app'}
+                    value={settings.seo?.siteUrl || 'https://cheumeitzii.vercel.app'}
                     onChange={e => setSettings({
                       ...settings,
                       seo: { ...settings.seo, siteUrl: e.target.value }
@@ -3710,6 +3764,120 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {/* Separate Digital Shop Terms & Conditions */}
+              <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#E8C9C1] text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-[#1E1419] mb-1">Digital Shop Terms &amp; Conditions Title</label>
+                    <input
+                      type="text"
+                      value={settings.digitalShopTerms?.title || 'Digital Shop Terms & Conditions'}
+                      onChange={e => setSettings({
+                        ...settings,
+                        digitalShopTerms: {
+                          title: e.target.value,
+                          lastUpdated: settings.digitalShopTerms?.lastUpdated || new Date().toISOString().split('T')[0],
+                          content: settings.digitalShopTerms?.content || '',
+                          ownerReviewRequiredNotice: settings.digitalShopTerms?.ownerReviewRequiredNotice,
+                        }
+                      })}
+                      className="w-full px-3 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#1E1419] mb-1">Shop Terms Last Updated</label>
+                    <input
+                      type="text"
+                      value={settings.digitalShopTerms?.lastUpdated || ''}
+                      onChange={e => setSettings({
+                        ...settings,
+                        digitalShopTerms: {
+                          title: settings.digitalShopTerms?.title || 'Digital Shop Terms & Conditions',
+                          lastUpdated: e.target.value,
+                          content: settings.digitalShopTerms?.content || '',
+                          ownerReviewRequiredNotice: settings.digitalShopTerms?.ownerReviewRequiredNotice,
+                        }
+                      })}
+                      className="w-full px-3 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-bold text-[#1E1419] mb-1">Digital Shop Terms Body (Sections A–G)</label>
+                  <textarea
+                    rows={8}
+                    value={settings.digitalShopTerms?.content || ''}
+                    onChange={e => setSettings({
+                      ...settings,
+                      digitalShopTerms: {
+                        title: settings.digitalShopTerms?.title || 'Digital Shop Terms & Conditions',
+                        lastUpdated: settings.digitalShopTerms?.lastUpdated || new Date().toISOString().split('T')[0],
+                        content: e.target.value,
+                        ownerReviewRequiredNotice: settings.digitalShopTerms?.ownerReviewRequiredNotice,
+                      }
+                    })}
+                    className="w-full px-3.5 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl font-mono leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Separate Commission Terms of Service */}
+              <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#E8C9C1] text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-[#1E1419] mb-1">Commission Terms of Service Title</label>
+                    <input
+                      type="text"
+                      value={settings.commissionTermsOfService?.title || 'Commission Terms of Service'}
+                      onChange={e => setSettings({
+                        ...settings,
+                        commissionTermsOfService: {
+                          title: e.target.value,
+                          lastUpdated: settings.commissionTermsOfService?.lastUpdated || new Date().toISOString().split('T')[0],
+                          content: settings.commissionTermsOfService?.content || '',
+                          ownerReviewRequiredNotice: settings.commissionTermsOfService?.ownerReviewRequiredNotice,
+                        }
+                      })}
+                      className="w-full px-3 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#1E1419] mb-1">Commission Terms Last Updated</label>
+                    <input
+                      type="text"
+                      value={settings.commissionTermsOfService?.lastUpdated || ''}
+                      onChange={e => setSettings({
+                        ...settings,
+                        commissionTermsOfService: {
+                          title: settings.commissionTermsOfService?.title || 'Commission Terms of Service',
+                          lastUpdated: e.target.value,
+                          content: settings.commissionTermsOfService?.content || '',
+                          ownerReviewRequiredNotice: settings.commissionTermsOfService?.ownerReviewRequiredNotice,
+                        }
+                      })}
+                      className="w-full px-3 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-bold text-[#1E1419] mb-1">Commission Terms of Service Body (Independent from Shop)</label>
+                  <textarea
+                    rows={8}
+                    value={settings.commissionTermsOfService?.content || ''}
+                    onChange={e => setSettings({
+                      ...settings,
+                      commissionTermsOfService: {
+                        title: settings.commissionTermsOfService?.title || 'Commission Terms of Service',
+                        lastUpdated: settings.commissionTermsOfService?.lastUpdated || new Date().toISOString().split('T')[0],
+                        content: e.target.value,
+                        ownerReviewRequiredNotice: settings.commissionTermsOfService?.ownerReviewRequiredNotice,
+                      }
+                    })}
+                    className="w-full px-3.5 py-2 bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl font-mono leading-relaxed"
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Sticky Bottom Save Bar */}
@@ -3768,10 +3936,12 @@ export const AdminDashboard: React.FC = () => {
                   {/* Prominent Product Type Picker */}
                   <div>
                     <label className="block font-bold text-[#1E1419] mb-1.5">Product Type *</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {[
                         { value: 'wallpaper', label: 'Wallpaper' },
                         { value: 'stationery', label: 'Digital Stationery' },
+                        { value: 'digital-illustration', label: 'Digital Illustration' },
+                        { value: 'printable-art', label: 'Printable Art' },
                         { value: 'icon_pack', label: 'Icon Pack' },
                         { value: 'bundle', label: 'Bundle' },
                       ].map(opt => {
@@ -3833,9 +4003,14 @@ export const AdminDashboard: React.FC = () => {
                         ) : (
                           <>
                             <option value="desktop">Desktop Wallpapers</option>
+                            <option value="mobile">Mobile Wallpapers</option>
+                            <option value="tablet">Tablet Wallpapers</option>
                             <option value="phone_tablet">Phone &amp; Tablet Wallpapers</option>
+                            <option value="digital-illustration">Digital Illustrations</option>
+                            <option value="printable-art">Printable Art</option>
+                            <option value="seasonal">Seasonal Collections</option>
                             <option value="icon_pack">Icon Packs</option>
-                            <option value="bundle">Bundles</option>
+                            <option value="bundle">Digital Bundles</option>
                           </>
                         )}
                       </select>

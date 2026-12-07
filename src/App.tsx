@@ -5,18 +5,25 @@ import { Header } from './components/Header.tsx';
 import { MobileNavDrawer } from './components/MobileNavDrawer.tsx';
 import { CartDrawer } from './components/cart/CartDrawer.tsx';
 import { HeroSection } from './components/home/HeroSection.tsx';
-import { ThemeCarousel } from './components/home/ThemeCarousel.tsx';
-import { DigitalStationeryFeatureSection } from './components/home/DigitalStationeryFeatureSection.tsx';
-import { DesktopThemesSection } from './components/home/DesktopThemesSection.tsx';
-import { FreeWallpapersSection } from './components/home/FreeWallpapersSection.tsx';
-import { MobileTabletThemesSection } from './components/home/MobileTabletThemesSection.tsx';
+import {
+  FeaturedArtworkSection,
+  FeaturedShopProductsSection,
+  CommissionsPreviewSection,
+  LatestAnnouncementsSection,
+} from './components/home/CheumeitziiHomeSections.tsx';
 import { BrandIntroSection } from './components/home/BrandIntroSection.tsx';
 import { LiveActivityToast } from './components/common/LiveActivityToast.tsx';
+import { CheumeitziiLogoIcon } from './components/common/Icons.tsx';
 import { ScrollReveal } from './components/common/ScrollReveal.tsx';
 import { SeoManager } from './components/common/SeoManager.tsx';
 import { Footer } from './components/Footer.tsx';
 
 // Page components
+import { ExplorePage } from './pages/ExplorePage.tsx';
+import { ShopPage } from './pages/ShopPage.tsx';
+import { CommissionsPage } from './pages/CommissionsPage.tsx';
+import { DigitalShopTermsPage } from './pages/DigitalShopTermsPage.tsx';
+import { CommissionTermsPage } from './pages/CommissionTermsPage.tsx';
 import { CollectionsPage } from './pages/CollectionsPage.tsx';
 import { CollectionPage } from './pages/CollectionPage.tsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
@@ -38,68 +45,70 @@ const MainLayout: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFFFF] text-[#292929] space-y-3">
-        <div className="w-12 h-12 rounded-full border-3 border-[#A64B3C]/20 border-t-[#A64B3C] animate-spin" />
-        <p className="font-heading font-bold text-sm">
-          Opening the little mushroom cottage...
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFDFB] text-[#26201F] space-y-3">
+        <div className="p-3 rounded-3xl bg-[#FDF1EE] border border-[#EAE1DA] animate-pulse">
+          <CheumeitziiLogoIcon size={44} />
+        </div>
+        <p className="font-section-serif italic text-xl text-[#26201F]">
+          Opening Cheumeitzii studio...
+        </p>
+        <p className="font-signature text-base text-[#B04E45]">
+          Mei ♡
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#292929] selection:bg-[#F3EFEA] selection:text-[#292929]">
+    <div className="min-h-screen flex flex-col bg-[#FFFDFB] text-[#26201F] selection:bg-[#FDF1EE] selection:text-[#26201F]">
       <SeoManager />
 
-      {/* Sticky Header with Navigation, Search, Cart */}
       <Header onOpenMenu={() => setMobileMenuOpen(true)} />
 
-      {/* Hamburger Navigation Drawer */}
       <MobileNavDrawer
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      {/* Persistent Shopping Cart Slide-over */}
       <CartDrawer />
 
-      {/* Main View Router */}
       <main className="flex-1">
         {activeView === 'home' && (
           <>
             {settings?.showHero !== false && (
-              <ScrollReveal direction="up" distance={14} durationMs={600} initialVisible={true}>
+              <ScrollReveal direction="up" distance={12} durationMs={550} initialVisible={true}>
                 <HeroSection />
               </ScrollReveal>
             )}
-            {settings?.showCarousel !== false && (
-              <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
-                <ThemeCarousel />
-              </ScrollReveal>
-            )}
-            <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
-              <DigitalStationeryFeatureSection />
+            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+              <FeaturedArtworkSection />
             </ScrollReveal>
-            {settings?.showDesktopSection !== false && (
-              <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
-                <DesktopThemesSection />
-              </ScrollReveal>
-            )}
-            {settings?.showMobileSection !== false && (
-              <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
-                <MobileTabletThemesSection />
-              </ScrollReveal>
-            )}
-            <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
-              <FreeWallpapersSection />
+            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+              <FeaturedShopProductsSection />
+            </ScrollReveal>
+            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+              <CommissionsPreviewSection />
+            </ScrollReveal>
+            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+              <LatestAnnouncementsSection />
             </ScrollReveal>
             {settings?.showBrandIntro !== false && (
-              <ScrollReveal direction="up" distance={24} durationMs={700} threshold={0.08}>
+              <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
                 <BrandIntroSection />
               </ScrollReveal>
             )}
           </>
         )}
+
+        {activeView === 'explore' && <ExplorePage />}
+
+        {activeView === 'shop' && <ShopPage />}
+
+        {activeView === 'commissions' && <CommissionsPage />}
+
+        {activeView === 'digital-shop-terms' && <DigitalShopTermsPage />}
+
+        {activeView === 'commission-terms' && <CommissionTermsPage />}
 
         {activeView === 'collections' && (
           viewParam && !viewParam.includes('=')
@@ -136,12 +145,9 @@ const MainLayout: React.FC = () => {
         {activeView === 'admin' && <AdminDashboard />}
       </main>
 
-      {/* Floating Live Activity Toast */}
       <LiveActivityToast />
 
-      {/* Footer */}
       <Footer />
-
     </div>
   );
 };

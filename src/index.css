@@ -1,77 +1,129 @@
 @import "tailwindcss";
 
-@theme {
-  --font-heading: 'Quicksand', sans-serif;
-  --font-body: 'Quicksand', sans-serif;
-  --font-section-serif: 'Cormorant Garamond', Georgia, serif;
+:root {
+  /* Cheumeitzii Cozy Creative Studio Design System */
+  --chm-bg: #FFFDFB;
+  --chm-surface: #FFFFFF;
+  --chm-surface-warm: #FAF5F0;
+  --chm-surface-blush: #FDF1EE;
+  --chm-surface-butter: #FCF5E8;
+  --chm-primary: #B04E45;
+  --chm-primary-hover: #913D36;
+  --chm-secondary: #6E7D6F;
+  --chm-accent-blush: #F3D5CE;
+  --chm-ink: #26201F;
+  --chm-ink-soft: #5C5350;
+  --chm-ink-muted: #7A6F6B;
+  --chm-border: #EAE1DA;
+  --chm-border-strong: #D8C9BE;
+}
 
-  /* Global Typographic Scale (slightly larger & easier to read across all screens) */
+@theme {
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-section-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-signature: 'Caveat', 'Cormorant Garamond', cursive;
+
+  /* Editorial Typographic Scale */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
-  --text-sm: 0.95rem;
-  --text-sm--line-height: 1.5;
-  --text-base: 1.075rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
   --text-base--line-height: 1.6;
-  --text-lg: 1.2rem;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.55;
-  --text-xl: 1.35rem;
-  --text-xl--line-height: 1.45;
-  --text-2xl: 1.625rem;
-  --text-2xl--line-height: 1.35;
-  --text-3xl: 2.05rem;
-  --text-3xl--line-height: 1.25;
-  --text-4xl: 2.45rem;
-  --text-4xl--line-height: 1.18;
-  --text-5xl: 3.25rem;
-  --text-5xl--line-height: 1.08;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.32;
+  --text-3xl: 1.95rem;
+  --text-3xl--line-height: 1.22;
+  --text-4xl: 2.4rem;
+  --text-4xl--line-height: 1.14;
+  --text-5xl: 3.1rem;
+  --text-5xl--line-height: 1.06;
 
-  /* Brand Palette on Pure White Storefront Canvas */
-  --color-shroom-red: #A64B3C;
-  --color-shroom-white: #FFFFFF;
-  --color-shroom-charcoal: #292929;
-  --color-shroom-cream: #FCF3E2;
-  --color-shroom-gray: #777777;
+  /* Cheumeitzii Brand Color Tokens */
+  --color-chm-bg: #FFFDFB;
+  --color-chm-surface: #FFFFFF;
+  --color-chm-warm: #FAF5F0;
+  --color-chm-blush: #FDF1EE;
+  --color-chm-butter: #FCF5E8;
+  --color-chm-primary: #B04E45;
+  --color-chm-primary-hover: #913D36;
+  --color-chm-secondary: #6E7D6F;
+  --color-chm-ink: #26201F;
+  --color-chm-ink-soft: #5C5350;
+  --color-chm-ink-muted: #7A6F6B;
+  --color-chm-border: #EAE1DA;
 
-  /* Legacy theme aliases */
-  --color-shroom-beige: #FFFFFF;
-  --color-shroom-blush: #FCF3E2;
-  --color-shroom-lavender: #A64B3C;
-  --color-shroom-mocha: #A64B3C;
-  --color-shroom-lilac: #A64B3C;
-  --color-shroom-sunlight: #A64B3C;
-  --color-shroom-text: #292929;
-  --color-shroom-dark: #292929;
+  /* Backward-compatible Tailwind palette aliases mapped cleanly to Cheumeitzii */
+  --color-shroom-red: #B04E45;
+  --color-shroom-white: #FFFDFB;
+  --color-shroom-charcoal: #26201F;
+  --color-shroom-cream: #FAF5F0;
+  --color-shroom-gray: #7A6F6B;
+  --color-shroom-beige: #FFFDFB;
+  --color-shroom-blush: #FDF1EE;
+  --color-shroom-lavender: #B04E45;
+  --color-shroom-mocha: #B04E45;
+  --color-shroom-lilac: #B04E45;
+  --color-shroom-sunlight: #B04E45;
+  --color-shroom-text: #26201F;
+  --color-shroom-dark: #26201F;
 }
 
 body {
   font-family: var(--font-body);
-  font-size: 1.0625rem;
-  background-color: #FFFFFF;
-  color: #292929;
+  font-size: 1rem;
+  background-color: var(--chm-bg);
+  color: var(--chm-ink);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
-  color: #292929;
+  color: var(--chm-ink);
 }
 
 .font-section-serif {
   font-family: var(--font-section-serif);
 }
 
-/* Custom subtle light scrollbar */
+.font-signature {
+  font-family: var(--font-signature);
+}
+
+/* Soft sketchbook paper texture utility for hero & studio panels */
+.chm-paper-surface {
+  background-color: var(--chm-surface-warm);
+  background-image:
+    radial-gradient(at 15% 15%, rgba(253, 241, 238, 0.85) 0px, transparent 52%),
+    radial-gradient(at 88% 82%, rgba(252, 245, 232, 0.85) 0px, transparent 48%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle pastel studio scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F5F5;
+  background: var(--chm-surface-warm);
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8D4CE;
+  background: #DFD2C8;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A64B3C;
+  background: var(--chm-primary);
 }

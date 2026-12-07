@@ -24,11 +24,22 @@ export type ProductCategory =
   | 'all'
   | 'phone_tablet'
   | 'desktop'
+  | 'mobile'
+  | 'tablet'
   | 'icon_pack'
   | 'bundle'
+  | 'digital-illustration'
+  | 'printable-art'
+  | 'seasonal'
   | StationeryCategorySlug;
 
-export type ProductType = 'wallpaper' | 'icon_pack' | 'bundle' | 'stationery';
+export type ProductType =
+  | 'wallpaper'
+  | 'icon_pack'
+  | 'bundle'
+  | 'stationery'
+  | 'digital-illustration'
+  | 'printable-art';
 
 export interface Product {
   id: string;
@@ -210,6 +221,10 @@ export interface WebsiteSettings {
   };
   privacyPolicy?: LegalPageContent;
   termsOfService?: LegalPageContent;
+  digitalShopTerms?: LegalPageContent;
+  commissionTermsOfService?: LegalPageContent;
+  commissionSettings?: CommissionSettings;
+  announcements?: SiteAnnouncement[];
 }
 
 export interface BillingDetails {
@@ -380,5 +395,115 @@ export interface FaqItem {
   isPublished: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export type ArtworkCategory =
+  | 'all'
+  | 'featured'
+  | 'digital-illustration'
+  | 'character-illustration'
+  | 'chibi'
+  | 'themed-gallery';
+
+export interface PortfolioArtwork {
+  id: string;
+  title: string;
+  category: ArtworkCategory | string;
+  collectionName: string;
+  imageUrl: string;
+  caption: string;
+  description: string;
+  yearLabel: string;
+  medium: string;
+  featured: boolean;
+  sortOrder: number;
+  status: 'published' | 'draft';
+  createdAt?: string;
+}
+
+export interface CommissionAddOn {
+  id: string;
+  label: string;
+  price: number;
+}
+
+export interface CommissionPackage {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  basePrice: number;
+  turnaroundDays: string;
+  sampleImages: string[];
+  includedItems: string[];
+  addons: CommissionAddOn[];
+  active: boolean;
+  sortOrder: number;
+}
+
+export type CommissionAvailabilityStatus = 'open' | 'waitlist' | 'closed';
+
+export interface CommissionSettings {
+  availabilityStatus: CommissionAvailabilityStatus;
+  openSlots: number;
+  maxSlots: number;
+  turnaroundNotice: string;
+  orderInstructions: string[];
+  commissionContactNote: string;
+}
+
+export type CommissionStage =
+  | 'pending_review'
+  | 'accepted'
+  | 'sketching'
+  | 'coloring'
+  | 'completed'
+  | 'declined'
+  | 'cancelled';
+
+export interface CommissionQueueEntry {
+  id: string;
+  ticketNumber: string;
+  packageId: string;
+  packageTitle: string;
+  clientLabel: string;
+  stage: CommissionStage | string;
+  progressPercent: number;
+  artistNotes?: string;
+  updatedAt: string;
+}
+
+export interface CommissionAdminRequest {
+  id: string;
+  ticketNumber: string;
+  packageId: string;
+  packageTitle: string;
+  clientName: string;
+  clientHandle?: string;
+  clientEmail: string;
+  preferredContact: string;
+  selectedAddons: CommissionAddOn[];
+  estimatedTotal: number;
+  characterBrief: string;
+  referenceUrls?: string;
+  stage: CommissionStage | string;
+  progressPercent: number;
+  paymentStatus: 'unpaid' | 'partial' | 'paid' | string;
+  acceptedTerms: boolean;
+  artistNotes?: string;
+  showInPublicQueue: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteAnnouncement {
+  id: string;
+  tag: string;
+  title: string;
+  summary: string;
+  dateLabel: string;
+  targetView: string;
+  ctaLabel: string;
 }
 

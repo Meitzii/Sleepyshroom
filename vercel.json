@@ -166,6 +166,38 @@
       "destination": "/api/admin/store?route=faqs"
     },
     {
+      "source": "/api/artworks",
+      "destination": "/api/community?route=artworks"
+    },
+    {
+      "source": "/api/commissions",
+      "destination": "/api/community?route=commissions"
+    },
+    {
+      "source": "/api/admin/artworks/:id",
+      "destination": "/api/admin/store?route=artworks&id=:id"
+    },
+    {
+      "source": "/api/admin/artworks",
+      "destination": "/api/admin/store?route=artworks"
+    },
+    {
+      "source": "/api/admin/commissions/:id",
+      "destination": "/api/admin/store?route=commissions&id=:id"
+    },
+    {
+      "source": "/api/admin/commissions",
+      "destination": "/api/admin/store?route=commissions"
+    },
+    {
+      "source": "/api/admin/commission-packages/:id",
+      "destination": "/api/admin/store?route=commission-packages&id=:id"
+    },
+    {
+      "source": "/api/admin/commission-packages",
+      "destination": "/api/admin/store?route=commission-packages"
+    },
+    {
       "source": "/((?!_vercel/|assets/|wallpapers/|images/|uploads/|src/|api/).*)",
       "destination": "/index.html"
     }

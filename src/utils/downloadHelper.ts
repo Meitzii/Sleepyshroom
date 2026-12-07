@@ -29,7 +29,7 @@ export async function downloadWallpaperFile(imageUrl: string, filename: string):
 
     const blob = await response.blob();
     const detectedExt = inferExtensionFromUrlOrMime(imageUrl, blob.type);
-    const lowerName = (filename || 'sleepyshroom_wallpaper').toLowerCase();
+    const lowerName = (filename || 'cheumeitzii_wallpaper').toLowerCase();
     const hasKnownExt =
       lowerName.endsWith('.jpg') ||
       lowerName.endsWith('.jpeg') ||
@@ -97,7 +97,7 @@ function parseFilenameFromContentDisposition(header: string | null, fallback: st
 export async function downloadAuthorizedOrderFile(
   downloadToken: string,
   productId: string,
-  fallbackFilename = 'sleepyshroom_wallpaper.jpg'
+  fallbackFilename = 'cheumeitzii_wallpaper.jpg'
 ): Promise<{ ok: boolean; error?: string }> {
   const cleanToken = String(downloadToken || '').trim();
   const cleanProd = String(productId || '').trim();

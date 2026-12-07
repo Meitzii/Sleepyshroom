@@ -23,7 +23,7 @@ export const UnsubscribePage: React.FC = () => {
           });
           const parsed = await parseJsonResponse(res);
           if (parsed.ok && parsed.data?.success) {
-            setStatusMessage(parsed.data.message || 'You have been unsubscribed from Sleepyshroom updates.');
+            setStatusMessage(parsed.data.message || 'You have been unsubscribed from Cheumeitzii updates.');
           } else {
             setErrorMessage(parsed.data?.error || 'Could not process unsubscribe token.');
           }
@@ -68,17 +68,17 @@ export const UnsubscribePage: React.FC = () => {
   };
 
   return (
-    <div className="py-16 px-4 bg-[#FFFFFF] min-h-[60vh]">
-      <div className="max-w-md mx-auto bg-[#FFFFFF] rounded-3xl p-8 border border-neutral-200 shadow-xs space-y-5 text-center">
-        <div className="w-12 h-12 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-center justify-center mx-auto">
-          <MailX className="w-6 h-6 text-[#A64B3C]" />
+    <div className="py-16 px-4 bg-[#FFFDFB] min-h-[60vh]">
+      <div className="max-w-md mx-auto bg-white rounded-3xl p-8 border border-[#EAE1DA] shadow-xs space-y-5 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#FAF5F0] border border-[#EAE1DA] flex items-center justify-center mx-auto">
+          <MailX className="w-6 h-6 text-[#B04E45]" />
         </div>
         <div className="space-y-1.5">
           <SectionHeading as="h1" size="sm">
             Newsletter Unsubscribe
           </SectionHeading>
-          <p className="text-xs text-[#777777] font-medium">
-            Enter your email below to opt out of Sleepyshroom wallpaper drop announcements. Transactional order receipts for purchases are unaffected.
+          <p className="text-xs text-[#7A6B66] font-medium">
+            Enter your email below to opt out of Cheumeitzii studio updates and wallpaper drop announcements. Transactional order receipts for purchases are unaffected.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export const UnsubscribePage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-[#B04E45] hover:bg-[#933E36] text-[#FFFDFB] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>Unsubscribe Me</span>
@@ -118,9 +118,9 @@ export const UnsubscribePage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigateTo('home')}
-          className="text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer"
+          className="text-xs font-bold text-[#B04E45] hover:underline cursor-pointer"
         >
-          Return to Storefront
+          Return to Cheumeitzii Studio
         </button>
       </div>
     </div>

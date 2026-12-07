@@ -143,7 +143,7 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
       '',
       '',
       'With cozy wishes,',
-      'sleepyshroom',
+      'Cheumeitzii (Mei ♡)',
       'shop.sleepyshroom@gmail.com',
       '',
       '--- Original Message ---',

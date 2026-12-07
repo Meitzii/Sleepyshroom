@@ -361,7 +361,7 @@ export const ContactPage: React.FC = () => {
                   className="mt-0.5 accent-[#A64B3C] rounded cursor-pointer disabled:opacity-60"
                 />
                 <label htmlFor="consent-check" className="text-xs text-[#777777] font-medium cursor-pointer">
-                  I agree to have sleepyshroom contact me regarding this message. Your information is never sold or shared.
+                  I agree to have Cheumeitzii contact me regarding this message. Your information is never sold or shared.
                 </label>
               </div>
 
@@ -428,7 +428,7 @@ export const ContactPage: React.FC = () => {
               Response Guarantee
             </h3>
             <p className="text-xs text-[#777777] mb-2">
-              Sleepyshroom is managed by an independent digital artist. All inquiries are personally read and answered within <strong>12 to 24 hours</strong>.
+              Cheumeitzii is managed directly by Mei, an independent digital artist. All inquiries are personally read and answered within <strong>12 to 24 hours</strong>.
             </p>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
               <Sparkles className="w-3 h-3" /> 7 Days a Week Support
@@ -472,7 +472,7 @@ export const ContactPage: React.FC = () => {
               },
               {
                 q: 'Are the products physical or digital?',
-                a: 'All items in Sleepyshroom are 100% digital downloads. No physical print, parcel, or poster will be shipped through the mail. This ensures instant global delivery without shipping fees, customs duties, or waiting periods.'
+                a: 'All items in the Cheumeitzii Digital Shop are 100% digital downloads. No physical print, parcel, or poster will be shipped through the mail. This ensures instant global delivery without shipping fees, customs duties, or waiting periods.'
               },
               {
                 q: 'Which devices are supported?',
@@ -484,7 +484,7 @@ export const ContactPage: React.FC = () => {
               },
               {
                 q: 'Can I use the wallpapers commercially?',
-                a: 'No. All Sleepyshroom illustrations and stationery assets are strictly for personal, non-commercial use on your personal devices. Redistribution, reselling, sublicensing, minting as NFTs, altering for commercial resale, or uploading to print-on-demand services is strictly prohibited under international copyright law.'
+                a: 'No. All Cheumeitzii illustrations and stationery assets are strictly for personal, non-commercial use on your personal devices. Redistribution, reselling, sublicensing, minting as NFTs, altering for commercial resale, or uploading to print-on-demand services is strictly prohibited under international copyright law.'
               },
               {
                 q: 'What should I do if my download link expires or fails?',

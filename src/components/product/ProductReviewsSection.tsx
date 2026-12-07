@@ -189,7 +189,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           <div className="text-xs text-[#777777] leading-relaxed font-medium flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-[#A64B3C] shrink-0 mt-0.5" />
             <span>
-              To keep Sleepyshroom trustworthy, reviews can only be posted by signed-in customers who purchased{' '}
+              To keep Cheumeitzii trustworthy, reviews can only be posted by signed-in customers who purchased{' '}
               <strong className="text-[#292929]">{productTitle}</strong>.
             </span>
           </div>
