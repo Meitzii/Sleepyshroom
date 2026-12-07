@@ -195,18 +195,18 @@ interface AppStore {
 
 const defaultStore: AppStore = {
   settings: {
-    storeName: 'sleepyshroom',
-    tagline: 'Little screens, sweeter dreams.',
+    storeName: 'Cheumeitzii',
+    tagline: 'Cozy illustrations, wallpapers & digital creations.',
     contactEmail: 'shop.sleepyshroom@gmail.com',
     currency: 'USD',
     currencySymbol: '$',
-    heroHeadline: 'Cozy wallpapers for your dreamy days.',
-    heroSupportingText: 'Find a little happiness in every screen. Discover cozy, cute, and dreamy digital wallpapers made with love.',
-    heroPrimaryBtnText: 'Explore Themes',
-    heroSecondaryBtnText: 'Browse Wallpapers',
+    heroHeadline: 'Cozy illustrations & wallpapers for dreamy days.',
+    heroSupportingText: 'Welcome to Mei’s creative world — explore original character art, dreamy wallpapers, printable stationery, and custom commissions.',
+    heroPrimaryBtnText: 'Explore Portfolio',
+    heroSecondaryBtnText: 'Browse Shop',
     heroImage: '/src/assets/images/hero_mushroom_cottage_1794020164209.jpg',
-    brandIntroHeading: 'A little corner of cozy.',
-    brandIntroText: 'sleepyshroom is a little digital corner for people who love soft colors, dreamy illustrations, and making their devices feel like home.',
+    brandIntroHeading: 'A cozy creative world by Mei.',
+    brandIntroText: 'Cheumeitzii (Mei.tzii) is a personal digital art studio for cute character illustrations, cozy wallpapers, printable stationery, and custom commissions.',
     showHero: true,
     showCarousel: true,
     showDesktopSection: true,
@@ -218,7 +218,7 @@ const defaultStore: AppStore = {
       testMode: true,
       googlePayEnabled: false,
       googlePayMerchantId: '',
-      googlePayMerchantName: 'sleepyshroom',
+      googlePayMerchantName: 'Cheumeitzii',
       gcashEnabled: true,
       gcashQrImage: '',
       gcashAccountName: '',
@@ -242,14 +242,14 @@ const defaultStore: AppStore = {
       facebook: { enabled: false, url: '' },
     },
     seo: {
-      siteUrl: 'https://sleepyshroom.vercel.app',
-      defaultTitle: 'sleepyshroom | Cozy Cottagecore Digital Wallpapers & Stationery',
+      siteUrl: 'https://cheumeitzii.vercel.app',
+      defaultTitle: 'Cheumeitzii — Digital Art Studio, Shop & Custom Commissions',
       defaultDescription:
-        'Discover cozy, hand-crafted cottagecore digital wallpapers, dreamy icon packs, and curated seasonal bundles for desktop, iPad, and mobile screens.',
+        'Welcome to Cheumeitzii by Mei — a cozy creative studio featuring original character illustrations, digital wallpapers, printable stationery, and custom commissions.',
     },
     aboutMe: {
-      heading: 'Hello, welcome to my little corner!',
-      introduction: "Hi! I'm the person behind sleepyshroom. I created this little shop to share cozy, dreamy, and lovely designs that make everyday screens feel a little more special.",
+      heading: 'Hello, welcome to Cheumeitzii!',
+      introduction: "Hi! I'm Mei (Mei.tzii), the artist behind Cheumeitzii. I created this little creative world to share cozy illustrations, character art, dreamy wallpapers, and printable stationery.",
       whyStarted: "In a world that can often feel rushed and noisy, I wanted our phones, tablets, and laptops to be calming sanctuaries. Each illustration starts with quiet pencil sketches of sleeping fungi, gentle forest creatures, and soothing pastel hues that bring peaceful moments throughout your day.",
       designInspiration: "Inspired by gentle Japanese stationery, quiet rainy mornings, fairy-tale moss gardens, and the warmth of a hot cup of tea. Every digital download is crafted with care, high pixel density, and subtle grain textures that feel like real paper.",
       profileImage: '/src/assets/images/theme_sleepy_garden_1794020165839.jpg',
@@ -1276,7 +1276,7 @@ app.get(['/auth/callback', '/auth/callback/'], (_req: Request, res: Response) =>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Signing in to sleepyshroom...</title>
+    <title>Signing in to Cheumeitzii...</title>
     <style>
       body {
         margin: 0;
@@ -1326,7 +1326,7 @@ app.get(['/auth/callback', '/auth/callback/'], (_req: Request, res: Response) =>
   <body>
     <div class="card">
       <h1 class="title">Completing your sign-in...</h1>
-      <p class="desc" id="status">Returning you cleanly to sleepyshroom.</p>
+      <p class="desc" id="status">Returning you cleanly to Cheumeitzii.</p>
       <button type="button" class="btn" onclick="window.close()">Close Window</button>
     </div>
     <script>
@@ -1658,7 +1658,7 @@ app.put('/api/admin/commission-packages/:id', async (req: Request, res: Response
 // 18. Dynamic Sitemap XML & Robots TXT for SEO
 app.get('/robots.txt', (_req: Request, res: Response) => {
   const store = readStore();
-  const baseUrl = (store.settings?.seo?.siteUrl || 'https://sleepyshroom.vercel.app').replace(/\/+$/, '');
+  const baseUrl = (store.settings?.seo?.siteUrl || 'https://cheumeitzii.vercel.app').replace(/\/+$/, '');
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.send(
     [
@@ -1675,7 +1675,7 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
 
 app.get('/sitemap.xml', (_req: Request, res: Response) => {
   const store = readStore();
-  const baseUrl = (store.settings?.seo?.siteUrl || 'https://sleepyshroom.vercel.app').replace(/\/+$/, '');
+  const baseUrl = (store.settings?.seo?.siteUrl || 'https://cheumeitzii.vercel.app').replace(/\/+$/, '');
   const nowDate = new Date().toISOString().split('T')[0];
 
   const staticPaths = [
@@ -1794,7 +1794,7 @@ async function startServer() {
   await new Promise<void>((resolve) => {
     const onListening = () => {
       const displayHost = HOST && HOST !== '0.0.0.0' ? HOST : 'localhost';
-      console.log(`🌙 sleepyshroom cozy server listening on http://${displayHost}:${PORT}`);
+      console.log(`🌙 Cheumeitzii cozy server listening on http://${displayHost}:${PORT}`);
       resolve();
     };
 
