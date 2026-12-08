@@ -18,8 +18,6 @@ import { Footer } from './components/Footer.tsx';
 
 // Page components
 import { CommissionsPage } from './pages/CommissionsPage.tsx';
-import { DigitalShopTermsPage } from './pages/DigitalShopTermsPage.tsx';
-import { CommissionTermsPage } from './pages/CommissionTermsPage.tsx';
 import { CollectionsPage } from './pages/CollectionsPage.tsx';
 import { CollectionPage } from './pages/CollectionPage.tsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
@@ -30,8 +28,6 @@ import { ContactPage } from './pages/ContactPage.tsx';
 import { AboutMePage } from './pages/AboutMePage.tsx';
 import { ReturnPolicyPage } from './pages/ReturnPolicyPage.tsx';
 import { FaqPage } from './pages/FaqPage.tsx';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage.tsx';
-import { TermsOfServicePage } from './pages/TermsOfServicePage.tsx';
 import { UnsubscribePage } from './pages/UnsubscribePage.tsx';
 import { AdminDashboard } from './pages/AdminDashboard.tsx';
 
@@ -92,10 +88,6 @@ const MainLayout: React.FC = () => {
 
         {activeView === 'commissions' && <CommissionsPage />}
 
-        {activeView === 'digital-shop-terms' && <DigitalShopTermsPage />}
-
-        {activeView === 'commission-terms' && <CommissionTermsPage />}
-
         {activeView === 'collections' && (
           viewParam && !viewParam.includes('=')
             ? <CollectionPage slug={viewParam} />
@@ -120,13 +112,13 @@ const MainLayout: React.FC = () => {
 
         {activeView === 'faq' && <FaqPage />}
 
-        {activeView === 'privacy-policy' && <PrivacyPolicyPage />}
-
-        {activeView === 'terms-of-service' && <TermsOfServicePage />}
-
         {activeView === 'unsubscribe' && <UnsubscribePage />}
 
-        {activeView === 'policy' && <ReturnPolicyPage />}
+        {(activeView === 'policy' ||
+          activeView === 'digital-shop-terms' ||
+          activeView === 'privacy-policy' ||
+          activeView === 'terms-of-service' ||
+          activeView === 'commission-terms') && <ReturnPolicyPage />}
 
         {activeView === 'admin' && <AdminDashboard />}
       </main>

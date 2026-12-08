@@ -95,16 +95,37 @@ export const SeoManager: React.FC = () => {
       description =
         'Commission Chibi Icon YCHs, Custom Chibi Icons, Custom Icon Illustrations, and Glossy Roblox GFX from Cheumeitzii.';
       canonical = viewParam === 'queue' ? `${baseUrl}/#commissions/queue` : `${baseUrl}/#commissions`;
-    } else if (activeView === 'digital-shop-terms') {
-      title = 'Digital Shop Terms & Conditions | Cheumeitzii';
-      description =
-        'Usage rights, digital download delivery, refund guidelines, and licensing terms for Cheumeitzii Digital Shop products.';
-      canonical = `${baseUrl}/#digital-shop-terms`;
-    } else if (activeView === 'commission-terms') {
-      title = 'Commission Terms of Service | Cheumeitzii';
-      description =
-        'Terms of Service, payment workflow, revisions, turnaround, and artwork usage rights for custom Cheumeitzii commissions.';
-      canonical = `${baseUrl}/#commission-terms`;
+    } else if (activeView === 'policy' || activeView === 'digital-shop-terms' || activeView === 'privacy-policy' || activeView === 'terms-of-service' || activeView === 'commission-terms') {
+      const cleanParam = (viewParam || '').toLowerCase();
+      if (cleanParam === 'privacy' || cleanParam === 'privacy-policy' || activeView === 'privacy-policy') {
+        title = 'Privacy Policy | Cheumeitzii';
+        description =
+          'Learn how Cheumeitzii collects, safeguards, and processes personal information under the Data Privacy Act of 2012 (RA 10173).';
+        canonical = `${baseUrl}/#policy/privacy-policy`;
+      } else if (
+        cleanParam === 'terms' ||
+        cleanParam === 'shop-terms' ||
+        cleanParam === 'digital-shop-terms' ||
+        cleanParam === 'terms-and-conditions' ||
+        cleanParam === 'terms-of-service' ||
+        activeView === 'digital-shop-terms' ||
+        activeView === 'terms-of-service'
+      ) {
+        title = 'Digital Shop Terms & Conditions | Cheumeitzii';
+        description =
+          'Usage rights, digital download delivery, refund guidelines, and licensing terms for Cheumeitzii Digital Shop products.';
+        canonical = `${baseUrl}/#policy/digital-shop-terms`;
+      } else if (cleanParam === 'commission' || cleanParam === 'commission-terms' || activeView === 'commission-terms') {
+        title = 'Commission Terms of Service | Cheumeitzii';
+        description =
+          'Terms of Service, payment workflow, revisions, turnaround, and artwork usage rights for custom Cheumeitzii commissions.';
+        canonical = `${baseUrl}/#policy/commission-terms`;
+      } else {
+        title = 'Digital Goods Return & Refund Policy | Cheumeitzii';
+        description =
+          'Digital product refund policy, duplicate purchase guarantee, and file support terms for Cheumeitzii.';
+        canonical = `${baseUrl}/#policy/refund`;
+      }
     } else if (activeView === 'collections' && viewParam && !viewParam.includes('=')) {
       const col = collections.find(
         (c) => c.slug.toLowerCase() === viewParam.toLowerCase() || c.id.toLowerCase() === viewParam.toLowerCase()
@@ -155,16 +176,6 @@ export const SeoManager: React.FC = () => {
       description =
         'Answers to common questions about PayPal & local QR checkout, instant digital downloads, device resolutions, and licensing.';
       canonical = `${baseUrl}/#faq`;
-    } else if (activeView === 'privacy-policy') {
-      title = 'Privacy Policy | Cheumeitzii';
-      description =
-        'Learn how Cheumeitzii collects, safeguards, and processes personal information under the Data Privacy Act of 2012 (RA 10173).';
-      canonical = `${baseUrl}/#privacy-policy`;
-    } else if (activeView === 'terms-of-service') {
-      title = 'Terms of Service | Cheumeitzii';
-      description =
-        'Read the Cheumeitzii Terms of Service covering digital purchases, personal-use licensing, refunds, and responsibilities.';
-      canonical = `${baseUrl}/#terms-of-service`;
     } else if (activeView === 'about') {
       title = 'About Cheumeitzii | Digital Artist & Illustrator';
       description =
@@ -175,11 +186,6 @@ export const SeoManager: React.FC = () => {
       description =
         'Reach Cheumeitzii studio support at shop.sleepyshroom@gmail.com for order help, commission questions, or download assistance.';
       canonical = `${baseUrl}/#contact`;
-    } else if (activeView === 'policy') {
-      title = 'Store Policies & Refunds | Cheumeitzii';
-      description =
-        'Digital product refund policy, copyright guidelines, privacy notice, and customer support terms for Cheumeitzii.';
-      canonical = `${baseUrl}/#policy`;
     }
 
     document.title = title;

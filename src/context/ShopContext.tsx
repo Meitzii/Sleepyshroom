@@ -282,11 +282,51 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (view === 'explore') view = 'about';
       if (view === 'services') view = 'commissions';
-      if (view === 'privacy') view = 'privacy-policy';
-      if (view === 'terms') view = 'terms-of-service';
-      if (view === 'shop-terms') view = 'digital-shop-terms';
-      if (view === 'commission-tos') view = 'commission-terms';
       if (view === 'faqs') view = 'faq';
+
+      // Unified Policy routing & hash cleanup
+      let cleanHash = hash.replace(/^#+/, '');
+      if (cleanHash.startsWith('policy')) {
+        view = 'policy';
+        let sub = cleanHash.replace(/^policy[\/#]*/, '').replace(/^#+/, '').trim().toLowerCase();
+        if (sub === 'privacy' || sub === 'privacy-policy') param = 'privacy-policy';
+        else if (sub === 'terms' || sub === 'shop-terms' || sub === 'digital-shop-terms' || sub === 'terms-and-conditions' || sub === 'terms-of-service') param = 'digital-shop-terms';
+        else if (sub === 'commission' || sub === 'commissions' || sub === 'commission-terms' || sub === 'commission-tos') param = 'commission-terms';
+        else if (sub === 'refund' || !sub) param = 'refund';
+        else param = sub;
+
+        setActiveView('policy');
+        setViewParam(param);
+        return;
+      }
+
+      if (view === 'privacy' || view === 'privacy-policy') {
+        view = 'policy';
+        param = 'privacy-policy';
+        try {
+          window.history.replaceState(null, '', '/#policy/privacy-policy');
+        } catch {
+          window.location.hash = '#policy/privacy-policy';
+        }
+      }
+      if (view === 'terms' || view === 'terms-of-service' || view === 'shop-terms' || view === 'digital-shop-terms') {
+        view = 'policy';
+        param = 'digital-shop-terms';
+        try {
+          window.history.replaceState(null, '', '/#policy/digital-shop-terms');
+        } catch {
+          window.location.hash = '#policy/digital-shop-terms';
+        }
+      }
+      if (view === 'commission-terms' || view === 'commission-tos') {
+        view = 'policy';
+        param = 'commission-terms';
+        try {
+          window.history.replaceState(null, '', '/#policy/commission-terms');
+        } catch {
+          window.location.hash = '#policy/commission-terms';
+        }
+      }
 
       setActiveView(view);
       setViewParam(param);
@@ -313,6 +353,61 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         param = null;
       }
     }
+    if (view === 'privacy' || view === 'privacy-policy') {
+      view = 'policy';
+      param = 'privacy-policy';
+    }
+    if (
+      view === 'terms' ||
+      view === 'terms-of-service' ||
+      view === 'shop-terms' ||
+      view === 'digital-shop-terms' ||
+      view === 'terms-and-conditions'
+    ) {
+      view = 'policy';
+      param = 'digital-shop-terms';
+    }
+    if (view === 'commission-terms' || view === 'commission-tos') {
+      view = 'policy';
+      param = 'commission-terms';
+    }
+
+    if (view === 'policy') {
+      let sub = (param || 'refund').replace(/^#+/, '').trim().toLowerCase();
+      if (sub === 'privacy' || sub === 'privacy-policy') sub = 'privacy-policy';
+      else if (
+        sub === 'terms' ||
+        sub === 'shop-terms' ||
+        sub === 'digital-shop-terms' ||
+        sub === 'terms-and-conditions' ||
+        sub === 'terms-of-service'
+      )
+        sub = 'digital-shop-terms';
+      else if (
+        sub === 'commission' ||
+        sub === 'commissions' ||
+        sub === 'commission-terms' ||
+        sub === 'commission-tos'
+      )
+        sub = 'commission-terms';
+      else if (sub === 'refund' || !sub) sub = 'refund';
+
+      setActiveView('policy');
+      setViewParam(sub);
+      const targetHash = `#policy/${encodeURIComponent(sub)}`;
+      if (window.location.pathname !== '/' && window.location.pathname !== '') {
+        try {
+          window.history.pushState(null, '', `/${targetHash}`);
+        } catch {
+          window.location.hash = targetHash;
+        }
+      } else {
+        window.location.hash = targetHash;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const normalizedParam =
       view === 'collections' && param?.toLowerCase() === 'wallpaper-collections' ? null : param;
 

@@ -1618,7 +1618,7 @@ export const CheckoutPage: React.FC = () => {
                       type="button"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('digital-shop-terms');
+                        navigateTo('policy', 'digital-shop-terms');
                       }}
                       className="text-[#A64B3C] font-bold hover:underline cursor-pointer"
                     >
@@ -2169,7 +2169,7 @@ export const CheckoutPage: React.FC = () => {
                   <div className="flex items-center gap-3 font-bold">
                     <button
                       type="button"
-                      onClick={() => navigateTo('digital-shop-terms')}
+                      onClick={() => navigateTo('policy', 'digital-shop-terms')}
                       className="text-[#A64B3C] hover:underline cursor-pointer"
                     >
                       Read Shop Terms

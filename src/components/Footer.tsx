@@ -185,7 +185,7 @@ export const Footer: React.FC = () => {
                   <li>
                     <button
                       type="button"
-                      onClick={() => navigateTo('digital-shop-terms')}
+                      onClick={() => navigateTo('policy', 'digital-shop-terms')}
                       className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                     >
                       Digital Shop Terms &amp; Conditions
@@ -194,7 +194,7 @@ export const Footer: React.FC = () => {
                   <li>
                     <button
                       type="button"
-                      onClick={() => navigateTo('privacy-policy')}
+                      onClick={() => navigateTo('policy', 'privacy-policy')}
                       className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left"
                     >
                       Privacy Policy

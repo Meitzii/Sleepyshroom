@@ -196,7 +196,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
           <button
             type="button"
-            onClick={() => handleNav('digital-shop-terms')}
+            onClick={() => handleNav('policy', 'digital-shop-terms')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
             <FileText className="w-4 h-4 text-[#777777]" />
@@ -205,7 +205,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
           <button
             type="button"
-            onClick={() => handleNav('privacy-policy')}
+            onClick={() => handleNav('policy', 'privacy-policy')}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#292929] hover:bg-neutral-100 transition-colors text-left cursor-pointer"
           >
             <FileText className="w-4 h-4 text-[#777777]" />

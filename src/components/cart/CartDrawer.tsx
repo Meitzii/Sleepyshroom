@@ -256,7 +256,7 @@ export const CartDrawer: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setIsCartOpen(false);
-                  navigateTo('digital-shop-terms');
+                  navigateTo('policy', 'digital-shop-terms');
                 }}
                 className="text-[11px] font-bold text-[#A64B3C] hover:underline cursor-pointer"
               >

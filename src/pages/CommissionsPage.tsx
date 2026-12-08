@@ -345,7 +345,7 @@ export const CommissionsPage: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigateTo('commission-terms')}
+                    onClick={() => navigateTo('policy', 'commission-terms')}
                     className="text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer"
                   >
                     Commission Terms
@@ -526,7 +526,7 @@ export const CommissionsPage: React.FC = () => {
               </p>
               <button
                 type="button"
-                onClick={() => navigateTo('commission-terms')}
+                onClick={() => navigateTo('policy', 'commission-terms')}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A64B3C] hover:underline cursor-pointer pt-1"
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export const CommissionsPage: React.FC = () => {
                       type="button"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('commission-terms');
+                        navigateTo('policy', 'commission-terms');
                       }}
                       className="text-[#A64B3C] font-bold hover:underline cursor-pointer"
                     >

@@ -1,106 +1,100 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FileText,
   ShieldAlert,
   Lock,
-  BookOpen,
-  MessageCircle,
-  CheckCircle2,
-  Palette,
-  ShoppingBag,
   FileCheck,
   Scale,
+  Sparkles,
+  CheckCircle2,
+  AlertCircle,
+  Mail,
+  HelpCircle,
+  ArrowRight,
+  ShieldCheck,
+  FileText,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
-import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import {
   initialCommissionTerms,
   initialDigitalShopTerms,
 } from '../data/initialData.ts';
 
-type PolicyTab =
-  | 'refund'
-  | 'shop-terms'
-  | 'privacy'
-  | 'copyright'
-  | 'support'
-  | 'commission-terms';
+export type PolicyTab = 'refund' | 'privacy' | 'shop-terms' | 'commission-terms';
 
-interface TabConfig {
+interface TabButtonConfig {
   id: PolicyTab;
-  category: 'shop' | 'commission';
+  paramKey: string;
   label: string;
+  shortLabel: string;
   icon: React.FC<{ className?: string }>;
+  tag: string;
   title: string;
-  lastUpdated: string;
 }
 
-const SHOP_TABS: TabConfig[] = [
+const POLICY_BUTTONS: TabButtonConfig[] = [
   {
     id: 'refund',
-    category: 'shop',
+    paramKey: 'refund',
     label: 'Return & Refund Policy',
+    shortLabel: 'Return & Refund',
     icon: ShieldAlert,
+    tag: 'Digital Goods Guarantee',
     title: 'Digital Goods Return & Refund Policy',
-    lastUpdated: 'November 2026',
-  },
-  {
-    id: 'shop-terms',
-    category: 'shop',
-    label: 'Digital Shop Terms & Conditions',
-    icon: FileCheck,
-    title: 'Digital Shop Terms & Conditions',
-    lastUpdated: 'December 2026',
   },
   {
     id: 'privacy',
-    category: 'shop',
+    paramKey: 'privacy-policy',
     label: 'Privacy Policy',
+    shortLabel: 'Privacy Policy',
     icon: Lock,
+    tag: 'RA 10173 Compliance',
     title: 'Customer Privacy & Data Protection Policy',
-    lastUpdated: 'November 2026',
   },
   {
-    id: 'copyright',
-    category: 'shop',
-    label: 'Copyright & License',
-    icon: BookOpen,
-    title: 'Intellectual Property, Copyright & Personal License',
-    lastUpdated: 'November 2026',
+    id: 'shop-terms',
+    paramKey: 'digital-shop-terms',
+    label: 'Terms & Conditions',
+    shortLabel: 'Terms & Conditions',
+    icon: FileCheck,
+    tag: 'Digital Shop License',
+    title: 'Digital Shop Terms & Conditions',
   },
-  {
-    id: 'support',
-    category: 'shop',
-    label: 'Contact & Support',
-    icon: MessageCircle,
-    title: 'Customer Care & File Delivery Support Policy',
-    lastUpdated: 'November 2026',
-  },
-];
-
-const COMMISSION_TABS: TabConfig[] = [
   {
     id: 'commission-terms',
-    category: 'commission',
-    label: 'Commission Terms of Service',
+    paramKey: 'commission-terms',
+    label: 'Commission Terms',
+    shortLabel: 'Commission Terms',
     icon: Scale,
+    tag: 'Custom Art Agreement',
     title: 'Commission Terms of Service',
-    lastUpdated: 'December 2026',
   },
 ];
 
-const ALL_TABS: TabConfig[] = [...SHOP_TABS, ...COMMISSION_TABS];
+export function resolvePolicyTab(param: string | null | undefined): PolicyTab {
+  const clean = String(param || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^#+/, '');
 
-function resolvePolicyTab(param: string | null | undefined): PolicyTab {
-  const clean = String(param || '').trim().toLowerCase();
-  if (clean === 'terms' || clean === 'shop-terms' || clean === 'digital-shop-terms') {
+  if (
+    clean === 'terms' ||
+    clean === 'shop-terms' ||
+    clean === 'digital-shop-terms' ||
+    clean === 'terms-and-conditions' ||
+    clean === 'terms-of-service'
+  ) {
     return 'shop-terms';
   }
-  if (clean === 'commission' || clean === 'commission-terms' || clean === 'commissions') {
+  if (
+    clean === 'commission' ||
+    clean === 'commission-terms' ||
+    clean === 'commissions' ||
+    clean === 'commission-tos'
+  ) {
     return 'commission-terms';
   }
-  if (clean === 'privacy' || clean === 'copyright' || clean === 'support' || clean === 'refund') {
-    return clean as PolicyTab;
+  if (clean === 'privacy' || clean === 'privacy-policy') {
+    return 'privacy';
   }
   return 'refund';
 }
@@ -113,7 +107,7 @@ function renderPolicyMarkdown(markdown: string) {
       return (
         <h2
           key={idx}
-          className="font-heading font-bold text-lg sm:text-xl text-[#292929] pt-4 border-t border-neutral-100 first:border-t-0 first:pt-0"
+          className="font-heading font-bold text-base sm:text-lg text-[#26201F] pt-4 first:pt-0 border-t border-[#EAE1DA] first:border-t-0"
         >
           {trimmed.replace(/^##\s+/, '')}
         </h2>
@@ -124,7 +118,7 @@ function renderPolicyMarkdown(markdown: string) {
       return (
         <ul
           key={idx}
-          className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#555555] font-medium"
+          className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#5C5350] font-normal leading-relaxed"
         >
           {lines.map((l, li) => (
             <li key={li}>{l.replace(/^-\s+/, '').replace(/\*\*(.*?)\*\*/g, '$1')}</li>
@@ -135,7 +129,7 @@ function renderPolicyMarkdown(markdown: string) {
     return (
       <p
         key={idx}
-        className="text-xs sm:text-sm text-[#555555] font-medium leading-relaxed whitespace-pre-line"
+        className="text-xs sm:text-sm text-[#5C5350] font-normal leading-relaxed whitespace-pre-line"
       >
         {trimmed.replace(/\*\*(.*?)\*\*/g, '$1')}
       </p>
@@ -154,408 +148,340 @@ export const ReturnPolicyPage: React.FC = () => {
     }
   }, [viewParam]);
 
-  const currentTabConfig = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+  const currentTab = POLICY_BUTTONS.find((b) => b.id === activeTab) || POLICY_BUTTONS[0];
+
   const commissionDoc = settings?.commissionTermsOfService || initialCommissionTerms;
   const shopTermsDoc = settings?.digitalShopTerms || initialDigitalShopTerms;
-
-  const displayTitle =
-    activeTab === 'commission-terms'
-      ? commissionDoc?.title || currentTabConfig.title
-      : activeTab === 'shop-terms'
-        ? shopTermsDoc?.title || currentTabConfig.title
-        : currentTabConfig.title;
+  const privacyDoc = settings?.privacyPolicy;
 
   const displayUpdated =
     activeTab === 'commission-terms'
-      ? commissionDoc?.lastUpdated || currentTabConfig.lastUpdated
+      ? commissionDoc?.lastUpdated || 'December 2026'
       : activeTab === 'shop-terms'
-        ? shopTermsDoc?.lastUpdated || currentTabConfig.lastUpdated
-        : currentTabConfig.lastUpdated;
+        ? shopTermsDoc?.lastUpdated || 'December 2026'
+        : activeTab === 'privacy'
+          ? privacyDoc?.lastUpdated || 'November 2026'
+          : 'November 2026';
 
   const handleSelectTab = (tabId: PolicyTab) => {
     setActiveTab(tabId);
-    if (tabId === 'refund' || tabId === 'privacy' || tabId === 'copyright' || tabId === 'support') {
-      navigateTo('policy', tabId);
-    } else if (tabId === 'shop-terms') {
-      navigateTo('policy', 'shop-terms');
-    } else if (tabId === 'commission-terms') {
-      navigateTo('policy', 'commission-terms');
+    const target = POLICY_BUTTONS.find((b) => b.id === tabId);
+    if (target) {
+      navigateTo('policy', target.paramKey);
     }
   };
 
   return (
-    <div className="py-12 sm:py-16 bg-[#FFFDFB]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-2.5 max-w-2xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
-            Policies &amp; Support · Cheumeitzii
-          </p>
-          <SectionHeading as="h1" size="lg">
-            {displayTitle}
-          </SectionHeading>
-          <p className="text-xs text-[#7A6B66] font-medium">
-            Last Updated: {displayUpdated} · Digital Shop and Custom Commission policies are maintained independently.
+    <div className="py-12 sm:py-16 bg-[#FFFDFB] min-h-[80vh]">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        {/* Header Section: Tag + Title + Subtitle */}
+        <div className="text-center space-y-3 max-w-2xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF5F0] border border-[#EAE1DA] text-xs font-semibold uppercase tracking-[0.12em] text-[#B04E45]">
+            <Sparkles className="w-3.5 h-3.5 text-[#B04E45]" />
+            <span>Digital Shop Policies</span>
+          </div>
+
+          <h1 className="font-section-serif italic font-medium text-4xl sm:text-5xl text-[#26201F] tracking-tight leading-tight">
+            Important Information
+          </h1>
+
+          <p className="text-xs sm:text-sm text-[#5C5350] font-normal leading-relaxed">
+            Everything you need to know about our instant digital downloads, usage rights, customer privacy, and custom artwork commissions.
           </p>
         </div>
 
-        {/* Categorized Policies & Support Navigation */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Category 1: Digital Shop Policies */}
-          <div className="lg:col-span-8 bg-[#FAF5F0] border border-[#EAE1DA] rounded-3xl p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#26201F]">
-              <ShoppingBag className="w-4 h-4 text-[#A64B3C]" />
-              <span>Digital Shop Policies &amp; Support</span>
-            </div>
-            <p className="text-[11px] text-[#7A6B66] font-medium">
-              Applies only to digital shop downloads (wallpapers, stationery, and digital bundles).
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {SHOP_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleSelectTab(tab.id)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
-                        : 'bg-[#FFFFFF] text-[#5C5350] hover:text-[#26201F] border border-[#EAE1DA] hover:border-[#B04E45]/40'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Category 2: Commission Policies */}
-          <div className="lg:col-span-4 bg-[#FCF3E2]/70 border border-[#EADCC8] rounded-3xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#26201F]">
-                <Palette className="w-4 h-4 text-[#A64B3C]" />
-                <span>Commission Policies</span>
-              </div>
-              <p className="text-[11px] text-[#7A6B66] font-medium">
-                Applies exclusively to custom illustration and Roblox GFX commission orders.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {COMMISSION_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleSelectTab(tab.id)}
-                    className={`w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#B04E45] text-[#FFFDFB] shadow-xs'
-                        : 'bg-[#FFFFFF] text-[#26201F] border border-[#EADCC8] hover:border-[#B04E45]'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+        {/* The Button Selector Row */}
+        <div className="bg-[#FAF5F0] p-2 sm:p-2.5 rounded-3xl border border-[#EAE1DA]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {POLICY_BUTTONS.map((button) => {
+              const Icon = button.icon;
+              const isActive = activeTab === button.id;
+              return (
+                <button
+                  key={button.id}
+                  type="button"
+                  onClick={() => handleSelectTab(button.id)}
+                  aria-pressed={isActive}
+                  className={`flex items-center justify-center gap-2 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer text-center ${
+                    isActive
+                      ? 'bg-[#B04E45] text-[#FFFFFF] shadow-sm ring-2 ring-[#B04E45]/20'
+                      : 'bg-[#FFFFFF] text-[#26201F] hover:bg-[#FAF5F0] hover:text-[#B04E45] border border-[#EAE1DA]'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#FFFFFF]' : 'text-[#B04E45]'}`} />
+                  <span className="truncate">{button.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Dynamic Tab Content */}
-        {activeTab === 'refund' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <ShieldAlert className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Digital Shop Refund Policy (Independent from Commissions)</p>
-                <p className="text-[#777777]">
-                  Because all Digital Shop wallpapers and stationery files are delivered instantly as unencrypted digital downloads, physical returns are not possible. Custom artwork commissions follow separate payment &amp; refund rules under Commission Terms of Service.
-                </p>
+        {/* Active Breakdown Section Card */}
+        <div className="space-y-6">
+          {/* Section Summary Callout Banner */}
+          <div className="p-5 sm:p-6 bg-[#FAF5F0] rounded-3xl border border-[#EAE1DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE1DA] text-[#B04E45] shrink-0">
+                <currentTab.icon className="w-5 h-5" />
               </div>
-            </div>
-
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs text-xs sm:text-sm text-[#555555] leading-relaxed space-y-6">
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  1. Instant Digital Delivery
-                </h2>
-                <p>
-                  Upon completing checkout through PayPal, digital download tokens are generated immediately. You are presented with direct download links on your confirmation screen, and an automated backup receipt is sent to your email. Because files are delivered irrevocably, standard returns for buyer&apos;s remorse or change of mind are not accepted.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  2. Accidental Duplicate Purchases (14-Day Full Refund Guarantee)
-                </h2>
-                <p>
-                  If you accidentally purchase the same wallpaper or bundle twice due to double clicking or checking out twice, simply forward your receipts or order numbers to <strong>shop.sleepyshroom@gmail.com</strong> within 14 days. We will gladly and immediately issue a 100% full refund on the duplicate order via PayPal.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  3. Corrupted or Defective Files
-                </h2>
-                <p>
-                  Every wallpaper is quality-checked at 300 DPI lossless resolution before release. If you ever encounter an archive that fails to extract, a corrupt download stream, or an image file with unexpected artifacts, please notify us immediately. We will test the file, correct any issue, and reissue a clean, fresh download mirror. If we cannot resolve a technical issue with a file, a full refund will be provided.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  4. Device Display Compatibility
-                </h2>
-                <p>
-                  Our files are provided in standardized ultra-high resolutions (up to 6016×3384 for desktop and 1290×2796 for mobile). Please verify your device screen resolution before ordering. If your device uses an unconventional aspect ratio and the wallpaper requires custom cropping, reach out and we will gladly create a tailored crop for you free of charge!
-                </p>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'shop-terms' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <FileText className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Digital Shop Terms &amp; Conditions (Digital Storefront Only)</p>
-                <p className="text-[#777777]">
-                  Governs instant-download digital shop items on cheumeitzii.vercel.app. Custom art commissions follow their own separate Commission Terms of Service.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs space-y-5">
-              {renderPolicyMarkdown(shopTermsDoc?.content || initialDigitalShopTerms.content)}
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'privacy' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <Lock className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Zero-Tracking &amp; Minimal Data Philosophy</p>
-                <p className="text-[#777777]">
-                  Cheumeitzii does not sell, rent, or trade your personal data. We collect only what is strictly required to fulfill your digital orders and provide customer support.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs text-xs sm:text-sm text-[#555555] leading-relaxed space-y-6">
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  1. Information We Collect
-                </h2>
-                <p>
-                  When you make a purchase or submit a contact inquiry, we receive your name, email address, order details, and IP address for transaction verification and fraud prevention. We never receive, process, or store your credit card numbers or banking passwords—all financial transactions are processed securely through PayPal&apos;s PCI-compliant infrastructure.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  2. How Your Information Is Used
-                </h2>
-                <ul className="list-disc pl-5 space-y-1 text-[#555555]">
-                  <li>Delivering your secure digital download tokens and automated order receipts.</li>
-                  <li>Maintaining your order history so you can retrieve your purchased files in the future.</li>
-                  <li>Responding to your customer service questions, compatibility requests, or duplicate purchase claims.</li>
-                  <li>Sending optional seasonal drop announcements (only if you explicitly subscribed to our newsletter; you can unsubscribe at any time with one click).</li>
-                </ul>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  3. Third-Party Service Providers
-                </h2>
-                <p>
-                  We share data solely with trusted infrastructure providers required to operate our digital shop:
-                </p>
-                <ul className="list-disc pl-5 space-y-1 text-[#555555]">
-                  <li><strong>PayPal:</strong> To securely process transactions and prevent payment fraud.</li>
-                  <li><strong>Supabase:</strong> To securely store customer account records and order tokens in an encrypted PostgreSQL database.</li>
-                  <li><strong>Resend / SMTP:</strong> To transmit your transactional order receipts and download links.</li>
-                </ul>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  4. Data Retention &amp; Your Rights
-                </h2>
-                <p>
-                  We retain order records indefinitely so that you may always retrieve your digital files. You have the right to request access to the personal data we hold about you or request its deletion at any time by emailing <strong>shop.sleepyshroom@gmail.com</strong>.
-                </p>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'copyright' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <BookOpen className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Original Art Protection &amp; Personal License</p>
-                <p className="text-[#777777]">
-                  Every wallpaper, theme, and illustration is the original intellectual property of Cheumeitzii (Mei). Your purchase grants you a personal enjoyment license.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs text-xs sm:text-sm text-[#555555] leading-relaxed space-y-6">
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  1. Ownership of Artwork
-                </h2>
-                <p>
-                  All illustrations, color palettes, digital compositions, character designs, and branding associated with Cheumeitzii are protected by copyright and intellectual property laws. Purchasing a wallpaper transfers a license to display the art—it does not transfer copyright ownership.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  2. Permitted Personal Uses (Allowed)
-                </h2>
-                <div className="space-y-2 text-[#555555]">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>Setting as the wallpaper, lock screen, or background on your personal smartphones, tablets, laptops, desktop monitors, and smartwatches.</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>Displaying personal desktop setups or phone home screens featuring our wallpapers on social media (tagging <em>@meitzii.art</em> is always loved!).</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>Backing up your purchased files to your personal private cloud drive or external storage.</span>
-                  </div>
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B04E45]">
+                    {currentTab.tag}
+                  </span>
+                  <span className="text-xs text-[#7A6F6B]">·</span>
+                  <span className="text-xs text-[#7A6F6B] font-medium">Last updated: {displayUpdated}</span>
                 </div>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  3. Prohibited Commercial Uses (Strictly Forbidden)
+                <h2 className="font-heading font-semibold text-lg sm:text-xl text-[#26201F]">
+                  {currentTab.title}
                 </h2>
-                <ul className="list-disc pl-5 space-y-1.5 text-[#555555]">
-                  <li><strong>No Reselling or Redistribution:</strong> You may not resell, redistribute, sublicense, share via public download links, or include our files in digital asset packs.</li>
-                  <li><strong>No Commercial Merchandising:</strong> You may not print our designs onto physical merchandise (stickers, t-shirts, mugs, phone cases, physical posters) for sale or distribution.</li>
-                  <li><strong>No AI Model Training:</strong> Scraping, ingestion, or feeding of Cheumeitzii artwork into generative AI models, LoRA weights, or datasets is strictly prohibited.</li>
-                  <li><strong>No Blockchain or NFTs:</strong> Minting, tokenizing, or associating our artwork with NFTs or crypto assets is strictly forbidden.</li>
-                </ul>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'support' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-neutral-50/70 rounded-2xl border border-neutral-200 flex items-start gap-3">
-              <MessageCircle className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Human, Warm &amp; Dedicated Support</p>
-                <p className="text-[#777777]">
-                  Every inquiry is personally answered by Mei, the artist behind Cheumeitzii. We are here to make your experience smooth and joyful.
-                </p>
               </div>
             </div>
 
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-neutral-200 shadow-xs text-xs sm:text-sm text-[#555555] leading-relaxed space-y-6">
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  1. How Support Is Delivered
-                </h2>
-                <p>
-                  Customer support is provided via direct email and our online contact portal. You can reach us at:
-                </p>
-                <div className="p-4 bg-neutral-50/70 border border-neutral-200 rounded-2xl space-y-1 text-xs">
-                  <p>
-                    <strong>Support &amp; Store Inquiries:</strong>{' '}
-                    <a
-                      href="mailto:shop.sleepyshroom@gmail.com"
-                      className="text-[#A64B3C] font-bold hover:underline"
-                    >
-                      shop.sleepyshroom@gmail.com
-                    </a>
+            <div className="text-xs font-medium text-[#7A6F6B] bg-[#FFFFFF] px-3.5 py-2 rounded-xl border border-[#EAE1DA] shrink-0 w-fit">
+              <span>Section Breakdown Below ↓</span>
+            </div>
+          </div>
+
+          {/* Breakdown Content 1: Return & Refund Policy */}
+          {activeTab === 'refund' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] space-y-1">
+                  <div className="text-xs font-semibold text-[#B04E45] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Instant Delivery</span>
+                  </div>
+                  <p className="text-xs text-[#5C5350]">
+                    Digital files are delivered immediately upon checkout completion.
                   </p>
                 </div>
-              </section>
+                <div className="p-4 bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] space-y-1">
+                  <div className="text-xs font-semibold text-[#B04E45] flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>14-Day Duplicate Guarantee</span>
+                  </div>
+                  <p className="text-xs text-[#5C5350]">
+                    Accidental double purchases are refunded 100% via PayPal.
+                  </p>
+                </div>
+                <div className="p-4 bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] space-y-1">
+                  <div className="text-xs font-semibold text-[#B04E45] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>File Assistance</span>
+                  </div>
+                  <p className="text-xs text-[#5C5350]">
+                    Corrupted or missing file links are replaced immediately.
+                  </p>
+                </div>
+              </div>
 
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  2. Response Time Commitment
-                </h2>
-                <p>
-                  We aim to respond to all inquiries within <strong>12 to 24 hours</strong>, 7 days a week. During major holiday drops, responses may occasionally take up to 48 hours, but we will always get back to you and resolve any issue.
-                </p>
-              </section>
+              <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EAE1DA] shadow-2xs text-xs sm:text-sm text-[#5C5350] leading-relaxed space-y-6">
+                <section className="space-y-2">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                    1. Instant Digital Delivery &amp; Final Sale Nature
+                  </h3>
+                  <p>
+                    All items available in the Cheumeitzii Digital Shop are downloadable digital files (lossless PNGs, HEIC wallpapers, and high-resolution ZIP archives). Because digital media is delivered irrevocably upon order completion, standard returns or refunds for change of mind are not accepted.
+                  </p>
+                </section>
 
-              <section className="space-y-2">
-                <h2 className="font-heading font-bold text-base sm:text-lg text-[#292929]">
-                  3. What to Include When Contacting Us
-                </h2>
-                <p>To help us assist you as swiftly as possible, please provide:</p>
-                <ul className="list-disc pl-5 space-y-1 text-[#555555]">
-                  <li>Your Order ID or PayPal transaction reference.</li>
-                  <li>The email address used during checkout.</li>
-                  <li>Your device model and operating system (if asking about setup or resolution).</li>
-                  <li>A screenshot or description of any error encountered.</li>
-                </ul>
-              </section>
-            </div>
-          </div>
-        )}
+                <section className="space-y-2">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                    2. Accidental Duplicate Purchases (14-Day Full Refund Guarantee)
+                  </h3>
+                  <p>
+                    If you accidentally purchase the same wallpaper, theme bundle, or digital stationery item twice (for example due to a double-click or connection delay during checkout), notify us at <strong>shop.sleepyshroom@gmail.com</strong> within 14 days with your order numbers. We will promptly issue a 100% full refund on the duplicate charge.
+                  </p>
+                </section>
 
-        {activeTab === 'commission-terms' && (
-          <div className="space-y-6">
-            <div className="p-4 sm:p-5 bg-[#FCF3E2]/70 rounded-2xl border border-[#EADCC8] flex items-start gap-3">
-              <Palette className="w-5 h-5 text-[#A64B3C] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#292929] font-medium leading-relaxed space-y-1">
-                <p className="font-bold">Custom Commission Policy (Independent from Digital Shop Refunds)</p>
-                <p className="text-[#5C5350]">
-                  Applies strictly to custom illustration and Roblox GFX commissions. Pre-made digital shop downloads follow our separate Digital Goods Return &amp; Refund Policy and Digital Shop Terms &amp; Conditions.
-                </p>
+                <section className="space-y-2">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                    3. Damaged, Corrupted or Inaccessible Files
+                  </h3>
+                  <p>
+                    Every asset is exported at 300 DPI and verified before release. In the rare event that a downloaded ZIP archive is corrupted, fails to unpack, or has an unresolvable technical flaw, contact us right away. We will immediately reissue fresh, verified download links or provide direct file attachments. If we cannot resolve a technical file issue, a full refund will be provided.
+                  </p>
+                </section>
+
+                <section className="space-y-2">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                    4. Device Compatibility &amp; Free Custom Cropping
+                  </h3>
+                  <p>
+                    Our desktop wallpapers are provided up to 6K resolution and mobile wallpapers up to 1290×2796 pixels to fit all major modern monitors, iPads, iPhones, and Android devices. If your screen has an uncommon aspect ratio and the wallpaper requires a tailored crop, reach out anytime and we will prepare a custom crop for your screen free of charge!
+                  </p>
+                </section>
+
+                <section className="space-y-2">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                    5. How to Request Support
+                  </h3>
+                  <p>
+                    For any questions regarding your downloads or order receipts, email us at <strong>shop.sleepyshroom@gmail.com</strong> or use our Contact Form. Please include your Order ID or PayPal transaction reference. We respond within 12–24 hours.
+                  </p>
+                </section>
               </div>
             </div>
+          )}
 
-            <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EADCC8] shadow-xs space-y-5">
-              {renderPolicyMarkdown(commissionDoc?.content || initialCommissionTerms.content)}
+          {/* Breakdown Content 2: Privacy Policy */}
+          {activeTab === 'privacy' && (
+            <div className="space-y-6">
+              <div className="p-4 sm:p-5 bg-[#FAF5F0] rounded-2xl border border-[#EAE1DA] flex items-start gap-3">
+                <Lock className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                <div className="text-xs text-[#26201F] font-medium leading-relaxed space-y-1">
+                  <p className="font-semibold">Zero-Tracking &amp; Minimal Data Philosophy</p>
+                  <p className="text-[#5C5350]">
+                    Cheumeitzii does not sell, rent, or trade your personal data. We collect only what is strictly required to fulfill your digital orders and provide customer support, in alignment with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).
+                  </p>
+                </div>
+              </div>
+
+              {privacyDoc?.ownerReviewRequiredNotice && (
+                <div className="p-4 rounded-2xl bg-[#FAF5F0] border border-[#B04E45]/30 flex items-start gap-3 text-xs text-[#26201F]">
+                  <AlertCircle className="w-4 h-4 text-[#B04E45] shrink-0 mt-0.5" />
+                  <p className="font-semibold">{privacyDoc.ownerReviewRequiredNotice}</p>
+                </div>
+              )}
+
+              <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EAE1DA] shadow-2xs text-xs sm:text-sm text-[#5C5350] leading-relaxed space-y-5">
+                {privacyDoc?.content ? (
+                  renderPolicyMarkdown(privacyDoc.content)
+                ) : (
+                  <>
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        1. Overview &amp; Commitment (Philippines Data Privacy Act — RA 10173)
+                      </h3>
+                      <p>
+                        Cheumeitzii is an independent digital art studio operating from the Philippines. We respect your privacy and handle personal data responsibly in alignment with Republic Act No. 10173.
+                      </p>
+                    </section>
+
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        2. Information We Collect
+                      </h3>
+                      <ul className="list-disc pl-5 space-y-1.5">
+                        <li>Account details (name, email) when signing in or creating a customer account.</li>
+                        <li>Order transaction records (purchased products, download tokens, PayPal reference).</li>
+                        <li>Newsletter email address only when you explicitly opt in with consent.</li>
+                        <li>Support messages and inquiry details you choose to send us.</li>
+                      </ul>
+                    </section>
+
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        3. Payment Security (PayPal &amp; Card Transactions)
+                      </h3>
+                      <p>
+                        All payments are processed securely through PayPal. Cheumeitzii never sees, processes, or stores raw credit/debit card numbers or CVV codes.
+                      </p>
+                    </section>
+
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        4. Essential Browser Storage
+                      </h3>
+                      <p>
+                        We use essential local browser storage solely to preserve your cart, login session, and checkout progress. We do not use third-party advertising tracking cookies.
+                      </p>
+                    </section>
+
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        5. Third-Party Infrastructure Providers
+                      </h3>
+                      <p>
+                        Cheumeitzii relies only on trusted partners: PayPal (payment processing), Supabase (secure database &amp; authentication), and Resend (transactional email receipts).
+                      </p>
+                    </section>
+
+                    <section className="space-y-2">
+                      <h3 className="font-heading font-semibold text-base sm:text-lg text-[#26201F]">
+                        6. Your Privacy Rights &amp; Contact
+                      </h3>
+                      <p>
+                        You may request access to, correction of, or deletion of your stored customer records at any time by emailing <strong>shop.sleepyshroom@gmail.com</strong>.
+                      </p>
+                    </section>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Contact Help Footer Banner */}
-        <div className="text-center pt-4 space-y-3">
-          <p className="text-xs text-[#777777] font-medium">
-            Have a specific question not covered in our Digital Shop or Commission policies?
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          {/* Breakdown Content 3: Digital Shop Terms & Conditions */}
+          {activeTab === 'shop-terms' && (
+            <div className="space-y-6">
+              <div className="p-4 sm:p-5 bg-[#FAF5F0] rounded-2xl border border-[#EAE1DA] flex items-start gap-3">
+                <FileCheck className="w-5 h-5 text-[#B04E45] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#26201F] font-medium leading-relaxed space-y-1">
+                  <p className="font-semibold">Digital Shop License &amp; Terms</p>
+                  <p className="text-[#5C5350]">
+                    Governs all instant-download wallpapers, digital stationery, and printable goods sold or downloaded from cheumeitzii.vercel.app.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EAE1DA] shadow-2xs space-y-5 text-xs sm:text-sm text-[#5C5350] leading-relaxed">
+                {renderPolicyMarkdown(shopTermsDoc?.content || initialDigitalShopTerms.content)}
+              </div>
+            </div>
+          )}
+
+          {/* Breakdown Content 4: Commission Terms of Service */}
+          {activeTab === 'commission-terms' && (
+            <div className="space-y-6">
+              <div className="p-4 sm:p-5 bg-[#FCF5E8] rounded-2xl border border-[#EAE1DA] flex items-start gap-3">
+                <Scale className="w-5 h-5 text-[#B04E45] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#26201F] font-medium leading-relaxed space-y-1">
+                  <p className="font-semibold">Custom Commission Agreement (Independent from Digital Shop)</p>
+                  <p className="text-[#5C5350]">
+                    Applies strictly to custom illustration, Chibi Icon YCH, and Roblox GFX commissions. Submitting a commission request reserves a review spot.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-10 border border-[#EAE1DA] shadow-2xs space-y-5 text-xs sm:text-sm text-[#5C5350] leading-relaxed">
+                {renderPolicyMarkdown(commissionDoc?.content || initialCommissionTerms.content)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Support Portal Bar: Keep Contact and FAQ as is */}
+        <div className="bg-[#FAF5F0] rounded-3xl p-6 border border-[#EAE1DA] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="space-y-1 text-center sm:text-left">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#26201F]">
+              Have questions about an order or policy?
+            </h4>
+            <p className="text-xs text-[#7A6F6B]">
+              Mei personally reviews all messages and resolves any order or download questions.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => navigateTo('contact')}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#A64B3C] text-[#FFFCF7] rounded-xl text-xs font-bold hover:bg-[#8E3E30] transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] rounded-2xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Open Contact Support Form</span>
+              <Mail className="w-3.5 h-3.5 text-[#B04E45]" />
+              <span>Contact / Support</span>
             </button>
             <button
               type="button"
-              onClick={() => navigateTo('commissions')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFFFFF] text-[#292929] border border-[#EAE1DA] rounded-xl text-xs font-bold hover:border-[#A64B3C] transition-all cursor-pointer"
+              onClick={() => navigateTo('faq')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#FCF5E8] text-[#26201F] border border-[#EAE1DA] rounded-2xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Palette className="w-4 h-4 text-[#A64B3C]" />
-              <span>View Commission Menu</span>
+              <HelpCircle className="w-3.5 h-3.5 text-[#B04E45]" />
+              <span>FAQ &amp; Help Center</span>
             </button>
           </div>
         </div>
+
       </div>
     </div>
   );
