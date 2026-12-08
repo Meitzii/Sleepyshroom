@@ -22,6 +22,7 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
+  Mail,
 } from 'lucide-react';
 import { parseJsonResponse } from '../../utils/apiClient.ts';
 import { ImageUploadField } from './ImageUploadField.tsx';
@@ -77,6 +78,26 @@ function formatShortDate(iso: string | null | undefined): string {
   } catch {
     return '—';
   }
+}
+
+function buildCommissionGmailUrl(reqItem: CommissionAdminRequest): string {
+  const subject = `Cheumeitzii Commission (${reqItem.ticketNumber}) — ${reqItem.packageTitle}`;
+  const body = [
+    `Hi ${reqItem.clientName || 'there'},`,
+    '',
+    `Thank you for submitting your ${reqItem.packageTitle} commission request (${reqItem.ticketNumber})!`,
+    '',
+    'With cozy wishes,',
+    'Mei ♡ · Cheumeitzii Studio',
+  ].join('\n');
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: reqItem.clientEmail || '',
+    su: subject,
+    body,
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
 function stageBadge(stage: string): { label: string; className: string } {
@@ -518,6 +539,25 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
           <span>Refresh</span>
         </button>
       </div>
+
+      {pendingRequests.length > 0 && subTab !== 'requests' && (
+        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-amber-950 font-medium">
+            <Inbox className="w-4 h-4 text-[#A64B3C] shrink-0" />
+            <span>
+              You have <strong>{pendingRequests.length}</strong> pending commission request
+              {pendingRequests.length === 1 ? '' : 's'} awaiting review.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSubTab('requests')}
+            className="px-3.5 py-1.5 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] rounded-xl font-bold cursor-pointer transition-colors"
+          >
+            View Commission Requests ({pendingRequests.length})
+          </button>
+        </div>
+      )}
 
       {loading && packages.length === 0 ? (
         <div className="bg-[#F9F6F0] p-10 rounded-3xl border border-[#E8C9C1] text-center space-y-2">
@@ -962,6 +1002,15 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
                             <span>Decline</span>
                           </button>
                         )}
+                        <a
+                          href={buildCommissionGmailUrl(reqItem)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 bg-white hover:bg-[#FCF3E2] text-[#292929] border border-[#E8C9C1] rounded-xl font-bold inline-flex items-center gap-1"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          <span>Email Client</span>
+                        </a>
                         <button
                           type="button"
                           onClick={() => void handleDeleteRequest(reqItem)}
@@ -1137,6 +1186,15 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
                       </div>
 
                       <div className="flex items-center gap-2">
+                        <a
+                          href={buildCommissionGmailUrl(reqItem)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 bg-white hover:bg-[#FCF3E2] text-[#292929] border border-[#E8C9C1] rounded-xl font-bold inline-flex items-center gap-1"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          <span>Email Client</span>
+                        </a>
                         <button
                           type="button"
                           disabled={isBusy}

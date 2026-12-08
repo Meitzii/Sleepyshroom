@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Mail,
   Trash2,
@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Copy,
   Sparkles,
+  Send,
 } from 'lucide-react';
 import type { ContactMessage, ContactMessageStatus } from '../../types/index.ts';
 
@@ -42,9 +43,13 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
   messages,
   loading,
   setupError,
+  emailConfigured = false,
+  emailProvider = null,
+  emailUsingSandbox = false,
   onRefresh,
   onUpdateStatus,
   onDelete,
+  onSendReply,
 }) => {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -53,6 +58,9 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
   const [panelFeedback, setPanelFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [replySubjectDraft, setReplySubjectDraft] = useState('');
+  const [replyBodyDraft, setReplyBodyDraft] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
 
   const counts = useMemo(() => {
     const newCount = messages.filter(m => m.status === 'new').length;
@@ -82,6 +90,47 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
     }
     return filteredMessages[0] || null;
   }, [filteredMessages, selectedId]);
+
+  useEffect(() => {
+    if (!activeMessage) {
+      setReplySubjectDraft('');
+      setReplyBodyDraft('');
+      return;
+    }
+    const baseSub = activeMessage.subject || 'Your Inquiry';
+    setReplySubjectDraft(baseSub.startsWith('Re:') ? baseSub : `Re: ${baseSub}`);
+    setReplyBodyDraft('');
+  }, [activeMessage?.id]);
+
+  const handleDirectReplySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeMessage || !onSendReply || sendingReply) return;
+    const cleanBody = replyBodyDraft.trim();
+    if (!cleanBody) {
+      setPanelFeedback({ type: 'error', text: 'Please write a reply message before sending.' });
+      return;
+    }
+    setPanelFeedback(null);
+    setSendingReply(true);
+    try {
+      const res = await onSendReply(
+        activeMessage.id,
+        replySubjectDraft.trim() || `Re: ${activeMessage.subject}`,
+        cleanBody
+      );
+      if (!res.success) {
+        setPanelFeedback({ type: 'error', text: res.error || 'Could not send reply email.' });
+      } else {
+        setReplyBodyDraft('');
+        setPanelFeedback({
+          type: 'success',
+          text: `Reply email sent directly to ${activeMessage.email} and marked as Replied.`,
+        });
+      }
+    } finally {
+      setSendingReply(false);
+    }
+  };
 
   const handleStatusChange = async (msg: ContactMessage, nextStatus: ContactMessageStatus) => {
     if (msg.status === nextStatus || actionBusyId === msg.id) return;
@@ -205,7 +254,7 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
               Contact Form Submissions
             </h2>
             <p className="text-xs text-[#777777] font-medium mt-0.5">
-              {counts.new} new · {counts.in_progress} in progress · {counts.replied} replied ({counts.all} total in Supabase)
+              {counts.new} new · {counts.in_progress} in progress · {counts.replied} replied ({counts.all} total in Support Inbox)
             </p>
           </div>
 
@@ -261,12 +310,29 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
           </div>
         </div>
 
-        {/* Manual Gmail Reply Workflow Note */}
-        <div className="px-3.5 py-2.5 bg-[#FFFCF7] border border-[#EADCC8] rounded-2xl flex items-center gap-2 text-xs text-[#777777] font-medium">
-          <Mail className="w-4 h-4 shrink-0 text-[#A64B3C]" />
-          <span>
-            Reply from your <strong className="text-[#292929]">Gmail</strong> account, then click{' '}
-            <strong className="text-[#292929]">Mark as Replied</strong> to save the status and timestamp to Supabase.
+        {/* Admin Email Alert & Reply Status Strip */}
+        <div className="px-3.5 py-2.5 bg-[#FFFCF7] border border-[#EADCC8] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#777777] font-medium">
+          <div className="flex items-start sm:items-center gap-2">
+            <Mail className="w-4 h-4 shrink-0 text-[#A64B3C] mt-0.5 sm:mt-0" />
+            <span>
+              New support inquiries save here and trigger alerts to <strong className="text-[#292929]">all admin emails</strong>.
+              {emailConfigured
+                ? emailUsingSandbox
+                  ? ` Email provider (${emailProvider || 'resend'}) is using the onboarding@resend.dev test sender — set a verified RESEND_FROM_EMAIL domain or Gmail SMTP so all external admin addresses receive emails.`
+                  : ` Active email delivery via ${emailProvider || 'configured provider'}.`
+                : ' Configure RESEND_API_KEY or GMAIL_APP_PASSWORD in your environment to enable outbound email alerts.'}
+            </span>
+          </div>
+          <span
+            className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+              emailConfigured
+                ? emailUsingSandbox
+                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                  : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                : 'bg-stone-100 text-stone-700 border-stone-200'
+            }`}
+          >
+            {emailConfigured ? (emailUsingSandbox ? 'Sandbox Sender' : 'Email Active') : 'Inbox Only'}
           </span>
         </div>
       </div>
@@ -451,6 +517,21 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
                         Replied: {new Date(activeMessage.repliedAt).toLocaleString()}
                       </span>
                     )}
+
+                    {activeMessage.emailSent ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-800 font-semibold">
+                        <Mail className="w-3.5 h-3.5" />
+                        Admin email alert sent
+                      </span>
+                    ) : activeMessage.emailError ? (
+                      <span
+                        className="inline-flex items-center gap-1 text-amber-800 font-medium"
+                        title={activeMessage.emailError}
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        Email alert issue: {activeMessage.emailError}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -508,15 +589,15 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
                 {activeMessage.message}
               </div>
 
-              {/* Manual Reply & Status Tracking Controls */}
+              {/* Direct Reply & Gmail Fallback Controls */}
               <div className="bg-[#FFFCF7] p-4 sm:p-5 rounded-2xl border border-[#EADCC8] space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h4 className="font-heading font-bold text-xs sm:text-sm text-[#292929]">
-                      Reply via Gmail & Update Status
+                      Reply to Customer & Update Status
                     </h4>
                     <p className="text-[11px] text-[#777777] font-medium mt-0.5">
-                      Open Gmail with pre-filled details, then mark this message as Replied.
+                      Send a direct reply below or compose via Gmail / your mail app.
                     </p>
                   </div>
 
@@ -541,6 +622,48 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
                     </a>
                   </div>
                 </div>
+
+                {onSendReply && (
+                  <form onSubmit={handleDirectReplySubmit} className="pt-3 border-t border-[#EADCC8] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="direct-reply-subject" className="text-xs font-bold text-[#292929]">
+                        Send Direct Reply Email
+                      </label>
+                      <span className="text-[11px] text-[#777777]">To: {activeMessage.email}</span>
+                    </div>
+                    <input
+                      id="direct-reply-subject"
+                      type="text"
+                      value={replySubjectDraft}
+                      onChange={e => setReplySubjectDraft(e.target.value)}
+                      placeholder="Reply subject"
+                      disabled={sendingReply}
+                      className="w-full px-3 py-2 text-xs bg-[#FCF3E2]/40 border border-[#EADCC8] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/40"
+                    />
+                    <textarea
+                      rows={3}
+                      value={replyBodyDraft}
+                      onChange={e => setReplyBodyDraft(e.target.value)}
+                      placeholder={`Write your reply to ${activeMessage.fullName}...`}
+                      disabled={sendingReply}
+                      className="w-full px-3 py-2 text-xs bg-[#FCF3E2]/40 border border-[#EADCC8] rounded-xl text-[#292929] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/40 resize-y"
+                    />
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="submit"
+                        disabled={sendingReply || !replyBodyDraft.trim() || !emailConfigured}
+                        className="px-4 py-2 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {sendingReply ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Send className="w-3.5 h-3.5" />
+                        )}
+                        <span>{sendingReply ? 'Sending Reply...' : 'Send Reply Email'}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {/* Persistent 3-Status Selector */}
                 <div className="pt-3 border-t border-[#EADCC8] flex flex-wrap items-center justify-between gap-3">
@@ -582,7 +705,7 @@ export const ContactMessagesPanel: React.FC<ContactMessagesPanelProps> = ({
 
               {/* Footer Metadata */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777777] px-1">
-                <span>Saved in Supabase inbox (ID: {activeMessage.id.slice(0, 8)})</span>
+                <span>Saved in Support Inbox (ID: {activeMessage.id.slice(0, 8)})</span>
                 {activeMessage.status === 'replied' && activeMessage.repliedAt && (
                   <span className="text-emerald-800 font-semibold">
                     Marked as replied on {new Date(activeMessage.repliedAt).toLocaleString()}

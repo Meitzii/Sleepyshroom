@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Search, ShoppingBag, User, X, ArrowRight } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User, X, ArrowRight, Globe, ChevronDown, Check } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon } from './common/Icons.tsx';
+import { SUPPORTED_CURRENCIES } from '../utils/currency.ts';
 
 interface HeaderProps {
   onOpenMenu: () => void;
@@ -15,12 +16,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     activeView,
     products,
     user,
+    currency,
+    setCurrency,
+    formatPrice,
   } = useShop();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  const [currencyOpen, setCurrencyOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const currencyMenuRef = useRef<HTMLDivElement>(null);
 
   const normalizedQuery = searchInput.toLowerCase().trim();
 
@@ -42,15 +48,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (searchContainerRef.current && !searchContainerRef.current.contains(target)) {
         setIsFocused(false);
         setSearchOpen(false);
+      }
+      if (currencyMenuRef.current && !currencyMenuRef.current.contains(target)) {
+        setCurrencyOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsFocused(false);
         setSearchOpen(false);
+        setCurrencyOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -109,11 +120,77 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
           </button>
         </div>
 
-        {/* Zone 3: Compact Search, Account & Cart */}
-        <div className="flex items-center gap-1 shrink-0">
+        {/* Zone 3: Currency Switcher, Search, Account & Cart */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div ref={currencyMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setCurrencyOpen((prev) => !prev)}
+              aria-label={`Change display currency (currently ${currency})`}
+              aria-expanded={currencyOpen}
+              aria-haspopup="listbox"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#B04E45] ${
+                currencyOpen
+                  ? 'bg-[#FDF1EE] border-[#E7C6BF] text-[#B04E45]'
+                  : 'bg-[#FAF5F0] border-[#EAE1DA] text-[#26201F] hover:border-[#D8C9BE]'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5 text-[#7A6F6B] shrink-0" />
+              <span className="tabular-nums">{currency}</span>
+              <ChevronDown
+                className={`w-3 h-3 text-[#7A6F6B] transition-transform duration-150 ${
+                  currencyOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {currencyOpen && (
+              <div
+                role="listbox"
+                aria-label="Select display currency"
+                className="absolute right-0 mt-2 w-60 max-h-80 overflow-y-auto bg-[#FFFDFB] rounded-2xl shadow-lg border border-[#EAE1DA] p-1.5 z-50"
+              >
+                <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A6F6B] border-b border-[#F4ECE5]">
+                  Display Currency
+                </div>
+                <div className="py-1 space-y-0.5">
+                  {SUPPORTED_CURRENCIES.map((opt) => {
+                    const selected = opt.code === currency;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setCurrency(opt.code);
+                          setCurrencyOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#FDF1EE] text-[#B04E45] font-semibold'
+                            : 'text-[#26201F] hover:bg-[#FAF5F0] font-medium'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="w-7 font-bold tabular-nums shrink-0">{opt.code}</span>
+                          <span className="text-[#7A6F6B] truncate">
+                            {opt.symbol} · {opt.name}
+                          </span>
+                        </span>
+                        {selected && <Check className="w-3.5 h-3.5 text-[#B04E45] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => {
+              setCurrencyOpen(false);
               setSearchOpen((prev) => !prev);
               setIsFocused(true);
             }}
@@ -225,7 +302,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
                             <p className="text-[11px] text-[#6E6863] truncate">
                               <span>{prod.theme}</span> ·{' '}
                               <span className="font-semibold text-[#A64B3C] tabular-nums">
-                                {prod.isFree || prod.price === 0 ? 'FREE' : `$${prod.price.toFixed(2)}`}
+                                {prod.isFree || prod.price === 0 ? 'FREE' : formatPrice(prod.price)}
                               </span>
                             </p>
                           </div>

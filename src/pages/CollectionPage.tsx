@@ -67,7 +67,7 @@ function matchesCollectionCategory(product: Product, category: string): boolean 
 }
 
 export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
-  const { collections, products, bundles, navigateTo } = useShop();
+  const { collections, products, bundles, navigateTo, formatPrice } = useShop();
 
   const stationeryRoute = useMemo(() => resolveStationeryRouteSlug(slug), [slug]);
   const isStationeryView = Boolean(stationeryRoute);
@@ -576,7 +576,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-bold text-[#292929]">Max Price</h3>
                     <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
-                      ${Math.min(filters.maxPrice, maxSliderPrice).toFixed(2)}
+                      {formatPrice(Math.min(filters.maxPrice, maxSliderPrice))}
                     </span>
                   </div>
                   <input
@@ -592,8 +592,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
                     className="w-full accent-[#A64B3C] cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-                    <span>$0.00</span>
-                    <span>${maxSliderPrice.toFixed(2)}</span>
+                    <span>{formatPrice(0)}</span>
+                    <span>{formatPrice(maxSliderPrice)}</span>
                   </div>
                 </div>
               </div>

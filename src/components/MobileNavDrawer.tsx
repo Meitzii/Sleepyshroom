@@ -15,10 +15,12 @@ import {
   Brush,
   Clock,
   Scale,
+  Globe,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon } from './common/Icons.tsx';
 import { DIGITAL_STATIONERY_COLLECTION_SLUG } from '../data/stationeryCatalog.ts';
+import { SUPPORTED_CURRENCIES } from '../utils/currency.ts';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -26,7 +28,7 @@ interface MobileNavDrawerProps {
 }
 
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClose }) => {
-  const { navigateTo, user } = useShop();
+  const { navigateTo, user, currency, setCurrency } = useShop();
 
   if (!isOpen) return null;
 
@@ -267,6 +269,29 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
               <span>Admin Dashboard</span>
             </button>
           )}
+
+          {/* Currency Preference */}
+          <div className="pt-4 px-3 pb-2 space-y-1.5">
+            <label
+              htmlFor="drawer-currency-select"
+              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#777777]"
+            >
+              <Globe className="w-3.5 h-3.5 text-[#A64B3C]" />
+              <span>Currency</span>
+            </label>
+            <select
+              id="drawer-currency-select"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-[#26201F] bg-[#FAF5F0] border border-[#EAE1DA] focus:outline-none focus:ring-2 focus:ring-[#B04E45]/30 cursor-pointer"
+            >
+              {SUPPORTED_CURRENCIES.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.code} ({opt.symbol}) — {opt.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Drawer Footer */}

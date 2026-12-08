@@ -16,7 +16,7 @@ as $$
     where p.id = auth.uid()
       and (
         lower(coalesce(p.role, '')) = 'admin'
-        or lower(coalesce(p.email, '')) = 'shop.sleepyshroom@gmail.com'
+        or lower(coalesce(p.email, '')) in ('shop.sleepyshroom@gmail.com', 'angelmusniosida376@gmail.com')
       )
   );
 $$;
@@ -149,8 +149,8 @@ create policy contact_messages_delete_admin
   to authenticated
   using (public.is_admin());
 
--- Ensure the primary store owner profile holds the admin role
+-- Ensure the primary store owner & admin profiles hold the admin role
 update public.profiles
 set role = 'admin'
-where lower(email) = 'shop.sleepyshroom@gmail.com'
+where lower(email) in ('shop.sleepyshroom@gmail.com', 'angelmusniosida376@gmail.com')
   and coalesce(role, '') <> 'admin';

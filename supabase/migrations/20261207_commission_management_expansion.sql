@@ -16,7 +16,7 @@ AS $$
     WHERE p.id = auth.uid()
       AND (
         lower(coalesce(p.role, '')) = 'admin'
-        or lower(coalesce(p.email, '')) = 'shop.sleepyshroom@gmail.com'
+        or lower(coalesce(p.email, '')) in ('shop.sleepyshroom@gmail.com', 'angelmusniosida376@gmail.com')
       )
   );
 $$;

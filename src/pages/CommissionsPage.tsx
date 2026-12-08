@@ -17,6 +17,7 @@ import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
 import { parseJsonResponse } from '../utils/apiClient.ts';
+import { formatPriceRangeFromUsd, formatUsd } from '../utils/currency.ts';
 import type { CommissionPackage, CommissionQueueEntry, CommissionAttachment } from '../types/index.ts';
 
 function stageLabel(stage: string): { label: string; className: string } {
@@ -43,7 +44,12 @@ export const CommissionsPage: React.FC = () => {
     navigateTo,
     user,
     refreshData,
+    currency,
+    formatPrice,
+    settings,
   } = useShop();
+
+  const phpExchangeRate = settings?.paymentProviders?.phpExchangeRate;
 
   const queueSectionRef = useRef<HTMLElement | null>(null);
   const formSectionRef = useRef<HTMLElement | null>(null);
@@ -405,9 +411,7 @@ export const CommissionsPage: React.FC = () => {
 
                     <div className="flex items-baseline justify-between gap-2 pt-1">
                       <span className="text-sm font-bold text-[#A64B3C] tabular-nums">
-                        {pkg.priceRange?.trim()
-                          ? pkg.priceRange.trim()
-                          : `From $${Number(pkg.basePrice).toFixed(2)}`}
+                        {formatPriceRangeFromUsd(pkg.priceRange, Number(pkg.basePrice), currency, phpExchangeRate)}
                       </span>
                       <span className="text-xs font-medium text-[#7A6B66] tabular-nums">
                         {pkg.turnaroundDays}
@@ -426,9 +430,12 @@ export const CommissionsPage: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#7A6B66]">
                     <span className="font-bold text-[#A64B3C] tabular-nums">
-                      {activePackage.priceRange?.trim()
-                        ? activePackage.priceRange.trim()
-                        : `From $${Number(activePackage.basePrice).toFixed(2)}`}
+                      {formatPriceRangeFromUsd(
+                        activePackage.priceRange,
+                        Number(activePackage.basePrice),
+                        currency,
+                        phpExchangeRate
+                      )}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{activePackage.turnaroundDays}</span>
@@ -474,7 +481,7 @@ export const CommissionsPage: React.FC = () => {
                         >
                           <span>{addon.label}</span>
                           <span className="font-bold text-[#A64B3C] shrink-0 tabular-nums">
-                            +${Number(addon.price).toFixed(2)}
+                            +{formatPrice(Number(addon.price))}
                           </span>
                         </li>
                       ))}
@@ -550,9 +557,14 @@ export const CommissionsPage: React.FC = () => {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A6B66] block">
                   Estimated Total
                 </span>
-                <span className="text-lg font-bold text-[#A64B3C] tabular-nums">
-                  ${estimatedTotal.toFixed(2)} USD
+                <span className="text-lg font-bold text-[#A64B3C] tabular-nums block">
+                  {formatPrice(estimatedTotal, true)}
                 </span>
+                {currency !== 'USD' && estimatedTotal > 0 && (
+                  <span className="text-[10px] font-medium text-[#7A6B66] tabular-nums block">
+                    ≈ {formatUsd(estimatedTotal)}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -564,7 +576,7 @@ export const CommissionsPage: React.FC = () => {
                 </div>
                 <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed">
                   Thank you! Your request for <strong>{submittedTicket.packageTitle}</strong> (est.{' '}
-                  <strong className="tabular-nums">${submittedTicket.estimatedTotal.toFixed(2)} USD</strong>) is queued under ticket{' '}
+                  <strong className="tabular-nums">{formatPrice(submittedTicket.estimatedTotal, true)}</strong>) is queued under ticket{' '}
                   <strong className="font-mono">{submittedTicket.ticketNumber}</strong>. Mei will reach out once your slot is reviewed.
                 </p>
                 <button
@@ -662,7 +674,7 @@ export const CommissionsPage: React.FC = () => {
                     <option value="">Select a commission category...</option>
                     {packages.map((pkg) => (
                       <option key={pkg.id} value={pkg.id}>
-                        {pkg.title} (${Number(pkg.basePrice).toFixed(2)} base · {pkg.turnaroundDays})
+                        {pkg.title} ({formatPrice(Number(pkg.basePrice))} base · {pkg.turnaroundDays})
                       </option>
                     ))}
                   </select>
@@ -696,7 +708,7 @@ export const CommissionsPage: React.FC = () => {
                               <span className="truncate">{addon.label}</span>
                             </span>
                             <span className="text-[#A64B3C] font-bold shrink-0 tabular-nums">
-                              +${Number(addon.price).toFixed(2)}
+                              +{formatPrice(Number(addon.price))}
                             </span>
                           </label>
                         );
@@ -826,7 +838,7 @@ export const CommissionsPage: React.FC = () => {
                         <span>Request Review Summary</span>
                       </span>
                       <span className="font-bold text-[#A64B3C] tabular-nums">
-                        Est. ${estimatedTotal.toFixed(2)} USD
+                        Est. {formatPrice(estimatedTotal, true)}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-[#5C5350]">
@@ -886,7 +898,7 @@ export const CommissionsPage: React.FC = () => {
                       ? 'Commissions Currently Closed'
                       : submitting
                         ? 'Submitting Request...'
-                        : `Submit Commission Request · Est. $${estimatedTotal.toFixed(2)} USD`}
+                        : `Submit Commission Request · Est. ${formatPrice(estimatedTotal, true)}`}
                   </span>
                 </button>
               </form>

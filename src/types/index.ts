@@ -154,6 +154,7 @@ export interface WebsiteSettings {
   storeName: string;
   tagline: string;
   contactEmail: string;
+  adminNotificationEmails?: string;
   currency: string;
   currencySymbol: string;
   heroHeadline: string;

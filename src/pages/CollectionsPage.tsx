@@ -6,7 +6,7 @@ import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { isStationeryCollection, isStationeryProduct } from '../data/stationeryCatalog.ts';
 
 export const CollectionsPage: React.FC = () => {
-  const { products, collections, viewParam, navigateTo } = useShop();
+  const { products, collections, viewParam, navigateTo, formatPrice } = useShop();
 
   // Parse viewParam (e.g. "device=desktop", "theme=Sleepy+Garden", "search=autumn")
   const initialParams = useMemo(() => {
@@ -244,7 +244,7 @@ export const CollectionsPage: React.FC = () => {
                 : 'bg-[#FCF3E2] text-[#A64B3C] border-2 border-[#EADCC8] hover:bg-[#EADCC8]/40'
             }`}
           >
-            <span>🎁 Freebies ($0)</span>
+            <span>🎁 Freebies ({formatPrice(0)})</span>
           </button>
         </div>
 
@@ -358,7 +358,7 @@ export const CollectionsPage: React.FC = () => {
                     Max Price
                   </h3>
                   <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
-                    ${maxPrice.toFixed(2)}
+                    {formatPrice(maxPrice)}
                   </span>
                 </div>
                 <input
@@ -371,8 +371,8 @@ export const CollectionsPage: React.FC = () => {
                   className="w-full accent-[#A64B3C] cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-                  <span>$2.00</span>
-                  <span>$10.00</span>
+                  <span>{formatPrice(2)}</span>
+                  <span>{formatPrice(10)}</span>
                 </div>
               </div>
 

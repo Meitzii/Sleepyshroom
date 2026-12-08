@@ -1,5 +1,6 @@
 import React from 'react';
 import { SlidersHorizontal, X, Check, RotateCcw, Sparkles, Tag } from 'lucide-react';
+import { useShop } from '../../context/ShopContext.tsx';
 
 export interface CollectionFilterState {
   category: string;
@@ -33,6 +34,7 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
   onCloseMobile,
   showBundleToggle = true,
 }) => {
+  const { formatPrice } = useShop();
   const maxSlider = Math.max(10, Math.ceil(priceCeiling));
 
   return (
@@ -161,7 +163,7 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold text-[#292929]">Maximum Price</h3>
             <span className="text-xs font-extrabold text-[#A64B3C] tabular-nums">
-              ${filters.maxPrice.toFixed(2)}
+              {formatPrice(filters.maxPrice)}
             </span>
           </div>
           <input
@@ -175,8 +177,8 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
             className="w-full accent-[#A64B3C] cursor-pointer"
           />
           <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-            <span>Free ($0)</span>
-            <span>${maxSlider.toFixed(2)}</span>
+            <span>Free ({formatPrice(0)})</span>
+            <span>{formatPrice(maxSlider)}</span>
           </div>
         </div>
 

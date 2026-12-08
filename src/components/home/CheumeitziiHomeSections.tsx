@@ -140,7 +140,7 @@ export const FeaturedShopProductsSection: React.FC = () => {
 };
 
 export const CommissionsPreviewSection: React.FC = () => {
-  const { commissionPackages, commissionSettings, navigateTo } = useShop();
+  const { commissionPackages, commissionSettings, navigateTo, formatPrice } = useShop();
 
   const statusMeta =
     commissionSettings?.availabilityStatus === 'open'
@@ -206,7 +206,7 @@ export const CommissionsPreviewSection: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-medium text-[#6E6863]">{pkg.turnaroundDays}</span>
                     <span className="font-semibold text-[#A64B3C] tabular-nums">
-                      From ${pkg.basePrice}
+                      From {formatPrice(pkg.basePrice)}
                     </span>
                   </div>
                   <h3 className="font-heading font-semibold text-[15px] text-[#242120] group-hover:text-[#A64B3C] transition-colors">

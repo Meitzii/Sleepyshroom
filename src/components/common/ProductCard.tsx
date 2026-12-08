@@ -14,7 +14,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   orientation = 'auto',
 }) => {
-  const { addToCart, downloadFreebie, navigateTo } = useShop();
+  const { addToCart, downloadFreebie, navigateTo, formatPrice } = useShop();
   const [added, setAdded] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
@@ -137,12 +137,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             ) : (
               <span className="text-[15px] font-semibold text-[#B04E45] tabular-nums tracking-tight">
-                ${product.price.toFixed(2)}
+                {formatPrice(product.price)}
               </span>
             )}
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="text-xs text-[#8D8680] font-normal line-through tabular-nums">
-                ${product.compareAtPrice.toFixed(2)}
+                {formatPrice(product.compareAtPrice)}
               </span>
             )}
           </div>

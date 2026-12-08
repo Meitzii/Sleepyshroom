@@ -2395,7 +2395,7 @@ export const AdminDashboard: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      const sql = `create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$\n  select exists (select 1 from public.profiles p where p.id = auth.uid() and (lower(coalesce(p.role, '')) = 'admin' or lower(coalesce(p.email, '')) = 'shop.sleepyshroom@gmail.com'));\n$$;\nrevoke all on function public.is_admin() from public;\ngrant execute on function public.is_admin() to authenticated;\ncreate table if not exists public.site_settings (\n  id text primary key default 'default',\n  settings_json jsonb not null default '{}'::jsonb,\n  updated_at timestamptz not null default now()\n);\nalter table public.site_settings enable row level security;\nrevoke all on table public.site_settings from anon, authenticated;\ngrant select on table public.site_settings to anon, authenticated;\ngrant insert, update, delete on table public.site_settings to authenticated;\ndrop policy if exists "Public can read site settings" on public.site_settings;\ncreate policy "Public can read site settings" on public.site_settings for select using (true);\ndrop policy if exists "Admins can manage site settings" on public.site_settings;\ncreate policy "Admins can manage site settings" on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());`;
+                      const sql = `create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$\n  select exists (select 1 from public.profiles p where p.id = auth.uid() and (lower(coalesce(p.role, '')) = 'admin' or lower(coalesce(p.email, '')) in ('shop.sleepyshroom@gmail.com', 'angelmusniosida376@gmail.com')));\n$$;\nrevoke all on function public.is_admin() from public;\ngrant execute on function public.is_admin() to authenticated;\ncreate table if not exists public.site_settings (\n  id text primary key default 'default',\n  settings_json jsonb not null default '{}'::jsonb,\n  updated_at timestamptz not null default now()\n);\nalter table public.site_settings enable row level security;\nrevoke all on table public.site_settings from anon, authenticated;\ngrant select on table public.site_settings to anon, authenticated;\ngrant insert, update, delete on table public.site_settings to authenticated;\ndrop policy if exists "Public can read site settings" on public.site_settings;\ncreate policy "Public can read site settings" on public.site_settings for select using (true);\ndrop policy if exists "Admins can manage site settings" on public.site_settings;\ncreate policy "Admins can manage site settings" on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());`;
                       void navigator.clipboard.writeText(sql);
                       setCopiedSiteSettingsSql(true);
                       setTimeout(() => setCopiedSiteSettingsSql(false), 3000);
@@ -2438,19 +2438,37 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#1E1419] mb-1">
-                  Contact Receiving Email Address (Forward destination)
-                </label>
-                <input
-                  type="email"
-                  value={settings.contactEmail}
-                  onChange={e => setSettings({ ...settings, contactEmail: e.target.value })}
-                  className="w-full px-3.5 py-2 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
-                />
-                <p className="text-[11px] text-[#8B6F7A]/80 mt-1">
-                  All messages sent via the Contact page and order alerts are forwarded here.
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#1E1419] mb-1">
+                    Contact Receiving Email Address (Primary)
+                  </label>
+                  <input
+                    type="email"
+                    value={settings.contactEmail}
+                    onChange={e => setSettings({ ...settings, contactEmail: e.target.value })}
+                    className="w-full px-3.5 py-2 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
+                  />
+                  <p className="text-[11px] text-[#8B6F7A]/80 mt-1">
+                    Primary public studio contact email shown on the site.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#1E1419] mb-1">
+                    Additional Admin Notification Emails
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.adminNotificationEmails || ''}
+                    onChange={e => setSettings({ ...settings, adminNotificationEmails: e.target.value })}
+                    placeholder="shop.sleepyshroom@gmail.com, angelmusniosida376@gmail.com"
+                    className="w-full px-3.5 py-2 text-xs bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
+                  />
+                  <p className="text-[11px] text-[#8B6F7A]/80 mt-1">
+                    Support inquiries &amp; commission requests alert all listed admin emails (comma-separated).
+                  </p>
+                </div>
               </div>
 
               <div className="pt-2 max-w-md">

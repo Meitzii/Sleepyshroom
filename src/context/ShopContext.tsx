@@ -33,7 +33,13 @@ import { downloadWallpaperFile } from '../utils/downloadHelper.ts';
 import { parseJsonResponse } from '../utils/apiClient.ts';
 import { supabase, isSupabaseConfigured } from '../lib/supabase.ts';
 import { clearLegacyOrderCache } from '../utils/orderCache.ts';
-import { formatUsd } from '../utils/currency.ts';
+import {
+  CURRENCY_STORAGE_KEY,
+  convertUsdAmount,
+  formatPriceFromUsd,
+  normalizeCurrencyCode,
+  type SupportedCurrencyCode,
+} from '../utils/currency.ts';
 
 export interface GoogleSignInResult {
   success: boolean;
@@ -100,6 +106,10 @@ interface ShopContextType {
   commissionQueue: CommissionQueueEntry[];
   commissionSettings: CommissionSettings;
   announcements: SiteAnnouncement[];
+  currency: SupportedCurrencyCode;
+  setCurrency: (nextCurrency: SupportedCurrencyCode | string) => void;
+  convertUsd: (usdAmount: number) => number;
+  formatPrice: (usdAmount: number, includeCode?: boolean) => string;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -121,6 +131,38 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearOAuthError = () => setOauthError(null);
   const lastSyncedSessionKeyRef = useRef<string | null>(null);
   const inFlightSyncRef = useRef<Map<string, Promise<UserAccount | null>>>(new Map());
+
+  // Display currency preference persisted to localStorage
+  const [currency, setCurrencyState] = useState<SupportedCurrencyCode>(() => {
+    try {
+      return normalizeCurrencyCode(localStorage.getItem(CURRENCY_STORAGE_KEY));
+    } catch {
+      return 'USD';
+    }
+  });
+
+  const setCurrency = useCallback((nextCurrency: SupportedCurrencyCode | string) => {
+    const normalized = normalizeCurrencyCode(nextCurrency);
+    setCurrencyState(normalized);
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, normalized);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const phpExchangeRate = settings?.paymentProviders?.phpExchangeRate;
+
+  const convertUsd = useCallback(
+    (usdAmount: number) => convertUsdAmount(usdAmount, currency, phpExchangeRate),
+    [currency, phpExchangeRate]
+  );
+
+  const formatPrice = useCallback(
+    (usdAmount: number, includeCode = false) =>
+      formatPriceFromUsd(usdAmount, currency, { includeCode, phpExchangeRate }),
+    [currency, phpExchangeRate]
+  );
 
   // Cart state persisted to localStorage
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -714,7 +756,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (subtotal < match.minSpend) {
         return {
           success: false,
-          message: `Minimum spend of ${formatUsd(match.minSpend)} required for ${match.code}.`,
+          message: `Minimum spend of ${formatPrice(match.minSpend, true)} required for ${match.code}.`,
         };
       }
       const rawDisc =
@@ -729,7 +771,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         message:
           match.type === 'percentage'
             ? `${match.value}% off applied!`
-            : `${formatUsd(match.value)} off applied!`,
+            : `${formatPrice(match.value, true)} off applied!`,
       };
     };
 
@@ -1741,6 +1783,10 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         commissionQueue,
         commissionSettings,
         announcements,
+        currency,
+        setCurrency,
+        convertUsd,
+        formatPrice,
       }}
     >
       {children}

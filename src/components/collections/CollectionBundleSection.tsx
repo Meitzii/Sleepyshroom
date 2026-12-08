@@ -14,7 +14,7 @@ export const CollectionBundleSection: React.FC<CollectionBundleSectionProps> = (
   bundles,
   collectionProducts,
 }) => {
-  const { addToCart, navigateTo, products } = useShop();
+  const { addToCart, navigateTo, products, formatPrice } = useShop();
   const [addedBundleId, setAddedBundleId] = useState<string | null>(null);
 
   if (!bundles || bundles.length === 0) return null;
@@ -100,7 +100,7 @@ export const CollectionBundleSection: React.FC<CollectionBundleSectionProps> = (
                   />
                   {bundle.savingsPercent > 0 && (
                     <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#A64B3C] text-[#FFFCF7] text-xs font-extrabold shadow-sm">
-                      Save {bundle.savingsPercent}% (${bundle.savingsAmount.toFixed(2)} off)
+                      Save {bundle.savingsPercent}% ({formatPrice(bundle.savingsAmount)} off)
                     </div>
                   )}
                 </div>
@@ -139,11 +139,11 @@ export const CollectionBundleSection: React.FC<CollectionBundleSectionProps> = (
                   <div className="pt-3 border-t border-[#EADCC8] flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-baseline gap-2.5">
                       <span className="text-2xl sm:text-3xl font-extrabold text-[#A64B3C] tabular-nums">
-                        ${bundle.bundlePrice.toFixed(2)}
+                        {formatPrice(bundle.bundlePrice)}
                       </span>
                       {bundle.originalPrice > bundle.bundlePrice && (
                         <span className="text-sm text-[#777777] line-through font-semibold tabular-nums">
-                          ${bundle.originalPrice.toFixed(2)}
+                          {formatPrice(bundle.originalPrice)}
                         </span>
                       )}
                     </div>

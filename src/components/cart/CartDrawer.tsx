@@ -16,6 +16,8 @@ export const CartDrawer: React.FC = () => {
     applyDiscount,
     removeDiscount,
     navigateTo,
+    currency,
+    formatPrice,
   } = useShop();
 
   const breakdown = calculateCheckoutBreakdown(cart, appliedDiscount);
@@ -105,7 +107,7 @@ export const CartDrawer: React.FC = () => {
                   <div className="flex items-center justify-between mt-3">
                     {/* Distinctive price */}
                     <span className="text-sm font-bold text-[#B04E45] tabular-nums tracking-tight">
-                      ${(item.product.price * item.quantity).toFixed(2)}
+                      {formatPrice(item.product.price * item.quantity)}
                     </span>
 
                     {/* Quantity controls */}
@@ -213,20 +215,27 @@ export const CartDrawer: React.FC = () => {
               <div className="flex justify-between text-[#777777] font-semibold">
                 <span>Subtotal</span>
                 <span className="font-bold text-[#292929] tabular-nums">
-                  {formatUsd(breakdown.subtotalUsd)}
+                  {formatPrice(breakdown.subtotalUsd, true)}
                 </span>
               </div>
               {breakdown.discountUsd > 0 && (
                 <div className="flex justify-between text-emerald-700 font-bold">
                   <span>Discount ({appliedDiscount?.code})</span>
-                  <span className="tabular-nums">-{formatUsd(breakdown.discountUsd)}</span>
+                  <span className="tabular-nums">-{formatPrice(breakdown.discountUsd, true)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm font-extrabold text-[#292929] pt-2 border-t border-[#EADCC8]">
-                <span>Total (USD)</span>
-                <span className="text-[#A64B3C] text-base font-extrabold tabular-nums tracking-tight">
-                  {formatUsd(breakdown.totalUsd)}
-                </span>
+              <div className="flex justify-between items-baseline text-sm font-extrabold text-[#292929] pt-2 border-t border-[#EADCC8]">
+                <span>Total ({currency})</span>
+                <div className="text-right">
+                  <span className="text-[#A64B3C] text-base font-extrabold tabular-nums tracking-tight block">
+                    {formatPrice(breakdown.totalUsd, true)}
+                  </span>
+                  {currency !== 'USD' && breakdown.totalUsd > 0 && (
+                    <span className="text-[10px] font-medium text-[#777777] tabular-nums block">
+                      PayPal settles in {formatUsd(breakdown.totalUsd)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 

@@ -124,6 +124,8 @@ export const CheckoutPage: React.FC = () => {
     settings,
     cancelledCheckoutToken,
     clearCancelledCheckoutNotice,
+    currency,
+    formatPrice,
   } = useShop();
 
   // Step 1: Billing & Digital Delivery Details
@@ -1031,7 +1033,7 @@ export const CheckoutPage: React.FC = () => {
   );
 
   const selectedMethodLabel = isZeroTotal
-    ? 'Promo / Complimentary ($0.00)'
+    ? `Promo / Complimentary (${formatPrice(0)})`
     : selectedMethod === 'gcash'
       ? 'GCash QR (PHP ₱)'
       : selectedMethod === 'maya'
@@ -1039,10 +1041,10 @@ export const CheckoutPage: React.FC = () => {
         : 'PayPal & Debit/Credit Card (USD $)';
 
   const reviewTotalDisplay = isZeroTotal
-    ? formatUsd(0)
+    ? formatPrice(0, true)
     : isManualQrSelected
       ? formatOrderMoney(phpTotal, 'PHP')
-      : formatUsd(breakdown.totalUsd);
+      : formatPrice(breakdown.totalUsd, true);
 
   return (
     <div className="py-8 sm:py-12 bg-[#FFFFFF]">
@@ -1367,7 +1369,7 @@ export const CheckoutPage: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5">
                       <Sparkles className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold">Your order total is {formatUsd(0)}!</p>
+                        <p className="font-bold">Your order total is {formatPrice(0, true)}!</p>
                         <p className="mt-0.5 text-emerald-800">
                           No payment method is needed. Review your order on the next step to unlock your digital downloads immediately.
                         </p>
@@ -1521,7 +1523,7 @@ export const CheckoutPage: React.FC = () => {
                     </div>
                     <p className="text-[11px] text-emerald-800 font-semibold">
                       {isZeroTotal
-                        ? 'Instant unlock — $0.00 balance due'
+                        ? `Instant unlock — ${formatPrice(0)} balance due`
                         : isManualQrSelected
                           ? `QR code pre-fills ${formatOrderMoney(phpTotal, 'PHP')} automatically`
                           : 'Unlocks digital downloads immediately'}
@@ -1557,7 +1559,7 @@ export const CheckoutPage: React.FC = () => {
                             </div>
                           </div>
                           <span className="text-xs sm:text-sm font-extrabold text-[#292929] tabular-nums shrink-0">
-                            {formatUsd(lineUsd, false)}
+                            {formatPrice(lineUsd)}
                           </span>
                         </div>
                       );
@@ -1569,12 +1571,12 @@ export const CheckoutPage: React.FC = () => {
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#FCF3E2]/60 border border-[#EADCC8] space-y-2 text-xs">
                   <div className="flex justify-between text-[#555555] font-medium">
                     <span>Subtotal</span>
-                    <span className="font-bold text-[#292929] tabular-nums">{formatUsd(breakdown.subtotalUsd)}</span>
+                    <span className="font-bold text-[#292929] tabular-nums">{formatPrice(breakdown.subtotalUsd, true)}</span>
                   </div>
                   {breakdown.discountUsd > 0 && (
                     <div className="flex justify-between text-emerald-800 font-bold">
                       <span>Single-Use Promo ({appliedDiscount?.code})</span>
-                      <span className="tabular-nums">-{formatUsd(breakdown.discountUsd)}</span>
+                      <span className="tabular-nums">-{formatPrice(breakdown.discountUsd, true)}</span>
                     </div>
                   )}
                   <div className="pt-2.5 border-t border-[#EADCC8] flex flex-wrap items-baseline justify-between gap-2">
@@ -1588,6 +1590,11 @@ export const CheckoutPage: React.FC = () => {
                       {!isZeroTotal && isManualQrSelected && (
                         <span className="text-[11px] font-semibold text-[#777777] tabular-nums block">
                           ({formatUsd(breakdown.totalUsd)} at ₱{phLocalConfig.phpExchangeRate.toFixed(2)}/$1)
+                        </span>
+                      )}
+                      {!isZeroTotal && !isManualQrSelected && currency !== 'USD' && (
+                        <span className="text-[11px] font-semibold text-[#777777] tabular-nums block">
+                          Settled as {formatUsd(breakdown.totalUsd)} via PayPal &amp; Cards
                         </span>
                       )}
                     </div>
@@ -1754,11 +1761,11 @@ export const CheckoutPage: React.FC = () => {
                           Promo / Complimentary Order
                         </span>
                         <span className="text-[11px] text-[#777777]">
-                          Total balance due is $0.00. Click below to unlock your files instantly.
+                          Total balance due is {formatPrice(0)}. Click below to unlock your files instantly.
                         </span>
                       </div>
                       <span className="text-lg font-extrabold text-emerald-700 tabular-nums">
-                        {formatUsd(0)}
+                        {formatPrice(0, true)}
                       </span>
                     </div>
                     <button
@@ -2196,7 +2203,7 @@ export const CheckoutPage: React.FC = () => {
                   Order Summary ({cart.length} item{cart.length > 1 ? 's' : ''})
                 </h3>
                 <span className="text-xs font-bold text-[#A64B3C] bg-neutral-50 px-2.5 py-1 rounded-full border border-neutral-200">
-                  {isZeroTotal ? 'FREE' : isManualQrSelected ? 'PHP (₱)' : 'USD ($)'}
+                  {isZeroTotal ? 'FREE' : isManualQrSelected ? 'PHP (₱)' : currency}
                 </span>
               </div>
 
@@ -2230,7 +2237,7 @@ export const CheckoutPage: React.FC = () => {
                         </div>
                       </div>
                       <span className="text-xs font-extrabold text-[#A64B3C] tabular-nums shrink-0">
-                        {formatUsd(lineUsd, false)}
+                        {formatPrice(lineUsd)}
                       </span>
                     </div>
                   );
@@ -2288,14 +2295,14 @@ export const CheckoutPage: React.FC = () => {
                 <div className="flex justify-between text-[#777777] font-medium">
                   <span>Subtotal</span>
                   <span className="font-bold text-[#292929] tabular-nums">
-                    {formatUsd(breakdown.subtotalUsd)}
+                    {formatPrice(breakdown.subtotalUsd, true)}
                   </span>
                 </div>
 
                 {breakdown.discountUsd > 0 && (
                   <div className="flex justify-between text-emerald-800 font-bold">
                     <span>Discount ({appliedDiscount?.code})</span>
-                    <span className="tabular-nums">-{formatUsd(breakdown.discountUsd)}</span>
+                    <span className="tabular-nums">-{formatPrice(breakdown.discountUsd, true)}</span>
                   </div>
                 )}
 
@@ -2308,6 +2315,11 @@ export const CheckoutPage: React.FC = () => {
                     {!isZeroTotal && isManualQrSelected && (
                       <span className="text-[11px] font-semibold text-[#777777] tabular-nums block">
                         ({formatUsd(breakdown.totalUsd)} at ₱{phLocalConfig.phpExchangeRate.toFixed(2)}/$1)
+                      </span>
+                    )}
+                    {!isZeroTotal && !isManualQrSelected && currency !== 'USD' && (
+                      <span className="text-[11px] font-semibold text-[#777777] tabular-nums block">
+                        Charged as {formatUsd(breakdown.totalUsd)} via PayPal
                       </span>
                     )}
                   </div>

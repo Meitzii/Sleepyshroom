@@ -33,7 +33,7 @@ interface ProductDetailPageProps {
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) => {
-  const { products, addToCart, downloadFreebie, navigateTo } = useShop();
+  const { products, addToCart, downloadFreebie, navigateTo, formatPrice } = useShop();
 
   const product = products.find(p => p.slug === slug || p.id === slug);
   const isStationery = isStationeryProduct(product);
@@ -368,12 +368,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                   </span>
                 ) : (
                   <span className="text-3xl sm:text-4xl font-semibold text-[#A64B3C] tabular-nums tracking-tight">
-                    ${product.price.toFixed(2)}
+                    {formatPrice(product.price)}
                   </span>
                 )}
-                {product.compareAtPrice && (
+                {product.compareAtPrice && product.compareAtPrice > product.price && (
                   <span className="text-base text-[#8D8680] font-normal line-through tabular-nums">
-                    ${product.compareAtPrice.toFixed(2)}
+                    {formatPrice(product.compareAtPrice)}
                   </span>
                 )}
                 <span className="text-xs font-medium text-[#6E6863]">
@@ -539,8 +539,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                               />
                               <span className="font-bold text-[#292929] truncate">{child.title}</span>
                             </div>
-                            <span className="text-[11px] font-bold text-[#A64B3C] shrink-0">
-                              ${child.price.toFixed(2)}
+                            <span className="text-[11px] font-bold text-[#A64B3C] shrink-0 tabular-nums">
+                              {child.isFree || child.price === 0 ? 'Free' : formatPrice(child.price)}
                             </span>
                           </button>
                         ))}
