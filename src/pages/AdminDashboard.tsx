@@ -200,7 +200,8 @@ export const AdminDashboard: React.FC = () => {
     user &&
       (user.role === 'admin' ||
         user.isAdmin ||
-        user.email.toLowerCase() === 'shop.sleepyshroom@gmail.com')
+        user.email.toLowerCase() === 'shop.sleepyshroom@gmail.com' ||
+        user.email.toLowerCase() === 'angelmusniosida376@gmail.com')
   );
 
   const getFreshAdminToken = async (): Promise<string | null> => {

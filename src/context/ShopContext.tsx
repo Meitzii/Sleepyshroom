@@ -799,7 +799,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
       (typeof meta.picture === 'string' && meta.picture.trim()) ||
       undefined;
-    const isOwnerEmail = email.toLowerCase() === 'shop.sleepyshroom@gmail.com';
+    const isOwnerEmail =
+      email.toLowerCase() === 'shop.sleepyshroom@gmail.com' ||
+      email.toLowerCase() === 'angelmusniosida376@gmail.com';
     const provider =
       (typeof supaUser.app_metadata?.provider === 'string' && supaUser.app_metadata.provider) ||
       'email';

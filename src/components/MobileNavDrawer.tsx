@@ -39,7 +39,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
     Boolean(user) &&
     (user?.role === 'admin' ||
       user?.isAdmin ||
-      user?.email.toLowerCase() === 'shop.sleepyshroom@gmail.com');
+      user?.email.toLowerCase() === 'shop.sleepyshroom@gmail.com' ||
+      user?.email.toLowerCase() === 'angelmusniosida376@gmail.com');
 
   return (
     <div className="fixed inset-0 z-50 flex">

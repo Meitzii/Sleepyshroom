@@ -1235,8 +1235,10 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     res.status(400).json({ error: 'Email is required' });
     return;
   }
+  const isOwnerEmail =
+    email.toLowerCase() === 'shop.sleepyshroom@gmail.com' ||
+    email.toLowerCase() === 'angelmusniosida376@gmail.com';
   let user = store.users.find(u => u.email.toLowerCase() === email.toLowerCase());
-  const isOwnerEmail = email.toLowerCase() === 'shop.sleepyshroom@gmail.com';
   if (!user) {
     // Convenient auto-create or mock demo user for frictionless testing
     user = {
