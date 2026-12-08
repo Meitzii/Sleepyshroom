@@ -19,6 +19,8 @@ import {
 import { useShop } from '../context/ShopContext.tsx';
 import { ProductCard } from '../components/common/ProductCard.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 import { ProductReviewsSection } from '../components/product/ProductReviewsSection.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import {
@@ -93,6 +95,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   };
 
   const activeImage = product.images[activeImageIndex] || product.images[0];
+  const plainProductTitle = stripRichFormatting(product.title);
+  const plainProductDesc = stripRichFormatting(product.description);
 
   return (
     <div className="py-8 sm:py-12 bg-[#FFFFFF]">
@@ -103,8 +107,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Product',
-            name: product.title,
-            description: product.description,
+            name: plainProductTitle,
+            description: plainProductDesc,
             image: product.images.map(img =>
               img.startsWith('http') ? img : `https://cheumeitzii.vercel.app${img}`
             ),
@@ -150,7 +154,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
           )}
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-[#292929] font-extrabold truncate max-w-xs">
-            {product.title}
+            {plainProductTitle}
           </span>
         </nav>
 
@@ -212,7 +216,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                       <div className="w-full aspect-16/10 rounded-lg overflow-hidden bg-black relative">
                         <ProtectedArtworkPreview
                           src={activeImage}
-                          alt={product.title}
+                          alt={plainProductTitle}
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -240,7 +244,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                       <div className="w-full h-full rounded-[30px] overflow-hidden relative">
                         <ProtectedArtworkPreview
                           src={activeImage}
-                          alt={product.title}
+                          alt={plainProductTitle}
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -260,7 +264,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                       <div className="w-full h-full rounded-2xl overflow-hidden relative">
                         <ProtectedArtworkPreview
                           src={activeImage}
-                          alt={product.title}
+                          alt={plainProductTitle}
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -280,7 +284,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               <div className="bg-neutral-50/70 p-3 sm:p-5 rounded-3xl border border-neutral-200 flex items-center justify-center">
                 <ProtectedArtworkPreview
                   src={activeImage}
-                  alt={product.title}
+                  alt={plainProductTitle}
                   watermarkOpacity={0.22}
                   showWatermark={true}
                   containerClassName="relative inline-block max-w-full overflow-hidden rounded-2xl border border-[#EADCC8]/80 bg-[#FFFCF7] shadow-sm select-none"
@@ -306,7 +310,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                   >
                     <ProtectedArtworkPreview
                       src={img}
-                      alt={`${product.title} view ${idx + 1}`}
+                      alt={`${plainProductTitle} view ${idx + 1}`}
                       showWatermark={false}
                       className={isStationery ? 'w-full h-full object-contain' : 'w-full h-full object-cover'}
                     />
@@ -344,10 +348,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                 <span>{product.collection}</span>
               </div>
 
-              {/* Title */}
-              <h1 className="font-heading font-semibold text-2xl sm:text-3xl text-[#242120] tracking-tight leading-tight">
-                {product.title}
-              </h1>
+              {/* Title & Optional Subtitle */}
+              <div className="space-y-1.5">
+                <h1 className="font-heading font-semibold text-2xl sm:text-3xl text-[#242120] tracking-tight leading-tight">
+                  <FormattedText text={product.title} inline />
+                </h1>
+                {product.subtitle && (
+                  <div className="text-sm text-[#5C5350] leading-relaxed">
+                    <FormattedText text={product.subtitle} inline />
+                  </div>
+                )}
+              </div>
 
               {/* Clean Download Summary Bar (no pulsing activity dots) */}
               <div className="px-3.5 py-2.5 bg-[#F7F5F2] rounded-xl border border-[#EAE6E1] flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -386,9 +397,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               </div>
 
               {/* Description */}
-              <p className="text-sm text-[#777777] font-medium leading-relaxed">
-                {product.description}
-              </p>
+              {product.description && (
+                <div className="text-sm text-[#5C5350] font-medium leading-relaxed">
+                  <FormattedText text={product.description} />
+                </div>
+              )}
 
               {/* Purchase or Freebie Action Buttons */}
               <div className="space-y-3 pt-2">

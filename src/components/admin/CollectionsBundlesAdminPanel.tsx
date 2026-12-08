@@ -14,7 +14,10 @@ import {
 } from 'lucide-react';
 import type { Collection, Product, ThemeBundle } from '../../types/index.ts';
 import { parseJsonResponse } from '../../utils/apiClient.ts';
+import { stripRichFormatting } from '../../utils/richText.ts';
+import { FormattedText } from '../common/FormattedText.tsx';
 import { ImageUploadField } from './ImageUploadField.tsx';
+import { RichTextField } from './RichTextField.tsx';
 
 interface CollectionsBundlesAdminPanelProps {
   collections: Collection[];
@@ -343,7 +346,7 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
       }
 
       setBundleModalOpen(false);
-      onNotify(`Bundle "${payload.title}" saved and synced with storefront catalog.`);
+      onNotify(`Bundle "${stripRichFormatting(payload.title)}" saved and synced with storefront catalog.`);
       await loadData();
       await onRefresh();
     } catch (err: any) {
@@ -354,7 +357,8 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
   };
 
   const handleDeleteBundle = async (b: ThemeBundle) => {
-    if (!confirm(`Delete bundle "${b.title}"? This also removes its linked catalog bundle entry.`)) return;
+    const cleanTitle = stripRichFormatting(b.title);
+    if (!confirm(`Delete bundle "${cleanTitle}"? This also removes its linked catalog bundle entry.`)) return;
     try {
       const token = await getToken();
       const headers: Record<string, string> = {};
@@ -367,7 +371,7 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
         onError('Could not delete bundle.');
         return;
       }
-      onNotify(`Deleted bundle "${b.title}".`);
+      onNotify(`Deleted bundle "${cleanTitle}".`);
       await loadData();
       await onRefresh();
     } catch {
@@ -460,7 +464,9 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
                       )}
                     </div>
                     <p className="text-[11px] font-mono text-[#777777]">/collections/{c.slug}</p>
-                    <p className="text-xs text-[#33222C] line-clamp-2">{c.description}</p>
+                    <p className="text-xs text-[#33222C] line-clamp-2">
+                      <FormattedText text={c.description} inline disableLinks />
+                    </p>
                     {(c.startDate || c.endDate) && (
                       <p className="text-[11px] text-[#777777] flex items-center gap-1">
                         <Clock className="w-3 h-3 text-[#A64B3C]" />
@@ -528,12 +534,14 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
               <div className="flex gap-3.5 min-w-0">
                 <img
                   src={b.previewImage}
-                  alt={b.title}
+                  alt={stripRichFormatting(b.title)}
                   className="w-20 h-20 rounded-xl object-cover border border-[#D5C2BB] shrink-0"
                 />
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <h3 className="font-heading font-bold text-sm text-[#1E1419] truncate">{b.title}</h3>
+                    <h3 className="font-heading font-bold text-sm text-[#1E1419] truncate">
+                      <FormattedText text={b.title} inline disableLinks />
+                    </h3>
                     {b.savingsPercent > 0 && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
                         Save {b.savingsPercent}%
@@ -629,12 +637,11 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
             </div>
 
             <div>
-              <label className="block font-bold text-[#1E1419] mb-1">Charming Description</label>
-              <textarea
+              <RichTextField
+                label="Charming Description"
                 rows={3}
                 value={colForm.description}
-                onChange={e => setColForm({ ...colForm, description: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
+                onChange={val => setColForm({ ...colForm, description: val })}
               />
             </div>
 
@@ -758,18 +765,16 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-bold text-[#1E1419] mb-1">Bundle Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={bundleForm.title}
-                  onChange={e => setBundleForm({ ...bundleForm, title: e.target.value })}
-                  placeholder="The Complete Ghost Set"
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                />
-              </div>
+            <div className="grid grid-cols-1 gap-3">
+              <RichTextField
+                label="Bundle Title"
+                required
+                rows={1}
+                value={bundleForm.title}
+                onChange={val => setBundleForm({ ...bundleForm, title: val })}
+                placeholder="The Complete Ghost Set"
+                previewInline
+              />
               <div>
                 <label className="block font-bold text-[#1E1419] mb-1">Collection</label>
                 <select
@@ -786,12 +791,11 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
             </div>
 
             <div>
-              <label className="block font-bold text-[#1E1419] mb-1">Description</label>
-              <textarea
-                rows={2}
+              <RichTextField
+                label="Description"
+                rows={3}
                 value={bundleForm.description}
-                onChange={e => setBundleForm({ ...bundleForm, description: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
+                onChange={val => setBundleForm({ ...bundleForm, description: val })}
               />
             </div>
 
@@ -852,7 +856,7 @@ export const CollectionsBundlesAdminPanel: React.FC<CollectionsBundlesAdminPanel
                       onChange={() => toggleBundleProduct(prod.id)}
                       className="accent-[#A64B3C]"
                     />
-                    <span className="truncate font-medium text-[#1E1419]">{prod.title}</span>
+                    <span className="truncate font-medium text-[#1E1419]">{stripRichFormatting(prod.title)}</span>
                     <span className="ml-auto text-[11px] font-bold text-[#A64B3C] shrink-0">
                       ${prod.price.toFixed(2)}
                     </span>

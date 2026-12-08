@@ -3,6 +3,8 @@ import { ShoppingBag, Check, Download } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
 import type { Product } from '../../types/index.ts';
 import { ProtectedArtworkPreview } from './ProtectedArtworkPreview.tsx';
+import { FormattedText } from './FormattedText.tsx';
+import { stripRichFormatting } from '../../utils/richText.ts';
 import { getStationeryCategoryLabel, isStationeryProduct } from '../../data/stationeryCatalog.ts';
 
 interface ProductCardProps {
@@ -18,6 +20,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [added, setAdded] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  const plainTitle = stripRichFormatting(product.title);
   const isFree = Boolean(product.isFree || product.price === 0);
   const isStationery = isStationeryProduct(product);
   const isArtPrint =
@@ -93,7 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         <ProtectedArtworkPreview
           src={product.images[0]}
-          alt={product.title}
+          alt={plainTitle}
           watermarkOpacity={0.18}
           showWatermark={true}
           containerClassName={
@@ -124,9 +127,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="truncate">{product.collection || product.theme}</span>
             <span className="shrink-0 text-[#B04E45]">{categoryLabel}</span>
           </div>
-          <h4 className="font-heading font-semibold text-[15px] text-[#26201F] group-hover:text-[#B04E45] transition-colors line-clamp-1 leading-snug">
-            {product.title}
+          <h4 className="font-heading font-semibold text-[15px] text-[#26201F] group-hover:text-[#B04E45] transition-colors leading-snug">
+            <FormattedText text={product.title} inline disableLinks />
           </h4>
+          {product.subtitle && (
+            <div className="text-[11px] text-[#7A6F6B] leading-snug">
+              <FormattedText text={product.subtitle} inline disableLinks />
+            </div>
+          )}
         </div>
 
         <div className="pt-2.5 border-t border-[#F4ECE5] flex items-center justify-between gap-2 mt-auto">
@@ -151,7 +159,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <button
               type="button"
               onClick={handleDirectDownload}
-              aria-label={`Download ${product.title} for free`}
+              aria-label={`Download ${plainTitle} for free`}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 downloading
                   ? 'bg-emerald-700 text-[#FFFFFF]'
@@ -165,7 +173,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <button
               type="button"
               onClick={handleAddToCart}
-              aria-label={`Add ${product.title} to cart`}
+              aria-label={`Add ${plainTitle} to cart`}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 added
                   ? 'bg-emerald-700 text-[#FFFFFF]'

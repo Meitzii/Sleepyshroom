@@ -19,6 +19,8 @@ import { downloadAuthorizedOrderFile } from '../utils/downloadHelper.ts';
 import { parseJsonResponse, getOptionalSupabaseAuthHeader } from '../utils/apiClient.ts';
 import { formatOrderMoney } from '../utils/currency.ts';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 
 export const CustomerAccountPage: React.FC = () => {
   const {
@@ -683,13 +685,13 @@ export const CustomerAccountPage: React.FC = () => {
                           <div className="flex items-center gap-4">
                             <img
                               src={item.image}
-                              alt={item.title}
+                              alt={stripRichFormatting(item.title)}
                               className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EADCC8]"
                             />
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
                                 <h3 className="font-heading font-bold text-sm sm:text-base text-[#292929]">
-                                  {item.title}
+                                  <FormattedText text={item.title} inline disableLinks />
                                 </h3>
                                 {(item.isBundle || childProducts.length > 0) && (
                                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#A64B3C]/10 text-[#A64B3C] border border-[#A64B3C]/20">
@@ -706,7 +708,7 @@ export const CustomerAccountPage: React.FC = () => {
                           <button
                             disabled={isDownloading}
                             onClick={() =>
-                              handleDownloadFile(item.order.downloadToken, item.productId, item.title)
+                              handleDownloadFile(item.order.downloadToken, item.productId, stripRichFormatting(item.title))
                             }
                             className="px-4 py-2.5 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 self-start sm:self-auto shrink-0 disabled:opacity-60 cursor-pointer"
                           >
@@ -736,12 +738,12 @@ export const CustomerAccountPage: React.FC = () => {
                                     <div className="flex items-center gap-2.5 min-w-0">
                                       <img
                                         src={child.images[0]}
-                                        alt={child.title}
+                                        alt={stripRichFormatting(child.title)}
                                         className="w-9 h-9 rounded-lg object-cover border border-[#EADCC8] shrink-0"
                                       />
                                       <div className="min-w-0">
                                         <p className="text-xs font-bold text-[#292929] truncate">
-                                          {child.title}
+                                          <FormattedText text={child.title} inline disableLinks />
                                         </p>
                                         <p className="text-[10px] text-[#777777] capitalize truncate">
                                           {child.deviceTypes.join(', ')}
@@ -752,7 +754,7 @@ export const CustomerAccountPage: React.FC = () => {
                                       type="button"
                                       disabled={isChildBusy}
                                       onClick={() =>
-                                        handleDownloadFile(item.order.downloadToken, child.id, child.title)
+                                        handleDownloadFile(item.order.downloadToken, child.id, stripRichFormatting(child.title))
                                       }
                                       className="px-2.5 py-1.5 bg-[#FCF3E2] hover:bg-[#A64B3C] text-[#292929] hover:text-[#FFFCF7] border border-[#EADCC8] rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors cursor-pointer disabled:opacity-50"
                                     >

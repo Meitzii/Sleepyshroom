@@ -3,6 +3,8 @@ import { Package, Check, ShoppingBag, Sparkles, ArrowRight } from 'lucide-react'
 import type { ThemeBundle, Product } from '../../types/index.ts';
 import { useShop } from '../../context/ShopContext.tsx';
 import { ProtectedArtworkPreview } from '../common/ProtectedArtworkPreview.tsx';
+import { FormattedText } from '../common/FormattedText.tsx';
+import { stripRichFormatting } from '../../utils/richText.ts';
 import { SectionHeading } from '../common/SectionHeading.tsx';
 
 interface CollectionBundleSectionProps {
@@ -93,7 +95,7 @@ export const CollectionBundleSection: React.FC<CollectionBundleSectionProps> = (
                 <div className="lg:col-span-5 relative min-h-[240px] bg-neutral-100">
                   <ProtectedArtworkPreview
                     src={bundle.previewImage}
-                    alt={bundle.title}
+                    alt={stripRichFormatting(bundle.title)}
                     showWatermark={true}
                     watermarkOpacity={0.2}
                     className="w-full h-full object-cover"
@@ -113,11 +115,13 @@ export const CollectionBundleSection: React.FC<CollectionBundleSectionProps> = (
                       <span>All-in-One Digital Bundle · {bundle.productIds.length} Included Releases</span>
                     </div>
                     <h3 className="font-heading font-bold text-2xl text-[#292929]">
-                      {bundle.title}
+                      <FormattedText text={bundle.title} inline />
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#777777] font-medium leading-relaxed">
-                      {bundle.description}
-                    </p>
+                    {bundle.description && (
+                      <div className="text-xs sm:text-sm text-[#777777] font-medium leading-relaxed">
+                        <FormattedText text={bundle.description} />
+                      </div>
+                    )}
 
                     {displayItems.length > 0 && (
                       <div className="bg-[#FCF3E2] rounded-2xl p-4 border border-[#EADCC8] space-y-2">

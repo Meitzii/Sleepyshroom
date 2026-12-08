@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { ArrowRight, BookOpen, Layers } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
 import { SectionHeading } from '../common/SectionHeading.tsx';
+import { FormattedText } from '../common/FormattedText.tsx';
+import { stripRichFormatting } from '../../utils/richText.ts';
 import { ProductCard } from '../common/ProductCard.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
@@ -197,7 +199,7 @@ export const CommissionsPreviewSection: React.FC = () => {
               <div className="aspect-square w-full overflow-hidden bg-[#F7F5F2]">
                 <img
                   src={pkg.sampleImages?.[0] || '/src/assets/images/commission_chibi_ych_1796613191819.jpg'}
-                  alt={`${pkg.title} sample`}
+                  alt={`${stripRichFormatting(pkg.title)} sample`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
                 />
               </div>
@@ -210,11 +212,11 @@ export const CommissionsPreviewSection: React.FC = () => {
                     </span>
                   </div>
                   <h3 className="font-heading font-semibold text-[15px] text-[#242120] group-hover:text-[#A64B3C] transition-colors">
-                    {pkg.title}
+                    <FormattedText text={pkg.title} inline disableLinks />
                   </h3>
-                  <p className="text-xs text-[#6E6863] line-clamp-2">
-                    {pkg.subtitle || pkg.description}
-                  </p>
+                  <div className="text-xs text-[#6E6863] leading-relaxed">
+                    <FormattedText text={pkg.subtitle || pkg.description} inline disableLinks />
+                  </div>
                 </div>
               </div>
             </button>

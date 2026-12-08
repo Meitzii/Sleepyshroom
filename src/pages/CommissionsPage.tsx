@@ -16,6 +16,8 @@ import {
 import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 import { parseJsonResponse } from '../utils/apiClient.ts';
 import { formatPriceRangeFromUsd, formatUsd } from '../utils/currency.ts';
 import type { CommissionPackage, CommissionQueueEntry, CommissionAttachment } from '../types/index.ts';
@@ -396,7 +398,7 @@ export const CommissionsPage: React.FC = () => {
                   <div className="aspect-square w-full bg-[#FAF5F0] overflow-hidden">
                     <ProtectedArtworkPreview
                       src={pkg.sampleImages[0]}
-                      alt={pkg.title}
+                      alt={stripRichFormatting(pkg.title)}
                       watermarkOpacity={0.16}
                       showWatermark={true}
                       containerClassName="relative w-full h-full select-none"
@@ -405,9 +407,16 @@ export const CommissionsPage: React.FC = () => {
                   </div>
 
                   <div className="p-4 sm:p-5 space-y-2 flex-1 flex flex-col justify-between">
-                    <h3 className="font-heading font-bold text-[15px] text-[#26201F] group-hover:text-[#A64B3C] transition-colors">
-                      {pkg.title}
-                    </h3>
+                    <div className="space-y-1">
+                      <h3 className="font-heading font-bold text-[15px] text-[#26201F] group-hover:text-[#A64B3C] transition-colors">
+                        <FormattedText text={pkg.title} inline disableLinks />
+                      </h3>
+                      {pkg.subtitle && (
+                        <div className="text-xs text-[#7A6B66] leading-relaxed">
+                          <FormattedText text={pkg.subtitle} inline disableLinks />
+                        </div>
+                      )}
+                    </div>
 
                     <div className="flex items-baseline justify-between gap-2 pt-1">
                       <span className="text-sm font-bold text-[#A64B3C] tabular-nums">
@@ -427,7 +436,7 @@ export const CommissionsPage: React.FC = () => {
           {activePackage && (
             <div className="rounded-3xl bg-[#FAF5F0]/80 border border-[#EAE1DA] p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#EAE1DA]">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#7A6B66]">
                     <span className="font-bold text-[#A64B3C] tabular-nums">
                       {formatPriceRangeFromUsd(
@@ -441,8 +450,13 @@ export const CommissionsPage: React.FC = () => {
                     <span className="tabular-nums">{activePackage.turnaroundDays}</span>
                   </div>
                   <h3 className="font-section-serif italic font-semibold text-2xl sm:text-[26px] text-[#26201F]">
-                    {activePackage.title}
+                    <FormattedText text={activePackage.title} inline />
                   </h3>
+                  {activePackage.subtitle && (
+                    <div className="text-xs sm:text-sm font-medium text-[#5C5350]">
+                      <FormattedText text={activePackage.subtitle} inline />
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -456,6 +470,12 @@ export const CommissionsPage: React.FC = () => {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
+
+              {activePackage.description && (
+                <div className="text-xs sm:text-sm text-[#5C5350] leading-relaxed">
+                  <FormattedText text={activePackage.description} />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 text-xs sm:text-[13px]">
                 <div className="space-y-2.5">

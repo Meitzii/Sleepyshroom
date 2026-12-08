@@ -44,6 +44,7 @@ export type ProductType =
 export interface Product {
   id: string;
   title: string;
+  subtitle?: string;
   slug: string;
   description: string;
   price: number;
@@ -111,6 +112,7 @@ export interface Collection {
 export interface ThemeBundle {
   id: string;
   title: string;
+  subtitle?: string;
   slug: string;
   collectionId: string;
   collectionSlug: string;

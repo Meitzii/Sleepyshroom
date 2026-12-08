@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { X, Trash2, ArrowRight, Tag, ShieldCheck } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
 import { EmptyCartIllustration, PaymentBadges } from '../common/Icons.tsx';
+import { FormattedText } from '../common/FormattedText.tsx';
+import { stripRichFormatting } from '../../utils/richText.ts';
 import { calculateCheckoutBreakdown, formatUsd } from '../../utils/currency.ts';
 
 export const CartDrawer: React.FC = () => {
@@ -91,14 +93,14 @@ export const CartDrawer: React.FC = () => {
                 {/* Thumbnail */}
                 <img
                   src={item.product.images[0]}
-                  alt={item.product.title}
+                  alt={stripRichFormatting(item.product.title)}
                   className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EAE1DA]"
                 />
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
                   <h4 className="font-heading font-bold text-sm text-[#26201F] truncate">
-                    {item.product.title}
+                    <FormattedText text={item.product.title} inline disableLinks />
                   </h4>
                   <p className="text-[11px] text-[#7A6F6B] font-medium mt-0.5">
                     {item.product.theme} · Digital Download

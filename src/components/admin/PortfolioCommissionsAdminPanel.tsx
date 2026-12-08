@@ -25,7 +25,10 @@ import {
   Mail,
 } from 'lucide-react';
 import { parseJsonResponse } from '../../utils/apiClient.ts';
+import { stripRichFormatting } from '../../utils/richText.ts';
+import { FormattedText } from '../common/FormattedText.tsx';
 import { ImageUploadField } from './ImageUploadField.tsx';
+import { RichTextField } from './RichTextField.tsx';
 import type {
   CommissionPackage,
   CommissionAdminRequest,
@@ -299,7 +302,7 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
           setEditingPkg(null);
           setIsNewPkg(false);
         }
-        onNotify(`Saved commission listing "${savedPkg.title}"!`);
+        onNotify(`Saved commission listing "${stripRichFormatting(savedPkg.title)}"!`);
         await onRefreshStorefront();
       } else {
         onError(parsed.data?.error || 'Could not save commission listing.');
@@ -312,7 +315,8 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
   };
 
   const handleDeletePackage = async (pkg: CommissionPackage) => {
-    if (!confirm(`Delete commission listing "${pkg.title}"? Existing requests remain in your records.`)) return;
+    const cleanTitle = stripRichFormatting(pkg.title);
+    if (!confirm(`Delete commission listing "${cleanTitle}"? Existing requests remain in your records.`)) return;
     try {
       const token = await getToken();
       const res = await fetch(`/api/admin/commission-packages/${encodeURIComponent(pkg.id)}`, {
@@ -322,7 +326,7 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
       const parsed = await parseJsonResponse<{ success?: boolean; error?: string }>(res);
       if (parsed.ok && parsed.data?.success) {
         setPackages((prev) => prev.filter((p) => p.id !== pkg.id));
-        onNotify(`Deleted commission listing "${pkg.title}".`);
+        onNotify(`Deleted commission listing "${cleanTitle}".`);
         await onRefreshStorefront();
       } else {
         onError(parsed.data?.error || 'Could not delete commission listing.');
@@ -774,14 +778,18 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
                 <div className="flex gap-4 items-start">
                   <img
                     src={pkg.sampleImages?.[0] || '/src/assets/images/commission_chibi_ych_1796613191819.jpg'}
-                    alt={pkg.title}
+                    alt={stripRichFormatting(pkg.title)}
                     className="w-20 h-20 rounded-2xl object-cover border border-[#E8C9C1] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-heading font-bold text-base text-[#1E1419] truncate">{pkg.title}</h4>
-                        <p className="text-[#45313D] font-medium mt-0.5">{pkg.subtitle}</p>
+                        <h4 className="font-heading font-bold text-base text-[#1E1419]">
+                          <FormattedText text={pkg.title} inline disableLinks />
+                        </h4>
+                        <div className="text-[#45313D] font-medium mt-0.5">
+                          <FormattedText text={pkg.subtitle} inline disableLinks />
+                        </div>
                       </div>
                       <div className="text-right shrink-0">
                         <span className="font-extrabold text-sm text-[#A64B3C] block">
@@ -844,7 +852,7 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
                       type="button"
                       onClick={() => void handleDeletePackage(pkg)}
                       className="p-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl cursor-pointer"
-                      aria-label={`Delete ${pkg.title}`}
+                      aria-label={`Delete ${stripRichFormatting(pkg.title)}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1479,7 +1487,7 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
           <div className="bg-[#F7F3E9] rounded-3xl max-w-2xl w-full p-6 border border-[#E8C9C1] shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E8C9C1] pb-3">
               <h3 className="font-heading font-bold text-base text-[#1E1419]">
-                {isNewPkg ? 'Add Commission Listing' : `Edit Commission Listing · ${editingPkg.title}`}
+                {isNewPkg ? 'Add Commission Listing' : `Edit Commission Listing · ${stripRichFormatting(editingPkg.title)}`}
               </h3>
               <button
                 type="button"
@@ -1493,19 +1501,21 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
               <div className="sm:col-span-2">
-                <label className="block font-bold mb-1">Commission Name *</label>
-                <input
-                  type="text"
+                <RichTextField
+                  label="Commission Name"
+                  required
+                  rows={1}
                   value={editingPkg.title}
-                  onChange={(e) => setEditingPkg({ ...editingPkg, title: e.target.value })}
+                  onChange={(val) => setEditingPkg({ ...editingPkg, title: val })}
                   placeholder="e.g. Chibi Icon YCH"
-                  className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
+                  helperText="Supports bold, italic, underline, bullets, links, and line breaks."
+                  previewInline
                 />
               </div>
               <div>
-                <label className="block font-bold mb-1">Availability</label>
+                <label className="block font-bold mb-1.5">Availability</label>
                 <select
                   value={editingPkg.active ? 'active' : 'paused'}
                   onChange={(e) => setEditingPkg({ ...editingPkg, active: e.target.value === 'active' })}
@@ -1551,25 +1561,22 @@ export const PortfolioCommissionsAdminPanel: React.FC<PortfolioCommissionsAdminP
               </div>
             </div>
 
-            <div>
-              <label className="block font-bold mb-1">Short Subtitle</label>
-              <input
-                type="text"
-                value={editingPkg.subtitle}
-                onChange={(e) => setEditingPkg({ ...editingPkg, subtitle: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-              />
-            </div>
+            <RichTextField
+              label="Short Subtitle"
+              rows={2}
+              value={editingPkg.subtitle}
+              onChange={(val) => setEditingPkg({ ...editingPkg, subtitle: val })}
+              placeholder="e.g. **Pastel chibi headshot** · Great for icons & badges"
+              previewInline
+            />
 
-            <div>
-              <label className="block font-bold mb-1">Description</label>
-              <textarea
-                rows={3}
-                value={editingPkg.description}
-                onChange={(e) => setEditingPkg({ ...editingPkg, description: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-              />
-            </div>
+            <RichTextField
+              label="Description"
+              rows={4}
+              value={editingPkg.description}
+              onChange={(val) => setEditingPkg({ ...editingPkg, description: val })}
+              placeholder="Describe style details, canvas size, what works best, or bullet highlights..."
+            />
 
             <ImageUploadField
               label="Primary Sample Preview Image"

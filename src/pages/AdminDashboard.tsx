@@ -51,6 +51,9 @@ import { NewsletterEmailsAdminPanel } from '../components/admin/NewsletterEmails
 import { ReviewsFaqsAdminPanel } from '../components/admin/ReviewsFaqsAdminPanel.tsx';
 import { PortfolioCommissionsAdminPanel } from '../components/admin/PortfolioCommissionsAdminPanel.tsx';
 import { ImageUploadField } from '../components/admin/ImageUploadField.tsx';
+import { RichTextField } from '../components/admin/RichTextField.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 import {
   PaypalIcon,
   GooglePayIcon,
@@ -451,6 +454,7 @@ export const AdminDashboard: React.FC = () => {
     setEditingProduct({
       id: `prod-${Date.now()}`,
       title: '',
+      subtitle: '',
       slug: '',
       description: '',
       price: 4.0,
@@ -581,6 +585,7 @@ export const AdminDashboard: React.FC = () => {
     const payload: Product = {
       ...editingProduct,
       title: editingProduct.title.trim(),
+      subtitle: (editingProduct.subtitle || '').trim(),
       resolutions:
         cleanedResolutions.length > 0
           ? cleanedResolutions
@@ -618,7 +623,7 @@ export const AdminDashboard: React.FC = () => {
 
       if (res.ok) {
         setIsProductModalOpen(false);
-        triggerSaveNotification(`Product "${payload.title}" saved successfully!`);
+        triggerSaveNotification(`Product "${stripRichFormatting(payload.title)}" saved successfully!`);
         void loadAdminData(token);
         refreshData();
       } else {
@@ -631,7 +636,8 @@ export const AdminDashboard: React.FC = () => {
   };
 
   const handleDeleteProduct = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+    const cleanTitle = stripRichFormatting(title);
+    if (!confirm(`Are you sure you want to delete "${cleanTitle}"?`)) return;
     try {
       const token = await getFreshAdminToken();
       const headers: Record<string, string> = {};
@@ -639,7 +645,7 @@ export const AdminDashboard: React.FC = () => {
 
       const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE', headers });
       if (res.ok) {
-        triggerSaveNotification(`Deleted product "${title}"`);
+        triggerSaveNotification(`Deleted product "${cleanTitle}"`);
         void loadAdminData(token);
         refreshData();
       } else {
@@ -1389,6 +1395,8 @@ export const AdminDashboard: React.FC = () => {
             if (!q) return true;
             return (
               prod.title.toLowerCase().includes(q) ||
+              (prod.subtitle || '').toLowerCase().includes(q) ||
+              stripRichFormatting(prod.title).toLowerCase().includes(q) ||
               (prod.theme || '').toLowerCase().includes(q) ||
               (prod.collection || '').toLowerCase().includes(q) ||
               (prod.category || '').toLowerCase().includes(q)
@@ -1481,7 +1489,7 @@ export const AdminDashboard: React.FC = () => {
                           <div className="flex items-center gap-4">
                             <img
                               src={prod.images[0]}
-                              alt={prod.title}
+                              alt={stripRichFormatting(prod.title)}
                               className={`w-16 h-12 rounded-xl shrink-0 border border-[#D5C2BB] ${
                                 isStat ? 'object-contain bg-[#FFFCF7] p-0.5' : 'object-cover'
                               }`}
@@ -1489,7 +1497,7 @@ export const AdminDashboard: React.FC = () => {
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
                                 <h4 className="font-heading font-bold text-sm text-[#1E1419]">
-                                  {prod.title}
+                                  <FormattedText text={prod.title} inline disableLinks />
                                 </h4>
                                 <span
                                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
@@ -1511,6 +1519,11 @@ export const AdminDashboard: React.FC = () => {
                                   {prod.status}
                                 </span>
                               </div>
+                              {prod.subtitle && (
+                                <p className="text-[11px] text-[#5C4952] mt-0.5 line-clamp-1">
+                                  <FormattedText text={prod.subtitle} inline disableLinks />
+                                </p>
+                              )}
                               <div className="flex items-center gap-2 text-xs text-[#33222C] font-medium mt-0.5 flex-wrap">
                                 <span>{isStat ? prod.theme || prod.collection || 'Digital Stationery' : prod.theme}</span>
                                 <span>·</span>
@@ -2083,7 +2096,7 @@ export const AdminDashboard: React.FC = () => {
                             </p>
                           )}
                           <p className="text-[11px] text-[#45313D] font-medium">
-                            Items: {o.items.map(i => i.title).join(', ')}
+                            Items: {o.items.map(i => stripRichFormatting(i.title)).join(', ')}
                           </p>
                         </div>
 
@@ -3653,21 +3666,33 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block font-bold text-[#1E1419] mb-1">Product Title *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={
-                        isStationeryModal
-                          ? 'e.g. Mushroom Field Cornell Notes Set'
-                          : 'e.g. Cozy Mushroom Rainy Window 4K Wallpaper'
-                      }
-                      value={editingProduct.title}
-                      onChange={e => setEditingProduct({ ...editingProduct, title: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl text-[#1E1419]"
-                    />
-                  </div>
+                  <RichTextField
+                    label="Product Title"
+                    required
+                    rows={1}
+                    placeholder={
+                      isStationeryModal
+                        ? 'e.g. Mushroom Field Cornell Notes Set'
+                        : 'e.g. Cozy Mushroom Rainy Window 4K Wallpaper'
+                    }
+                    value={editingProduct.title}
+                    onChange={val => setEditingProduct({ ...editingProduct, title: val })}
+                    helperText="Supports bold, italic, underline, bullets, numbered lists, links, and line breaks."
+                    previewInline
+                  />
+
+                  <RichTextField
+                    label="Product Subtitle"
+                    rows={1}
+                    placeholder={
+                      isStationeryModal
+                        ? 'e.g. **Hyperlinked PDF** · Printable A4 & Letter'
+                        : 'e.g. *4K Desktop & Lockscreen* · Instant Download'
+                    }
+                    value={editingProduct.subtitle || ''}
+                    onChange={val => setEditingProduct({ ...editingProduct, subtitle: val })}
+                    previewInline
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -3841,20 +3866,17 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block font-bold text-[#1E1419] mb-1">Description</label>
-                    <textarea
-                      rows={3}
-                      placeholder={
-                        isStationeryModal
-                          ? 'Describe the layout, tabs, templates, or sticker styles included...'
-                          : 'Describe the mood, artwork details, and device screens this pairs well with...'
-                      }
-                      value={editingProduct.description}
-                      onChange={e => setEditingProduct({ ...editingProduct, description: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
-                    />
-                  </div>
+                  <RichTextField
+                    label="Description"
+                    rows={4}
+                    placeholder={
+                      isStationeryModal
+                        ? 'Describe the layout, tabs, templates, or sticker styles included...'
+                        : 'Describe the mood, artwork details, and device screens this pairs well with...'
+                    }
+                    value={editingProduct.description}
+                    onChange={val => setEditingProduct({ ...editingProduct, description: val })}
+                  />
 
                   {/* Digital Package Specifications (Works for Wallpapers & Digital Stationery) */}
                   <div className="p-4 bg-white/80 rounded-2xl border border-[#E8C9C1] space-y-3">

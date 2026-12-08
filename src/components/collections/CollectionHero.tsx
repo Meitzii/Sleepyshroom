@@ -2,6 +2,7 @@ import React from 'react';
 import { Sparkles, Home, ChevronRight, Layers, Smartphone, Monitor } from 'lucide-react';
 import type { Collection } from '../../types/index.ts';
 import { useShop } from '../../context/ShopContext.tsx';
+import { FormattedText } from '../common/FormattedText.tsx';
 
 interface CollectionHeroProps {
   collection: Collection;
@@ -82,9 +83,9 @@ export const CollectionHero: React.FC<CollectionHeroProps> = ({ collection, tota
             </h1>
 
             {/* Charming Description */}
-            <p className="text-sm sm:text-base text-[#777777] leading-relaxed mb-8 max-w-xl">
-              {collection.description || 'Step into this peaceful collection of cozy illustrations, soft palettes, and tranquil digital aesthetics crafted for all your screens.'}
-            </p>
+            <div className="text-sm sm:text-base text-[#777777] leading-relaxed mb-8 max-w-xl">
+              <FormattedText text={collection.description || 'Step into this peaceful collection of cozy illustrations, soft palettes, and tranquil digital aesthetics crafted for all your screens.'} />
+            </div>
 
             {/* Collection Highlights / Meta */}
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-neutral-200 text-center sm:text-left">

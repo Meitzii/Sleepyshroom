@@ -28,6 +28,8 @@ import {
   ShieldLockIcon,
 } from '../components/common/Icons.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 
 interface OrderConfirmationPageProps {
   token: string;
@@ -515,14 +517,14 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                     <div className="flex items-center gap-4">
                       <img
                         src={item.image}
-                        alt={item.title}
+                        alt={stripRichFormatting(item.title)}
                         referrerPolicy="no-referrer"
                         className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EADCC8]"
                       />
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-heading font-bold text-sm sm:text-base text-[#292929]">
-                            {item.title}
+                            <FormattedText text={item.title} inline disableLinks />
                           </h3>
                           {(item.isBundle || childProducts.length > 0) && (
                             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#A64B3C]/10 text-[#A64B3C] border border-[#A64B3C]/20">
@@ -540,7 +542,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
 
                     <button
                       disabled={isBusy}
-                      onClick={() => handleDownloadFile(item.productId, item.title, item.downloadFileName)}
+                      onClick={() => handleDownloadFile(item.productId, stripRichFormatting(item.title), item.downloadFileName)}
                       className="px-5 py-3 bg-[#A64B3C] hover:bg-[#8E3E30] active:scale-98 text-[#FFFCF7] text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
                     >
                       {isBusy ? (
@@ -568,12 +570,14 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <img
                                   src={child.images[0]}
-                                  alt={child.title}
+                                  alt={stripRichFormatting(child.title)}
                                   referrerPolicy="no-referrer"
                                   className="w-9 h-9 rounded-lg object-cover border border-[#EADCC8] shrink-0"
                                 />
                                 <div className="min-w-0">
-                                  <p className="text-xs font-bold text-[#292929] truncate">{child.title}</p>
+                                  <p className="text-xs font-bold text-[#292929] truncate">
+                                    <FormattedText text={child.title} inline disableLinks />
+                                  </p>
                                   <p className="text-[10px] text-[#777777] capitalize truncate">
                                     {child.deviceTypes.join(', ')}
                                   </p>
@@ -582,7 +586,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                               <button
                                 type="button"
                                 disabled={isChildBusy}
-                                onClick={() => handleDownloadFile(child.id, child.title, child.downloadFileName)}
+                                onClick={() => handleDownloadFile(child.id, stripRichFormatting(child.title), child.downloadFileName)}
                                 className="px-2.5 py-1.5 bg-[#FFFCF7] hover:bg-[#A64B3C] text-[#292929] hover:text-[#FFFCF7] border border-[#EADCC8] rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 {isChildBusy ? (

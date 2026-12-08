@@ -40,6 +40,7 @@ import {
   normalizeCurrencyCode,
   type SupportedCurrencyCode,
 } from '../utils/currency.ts';
+import { stripRichFormatting } from '../utils/richText.ts';
 
 export interface GoogleSignInResult {
   success: boolean;
@@ -654,7 +655,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           item.product.bundleProductIds.includes(product.id)
       );
       if (coveringBundle) {
-        setLiveToast(`Already included in "${coveringBundle.product.title}" in your bag!`);
+        setLiveToast(`Already included in "${stripRichFormatting(coveringBundle.product.title)}" in your bag!`);
         setTimeout(() => setLiveToast(null), 4000);
         return prev;
       }
@@ -1688,7 +1689,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
 
       // 4. Show live notification toast
-      setLiveToast(`🎉 Freebie downloaded! "${product.title}" has started downloading.`);
+      setLiveToast(`🎉 Freebie downloaded! "${stripRichFormatting(product.title)}" has started downloading.`);
       setTimeout(() => setLiveToast(null), 5000);
     } catch (e) {
       console.error('Freebie download error:', e);

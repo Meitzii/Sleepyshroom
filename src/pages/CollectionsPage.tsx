@@ -3,6 +3,7 @@ import { Filter, SlidersHorizontal, Monitor, Smartphone, Tablet, Sparkles, X, Ch
 import { useShop } from '../context/ShopContext.tsx';
 import { ProductCard } from '../components/common/ProductCard.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 import { isStationeryCollection, isStationeryProduct } from '../data/stationeryCatalog.ts';
 
 export const CollectionsPage: React.FC = () => {
@@ -86,9 +87,12 @@ export const CollectionsPage: React.FC = () => {
     // Search filter
     if (searchFilter.trim()) {
       const q = searchFilter.toLowerCase().trim();
-      list = list.filter(p => 
+      list = list.filter(p =>
         p.title.toLowerCase().includes(q) ||
+        stripRichFormatting(p.title).toLowerCase().includes(q) ||
+        (p.subtitle || '').toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
+        stripRichFormatting(p.description).toLowerCase().includes(q) ||
         p.theme.toLowerCase().includes(q) ||
         p.collection.toLowerCase().includes(q)
       );

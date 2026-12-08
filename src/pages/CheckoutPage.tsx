@@ -54,6 +54,8 @@ import {
   ShieldLockIcon,
   ShroomLogoIcon,
 } from '../components/common/Icons.tsx';
+import { FormattedText } from '../components/common/FormattedText.tsx';
+import { stripRichFormatting } from '../utils/richText.ts';
 
 const BILLING_COUNTRIES = [
   'United States',
@@ -2217,13 +2219,13 @@ export const CheckoutPage: React.FC = () => {
                     <div key={item.product.id} className="flex items-center gap-3 p-2 bg-[#FFFCF7] rounded-2xl border border-[#EADCC8]">
                       <img
                         src={item.product.images[0]}
-                        alt={item.product.title}
+                        alt={stripRichFormatting(item.product.title)}
                         referrerPolicy="no-referrer"
                         className="w-12 h-12 object-cover rounded-xl shrink-0 border border-[#EADCC8]"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-bold text-[#292929] truncate">
-                          {item.product.title}
+                          <FormattedText text={item.product.title} inline disableLinks />
                         </p>
                         <div className="flex items-center gap-1.5 text-[11px] text-[#777777] font-medium mt-0.5">
                           {isMobile ? (
