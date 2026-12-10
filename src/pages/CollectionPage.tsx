@@ -206,11 +206,15 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
           return;
         }
 
+        const isFreeCol =
+          ctxCol.slug.toLowerCase() === 'free-wallpapers' ||
+          ctxCol.id.toLowerCase() === 'col-freebies';
         const matchedProds = products.filter(
           (p) =>
             p.status === 'published' &&
             !isStationeryProduct(p) &&
-            (p.collectionId === ctxCol.id ||
+            ((isFreeCol && (p.isFree || Number(p.price) === 0)) ||
+              p.collectionId === ctxCol.id ||
               p.collection.toLowerCase() === ctxCol.name.toLowerCase() ||
               p.theme?.toLowerCase() === ctxCol.name.toLowerCase())
         );

@@ -23,6 +23,7 @@ import { FormattedText } from '../components/common/FormattedText.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
 import { ProductReviewsSection } from '../components/product/ProductReviewsSection.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
+import { mergeProductsWithThemeBundles } from '../utils/bundleProduct.ts';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
   getStationeryCategoryLabel,
@@ -36,9 +37,14 @@ interface ProductDetailPageProps {
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) => {
-  const { products, addToCart, downloadFreebie, navigateTo, formatPrice, settings } = useShop();
+  const { products, bundles, addToCart, downloadFreebie, navigateTo, formatPrice, settings } = useShop();
 
-  const rawProduct = products.find(p => p.slug === slug || p.id === slug);
+  const mergedProducts = React.useMemo(
+    () => mergeProductsWithThemeBundles(products, bundles),
+    [products, bundles]
+  );
+
+  const rawProduct = mergedProducts.find(p => p.slug === slug || p.id === slug);
   const product =
     rawProduct && !isStationeryProductHiddenByCategory(rawProduct, settings?.stationeryCategoryVisibility)
       ? rawProduct
