@@ -29,8 +29,11 @@ import {
   DIGITAL_STATIONERY_CATEGORIES,
   DIGITAL_STATIONERY_COLLECTION_NAME,
   DIGITAL_STATIONERY_COLLECTION_SLUG,
+  getVisibleStationeryCategories,
+  isStationeryCategoryVisible,
   isStationeryCollection,
   isStationeryProduct,
+  isStationeryProductHiddenByCategory,
   matchesStationeryCategory,
   resolveStationeryRouteSlug,
 } from '../data/stationeryCatalog.ts';
@@ -67,10 +70,15 @@ function matchesCollectionCategory(product: Product, category: string): boolean 
 }
 
 export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
-  const { collections, products, bundles, navigateTo, formatPrice } = useShop();
+  const { collections, products, bundles, navigateTo, formatPrice, settings } = useShop();
 
   const stationeryRoute = useMemo(() => resolveStationeryRouteSlug(slug), [slug]);
   const isStationeryView = Boolean(stationeryRoute);
+
+  const visibleStationeryCategories = useMemo(
+    () => getVisibleStationeryCategories(settings?.stationeryCategoryVisibility),
+    [settings?.stationeryCategoryVisibility]
+  );
 
   const [loading, setLoading] = useState(!stationeryRoute);
   const [expiredInfo, setExpiredInfo] = useState<{ name: string; endDate?: string | null } | null>(null);
@@ -90,10 +98,15 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     sortBy: stationeryRoute ? 'newest' : 'featured',
   });
 
-  // All published Digital Stationery products (used on /collections/digital-stationery & category pages)
+  // All published & visible Digital Stationery products (used on /collections/digital-stationery & category pages)
   const allStationeryProducts = useMemo(() => {
-    return products.filter((p) => p.status === 'published' && isStationeryProduct(p));
-  }, [products]);
+    return products.filter(
+      (p) =>
+        p.status === 'published' &&
+        isStationeryProduct(p) &&
+        !isStationeryProductHiddenByCategory(p, settings?.stationeryCategoryVisibility)
+    );
+  }, [products, settings?.stationeryCategoryVisibility]);
 
   const stationeryThemes = useMemo(() => {
     return Array.from(new Set(allStationeryProducts.map((p) => p.theme).filter(Boolean)));
@@ -244,7 +257,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     if (isStationeryView) {
       return [
         { id: 'all', label: 'All Items', count: allStationeryProducts.length },
-        ...DIGITAL_STATIONERY_CATEGORIES.map((cat) => ({
+        ...visibleStationeryCategories.map((cat) => ({
           id: cat.id,
           label: cat.label,
           count: allStationeryProducts.filter((p) => matchesStationeryCategory(p, cat.id)).length,
@@ -275,7 +288,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
         count: collectionProducts.filter((p) => matchesCollectionCategory(p, 'bundle')).length,
       },
     ];
-  }, [isStationeryView, allStationeryProducts, collectionProducts]);
+  }, [isStationeryView, allStationeryProducts, visibleStationeryCategories, collectionProducts]);
 
   const availableProductTypes = useMemo(() => {
     if (isStationeryView) return [];
@@ -370,6 +383,44 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
 
   // Dedicated Digital Stationery Collection & Category View (mirrors /#collections layout)
   if (isStationeryView && stationeryRoute) {
+    if (
+      stationeryRoute.categoryDef &&
+      !isStationeryCategoryVisible(
+        stationeryRoute.categoryDef.id,
+        settings?.stationeryCategoryVisibility
+      )
+    ) {
+      return (
+        <div className="py-20 px-4 max-w-lg mx-auto text-center space-y-5">
+          <div className="w-16 h-16 rounded-full bg-[#FCF3E2] border border-[#EADCC8] flex items-center justify-center mx-auto">
+            <CalendarClock className="w-8 h-8 text-[#A64B3C]" />
+          </div>
+          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#292929]">
+            {stationeryRoute.categoryDef.label} Is Currently Tucked Away
+          </h1>
+          <p className="text-sm text-[#777777] font-medium leading-relaxed">
+            This digital stationery category is currently hidden while Mei prepares future designs. You can explore all currently available stationery items in our shop!
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => navigateTo('collections', DIGITAL_STATIONERY_COLLECTION_SLUG)}
+              className="px-5 py-3 rounded-xl bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold cursor-pointer"
+            >
+              Browse Digital Stationery
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="px-5 py-3 rounded-xl bg-[#FCF3E2] hover:bg-[#EADCC8] text-[#292929] border border-[#EADCC8] text-xs font-bold cursor-pointer"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     const activeCatMeta =
       filters.category !== 'all'
         ? DIGITAL_STATIONERY_CATEGORIES.find((c) => c.id === filters.category) || stationeryRoute.categoryDef
@@ -433,7 +484,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
               All Items
             </button>
 
-            {DIGITAL_STATIONERY_CATEGORIES.map((category) => {
+            {visibleStationeryCategories.map((category) => {
               const active = filters.category === category.id;
               return (
                 <button

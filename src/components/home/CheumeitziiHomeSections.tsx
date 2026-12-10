@@ -8,6 +8,7 @@ import { ProductCard } from '../common/ProductCard.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
   isStationeryProduct,
+  isStationeryProductHiddenByCategory,
 } from '../../data/stationeryCatalog.ts';
 
 type HomeShopTab = 'featured' | 'wallpapers' | 'stationery' | 'freebies';
@@ -20,12 +21,17 @@ const HOME_SHOP_TABS: { id: HomeShopTab; label: string }[] = [
 ];
 
 export const FeaturedShopProductsSection: React.FC = () => {
-  const { products, navigateTo } = useShop();
+  const { products, navigateTo, settings } = useShop();
   const [activeTab, setActiveTab] = useState<HomeShopTab>('featured');
 
   const published = useMemo(
-    () => products.filter((p) => p.status !== 'draft'),
-    [products]
+    () =>
+      products.filter(
+        (p) =>
+          p.status !== 'draft' &&
+          !isStationeryProductHiddenByCategory(p, settings?.stationeryCategoryVisibility)
+      ),
+    [products, settings?.stationeryCategoryVisibility]
   );
 
   const visibleProducts = useMemo(() => {
@@ -53,7 +59,10 @@ export const FeaturedShopProductsSection: React.FC = () => {
   if (published.length === 0) return null;
 
   return (
-    <section className="py-14 sm:py-18 bg-[#FFFDFB] border-b border-[#EAE1DA]">
+    <section
+      id="digital-shop"
+      className="py-14 sm:py-18 bg-[#FFFDFB] border-b border-[#EAE1DA] scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <SectionHeading

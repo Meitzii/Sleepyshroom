@@ -4,10 +4,14 @@ import { useShop } from '../context/ShopContext.tsx';
 import { ProductCard } from '../components/common/ProductCard.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
-import { isStationeryCollection, isStationeryProduct } from '../data/stationeryCatalog.ts';
+import {
+  isStationeryCollection,
+  isStationeryProduct,
+  isStationeryProductHiddenByCategory,
+} from '../data/stationeryCatalog.ts';
 
 export const CollectionsPage: React.FC = () => {
-  const { products, collections, viewParam, navigateTo, formatPrice } = useShop();
+  const { products, collections, viewParam, navigateTo, formatPrice, settings } = useShop();
 
   // Parse viewParam (e.g. "device=desktop", "theme=Sleepy+Garden", "search=autumn")
   const initialParams = useMemo(() => {
@@ -43,9 +47,13 @@ export const CollectionsPage: React.FC = () => {
 
   // Keep Wallpaper Collections strictly separate from Digital Stationery products (allow cross-search if user searches via header)
   const wallpaperProducts = useMemo(() => {
-    if (searchFilter.trim()) return products;
+    if (searchFilter.trim()) {
+      return products.filter(
+        (p) => !isStationeryProductHiddenByCategory(p, settings?.stationeryCategoryVisibility)
+      );
+    }
     return products.filter(p => !isStationeryProduct(p));
-  }, [products, searchFilter]);
+  }, [products, searchFilter, settings?.stationeryCategoryVisibility]);
 
   const wallpaperCollections = useMemo(() => {
     return collections.filter(c => !isStationeryCollection(c));

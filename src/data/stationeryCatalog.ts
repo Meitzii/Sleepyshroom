@@ -145,6 +145,58 @@ export interface StationeryRouteResolution {
   categoryDef: StationeryCategoryDefinition | null;
 }
 
+export const DEFAULT_STATIONERY_CATEGORY_VISIBILITY: Record<StationeryCategorySlug, boolean> = {
+  'digital-notes': true,
+  'digital-journals': false,
+  'calendars-schedules': false,
+  'to-do-lists': true,
+  'habit-mood-trackers': false,
+  'digital-stickers': true,
+  'budget-planners': false,
+};
+
+export function resolveStationeryCategoryVisibility(
+  visibility?: Partial<Record<string, boolean>> | null
+): Record<StationeryCategorySlug, boolean> {
+  const result: Record<StationeryCategorySlug, boolean> = {
+    ...DEFAULT_STATIONERY_CATEGORY_VISIBILITY,
+  };
+  if (visibility && typeof visibility === 'object') {
+    for (const cat of DIGITAL_STATIONERY_CATEGORIES) {
+      if (typeof visibility[cat.id] === 'boolean') {
+        result[cat.id] = Boolean(visibility[cat.id]);
+      }
+    }
+  }
+  return result;
+}
+
+export function isStationeryCategoryVisible(
+  categoryId?: string | null,
+  visibility?: Partial<Record<string, boolean>> | null
+): boolean {
+  const norm = normalizeStationerySlug(categoryId);
+  if (!isStationeryCategoryId(norm)) return true;
+  const resolved = resolveStationeryCategoryVisibility(visibility);
+  return resolved[norm] !== false;
+}
+
+export function isStationeryProductHiddenByCategory(
+  product: Partial<Product> | null | undefined,
+  visibility?: Partial<Record<string, boolean>> | null
+): boolean {
+  if (!product || !isStationeryProduct(product)) return false;
+  if (!isStationeryCategoryId(product.category)) return false;
+  return !isStationeryCategoryVisible(product.category, visibility);
+}
+
+export function getVisibleStationeryCategories(
+  visibility?: Partial<Record<string, boolean>> | null
+): StationeryCategoryDefinition[] {
+  const resolved = resolveStationeryCategoryVisibility(visibility);
+  return DIGITAL_STATIONERY_CATEGORIES.filter((cat) => resolved[cat.id] !== false);
+}
+
 export function resolveStationeryRouteSlug(slug?: string | null): StationeryRouteResolution | null {
   const norm = normalizeStationerySlug(slug);
   if (!norm) return null;

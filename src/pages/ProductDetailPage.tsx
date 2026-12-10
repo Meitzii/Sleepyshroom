@@ -28,6 +28,7 @@ import {
   getStationeryCategoryLabel,
   isStationeryCategoryId,
   isStationeryProduct,
+  isStationeryProductHiddenByCategory,
 } from '../data/stationeryCatalog.ts';
 
 interface ProductDetailPageProps {
@@ -35,9 +36,13 @@ interface ProductDetailPageProps {
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) => {
-  const { products, addToCart, downloadFreebie, navigateTo, formatPrice } = useShop();
+  const { products, addToCart, downloadFreebie, navigateTo, formatPrice, settings } = useShop();
 
-  const product = products.find(p => p.slug === slug || p.id === slug);
+  const rawProduct = products.find(p => p.slug === slug || p.id === slug);
+  const product =
+    rawProduct && !isStationeryProductHiddenByCategory(rawProduct, settings?.stationeryCategoryVisibility)
+      ? rawProduct
+      : undefined;
   const isStationery = isStationeryProduct(product);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -60,23 +65,24 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
           Design Not Found
         </h2>
         <p className="text-sm text-[#777777] font-medium mb-6">
-          The digital download you are looking for may have been retired or moved.
+          The digital download you are looking for may have been retired or temporarily tucked away.
         </p>
         <button
           onClick={() => navigateTo('collections')}
           className="px-6 py-3 bg-[#A64B3C] text-[#FFFCF7] rounded-xl text-sm font-bold hover:bg-[#8E3E30] transition-all cursor-pointer"
         >
-          Return to Wallpaper Collections
+          Return to Collections
         </button>
       </div>
     );
   }
 
-  // Related products from same category/collection/theme
+  // Related products from same category/collection/theme (excluding hidden stationery categories)
   const relatedProducts = products
     .filter(
       p =>
         p.id !== product.id &&
+        !isStationeryProductHiddenByCategory(p, settings?.stationeryCategoryVisibility) &&
         (isStationery
           ? isStationeryProduct(p)
           : !isStationeryProduct(p) && (p.theme === product.theme || p.collection === product.collection))

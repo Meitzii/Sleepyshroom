@@ -31,6 +31,15 @@ export const initialSettings: WebsiteSettings = {
   "showDesktopSection": true,
   "showMobileSection": true,
   "showBrandIntro": true,
+  "stationeryCategoryVisibility": {
+    "digital-notes": true,
+    "digital-journals": false,
+    "calendars-schedules": false,
+    "to-do-lists": true,
+    "habit-mood-trackers": false,
+    "digital-stickers": true,
+    "budget-planners": false
+  },
   "paymentProviders": {
     "paypalEnabled": true,
     "paypalAllowCards": true,

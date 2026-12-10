@@ -38,7 +38,12 @@ export const HeroSection: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => navigateTo('collections')}
+                onClick={() => {
+                  const shopSection = document.getElementById('digital-shop');
+                  if (shopSection) {
+                    shopSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#B04E45] hover:bg-[#913D36] active:scale-98 text-[#FFFFFF] text-sm font-semibold rounded-2xl transition-all cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <span>Browse Shop</span>

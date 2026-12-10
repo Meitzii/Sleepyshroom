@@ -13,6 +13,7 @@ import {
   Edit3, 
   Upload, 
   Eye, 
+  EyeOff,
   Save, 
   Check, 
   AlertCircle,
@@ -68,7 +69,9 @@ import {
   DIGITAL_STATIONERY_COLLECTION_NAME,
   getStationeryCategoryLabel,
   isStationeryCategoryId,
+  isStationeryCategoryVisible,
   isStationeryProduct,
+  resolveStationeryCategoryVisibility,
 } from '../data/stationeryCatalog.ts';
 import type { 
   Product, 
@@ -77,6 +80,7 @@ import type {
   Order, 
   ContactMessage,
   ContactMessageStatus,
+  StationeryCategorySlug,
 } from '../types/index.ts';
 
 export const AdminDashboard: React.FC = () => {
@@ -132,6 +136,9 @@ export const AdminDashboard: React.FC = () => {
         }),
         ...(src.commissionSettings || {}),
       },
+      stationeryCategoryVisibility: resolveStationeryCategoryVisibility(
+        src.stationeryCategoryVisibility ?? base.stationeryCategoryVisibility
+      ),
       announcements: src.announcements ?? base.announcements,
     };
   };
@@ -174,6 +181,7 @@ export const AdminDashboard: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [togglingCategoryId, setTogglingCategoryId] = useState<string | null>(null);
   const [settingsTableMissing, setSettingsTableMissing] = useState(false);
   const [copiedSiteSettingsSql, setCopiedSiteSettingsSql] = useState(false);
   const [verifyingOrderId, setVerifyingOrderId] = useState<string | null>(null);
@@ -718,6 +726,152 @@ export const AdminDashboard: React.FC = () => {
     } finally {
       setSavingSettings(false);
     }
+  };
+
+  const handleToggleStationeryCategory = async (categoryId: StationeryCategorySlug) => {
+    if (!settings) return;
+    const prevSettings = settings;
+    const currentVisibility = resolveStationeryCategoryVisibility(settings.stationeryCategoryVisibility);
+    const nextEnabled = currentVisibility[categoryId] === false;
+    const nextVisibility = {
+      ...currentVisibility,
+      [categoryId]: nextEnabled,
+    };
+    const nextSettingsState: WebsiteSettings = {
+      ...settings,
+      stationeryCategoryVisibility: nextVisibility,
+    };
+
+    setSettings(nextSettingsState);
+    setTogglingCategoryId(categoryId);
+    setErrorMessage(null);
+    setSettingsTableMissing(false);
+
+    try {
+      const token = await getFreshAdminToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const payload: WebsiteSettings = {
+        ...nextSettingsState,
+        socialMedia: normalizeSocialMediaSettings(nextSettingsState.socialMedia),
+      };
+
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const parsed = await parseJsonResponse<{
+        success?: boolean;
+        settings?: WebsiteSettings;
+        needsTableSetup?: boolean;
+        error?: string;
+      }>(res);
+
+      if (parsed.ok && parsed.data?.settings) {
+        const normalizedSaved = normalizeAdminSettings(parsed.data.settings);
+        setSettings(normalizedSaved);
+        applyUpdatedSettings(normalizedSaved);
+        const label = getStationeryCategoryLabel(categoryId);
+        triggerSaveNotification(
+          nextEnabled
+            ? `${label} is now visible on your storefront!`
+            : `${label} is now hidden from your storefront.`
+        );
+        await refreshData();
+      } else {
+        setSettings(prevSettings);
+        if (parsed.data?.needsTableSetup) setSettingsTableMissing(true);
+        setErrorMessage(
+          parsed.data?.error || 'Could not update category visibility. Please check your admin session.'
+        );
+      }
+    } catch {
+      setSettings(prevSettings);
+      setErrorMessage('Network error while updating stationery category visibility.');
+    } finally {
+      setTogglingCategoryId(null);
+    }
+  };
+
+  const renderStationeryVisibilityPanel = () => {
+    const resolvedVis = resolveStationeryCategoryVisibility(settings?.stationeryCategoryVisibility);
+    const visibleCount = DIGITAL_STATIONERY_CATEGORIES.filter((c) => resolvedVis[c.id] !== false).length;
+
+    return (
+      <div className="bg-[#F9F6F0] p-5 rounded-3xl border border-[#E8C9C1] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#8B6F7A]">
+              Digital Stationery Category Visibility
+            </h3>
+            <p className="text-[11px] text-[#33222C] mt-0.5">
+              Turn categories on or off anytime. Hidden categories stay safe in your catalog for future releases without appearing to shoppers.
+            </p>
+          </div>
+          <span className="text-xs font-bold text-[#292929] tabular-nums">
+            {visibleCount} of {DIGITAL_STATIONERY_CATEGORIES.length} visible
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {DIGITAL_STATIONERY_CATEGORIES.map((cat) => {
+            const isVisible = resolvedVis[cat.id] !== false;
+            const isSavingThis = togglingCategoryId === cat.id;
+            const itemCount = allProducts.filter(
+              (p) => isStationeryProduct(p) && String(p.category || '').toLowerCase() === cat.id
+            ).length;
+
+            return (
+              <div
+                key={cat.id}
+                className={`p-3.5 rounded-2xl border transition-colors flex items-center justify-between gap-3 ${
+                  isVisible
+                    ? 'bg-white border-[#E8C9C1]'
+                    : 'bg-[#FAF5F0]/75 border-[#E2D6D0]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="font-heading font-bold text-xs text-[#1E1419] truncate">
+                    {cat.label}
+                  </p>
+                  <p className="text-[11px] text-[#5C4952] font-medium mt-0.5 tabular-nums">
+                    {itemCount} item{itemCount === 1 ? '' : 's'} ·{' '}
+                    <span className={isVisible ? 'text-emerald-800 font-bold' : 'text-[#7A6F6B] font-semibold'}>
+                      {isVisible ? 'Visible' : 'Hidden'}
+                    </span>
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isVisible}
+                  aria-label={`Toggle ${cat.label} storefront visibility`}
+                  disabled={Boolean(togglingCategoryId)}
+                  onClick={() => handleToggleStationeryCategory(cat.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer shrink-0 disabled:opacity-60 ${
+                    isVisible
+                      ? 'bg-[#A64B3C] text-[#FFFCF7] border-[#A64B3C] hover:bg-[#8E3E30]'
+                      : 'bg-white text-[#5C4952] border-[#D5C2BB] hover:bg-[#FCF3E2] hover:text-[#1E1419]'
+                  }`}
+                >
+                  {isSavingThis ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : isVisible ? (
+                    <Eye className="w-3.5 h-3.5" />
+                  ) : (
+                    <EyeOff className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isVisible ? 'On' : 'Off'}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
   };
 
   const handleVerifyOrderWithPaypal = async (order: Order) => {
@@ -1462,6 +1616,8 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </div>
 
+              {productCatalogFilter === 'stationery' && renderStationeryVisibilityPanel()}
+
               {/* Products Table */}
               <div className="bg-[#F9F6F0] rounded-3xl border border-[#E8C9C1] overflow-hidden shadow-xs">
                 {filteredProducts.length === 0 ? (
@@ -1526,6 +1682,19 @@ export const AdminDashboard: React.FC = () => {
                               )}
                               <div className="flex items-center gap-2 text-xs text-[#33222C] font-medium mt-0.5 flex-wrap">
                                 <span>{isStat ? prod.theme || prod.collection || 'Digital Stationery' : prod.theme}</span>
+                                {isStat &&
+                                  isStationeryCategoryId(prod.category) &&
+                                  !isStationeryCategoryVisible(
+                                    prod.category,
+                                    settings?.stationeryCategoryVisibility
+                                  ) && (
+                                    <>
+                                      <span>·</span>
+                                      <span className="text-[#A64B3C] font-bold">
+                                        Category Hidden
+                                      </span>
+                                    </>
+                                  )}
                                 <span>·</span>
                                 <span className="capitalize">{(prod.deviceTypes || ['desktop']).join(', ')}</span>
                                 <span>·</span>
@@ -2494,6 +2663,10 @@ export const AdminDashboard: React.FC = () => {
                   folder="hero"
                 />
               </div>
+            </div>
+
+            <div className="border-t border-[#E8C9C1]/50 pt-6">
+              {renderStationeryVisibilityPanel()}
             </div>
 
             {/* Social Media Accounts Management */}
@@ -3709,11 +3882,17 @@ export const AdminDashboard: React.FC = () => {
                         className="w-full px-3 py-2 bg-white border border-[#E8C9C1] rounded-xl"
                       >
                         {isStationeryModal ? (
-                          DIGITAL_STATIONERY_CATEGORIES.map(cat => (
-                            <option key={cat.id} value={cat.id}>
-                              {cat.label}
-                            </option>
-                          ))
+                          DIGITAL_STATIONERY_CATEGORIES.map(cat => {
+                            const visible = isStationeryCategoryVisible(
+                              cat.id,
+                              settings?.stationeryCategoryVisibility
+                            );
+                            return (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.label}{!visible ? ' (Hidden on Shop)' : ''}
+                              </option>
+                            );
+                          })
                         ) : (
                           <>
                             <option value="desktop">Desktop Wallpapers</option>

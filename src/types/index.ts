@@ -171,6 +171,7 @@ export interface WebsiteSettings {
   showDesktopSection: boolean;
   showMobileSection: boolean;
   showBrandIntro: boolean;
+  stationeryCategoryVisibility?: Partial<Record<StationeryCategorySlug, boolean>>;
   paymentProviders: {
     paypalEnabled: boolean;
     paypalAllowCards: boolean;

@@ -3,6 +3,7 @@ import { Menu, Search, ShoppingBag, User, X, ArrowRight, Globe, ChevronDown, Che
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon } from './common/Icons.tsx';
 import { SUPPORTED_CURRENCIES } from '../utils/currency.ts';
+import { isStationeryProductHiddenByCategory } from '../data/stationeryCatalog.ts';
 
 interface HeaderProps {
   onOpenMenu: () => void;
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     navigateTo,
     activeView,
     products,
+    settings,
     user,
     currency,
     setCurrency,
@@ -34,6 +36,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
     normalizedQuery.length > 1
       ? products
           .filter((p) => {
+            if (isStationeryProductHiddenByCategory(p, settings?.stationeryCategoryVisibility)) {
+              return false;
+            }
             return (
               p.title.toLowerCase().includes(normalizedQuery) ||
               p.theme.toLowerCase().includes(normalizedQuery) ||
