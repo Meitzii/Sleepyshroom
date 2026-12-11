@@ -7,6 +7,7 @@ import { stripRichFormatting } from '../../utils/richText.ts';
 import { ProductCard } from '../common/ProductCard.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
+  isStationeryCollection,
   isStationeryProduct,
   isStationeryProductHiddenByCategory,
 } from '../../data/stationeryCatalog.ts';
@@ -15,7 +16,7 @@ import { resolveSearchFilterSettings } from '../../utils/searchFiltersConfig.ts'
 type HomeShopTab = 'featured' | 'wallpapers' | 'stationery' | 'freebies';
 
 export const FeaturedShopProductsSection: React.FC = () => {
-  const { products, navigateTo, settings } = useShop();
+  const { products, collections, navigateTo, settings } = useShop();
   const [activeTab, setActiveTab] = useState<HomeShopTab>('featured');
 
   const homeFilterCfg = useMemo(
@@ -65,6 +66,27 @@ export const FeaturedShopProductsSection: React.FC = () => {
     return list.slice(0, 4);
   }, [published, activeTab]);
 
+  // Display curated theme collections (excluding Free Wallpapers and Stationery)
+  const homeWallpaperCollections = useMemo(() => {
+    const hiddenSet = new Set(
+      (settings?.searchFilterSettings?.wallpapers?.hiddenThemeSlugs || []).map((s) => s.toLowerCase())
+    );
+    return collections
+      .filter(
+        (c) =>
+          !isStationeryCollection(c) &&
+          c.collectionType !== 'stationery' &&
+          c.status !== 'draft' &&
+          c.slug.toLowerCase() !== 'free-wallpapers' &&
+          c.id.toLowerCase() !== 'col-freebies' &&
+          c.name.trim().toLowerCase() !== 'free wallpapers' &&
+          !c.name.toLowerCase().includes('free wallpaper') &&
+          !hiddenSet.has(c.slug.toLowerCase()) &&
+          !hiddenSet.has(c.id.toLowerCase())
+      )
+      .slice(0, 4);
+  }, [collections, settings?.searchFilterSettings?.wallpapers?.hiddenThemeSlugs]);
+
   if (published.length === 0) return null;
 
   return (
@@ -72,7 +94,7 @@ export const FeaturedShopProductsSection: React.FC = () => {
       id="digital-shop"
       className="py-14 sm:py-18 bg-[#FFFDFB] border-b border-[#EAE1DA] scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
           <SectionHeading
             as="h2"
@@ -114,48 +136,99 @@ export const FeaturedShopProductsSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Compact Curated Shortcuts to Theme Collections & Stationery Studio */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-          <button
-            type="button"
-            onClick={() => navigateTo('collections')}
-            className="group text-left p-6 rounded-2xl bg-[#FAF5F0] hover:bg-[#FDF1EE]/80 border border-[#EAE1DA] flex items-center justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
-                <Layers className="w-3.5 h-3.5" />
-                <span>Curated Collections</span>
+        {/* Wallpaper Collections Display (Moved from Collections landing) */}
+        {homeWallpaperCollections.length > 0 && (
+          <div className="pt-8 border-t border-[#EAE1DA] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Curated Theme Sets</span>
+                </div>
+                <h3 className="font-heading font-semibold text-xl sm:text-2xl text-[#26201F]">
+                  Wallpaper Collections
+                </h3>
+                <p className="text-xs sm:text-sm text-[#7A6F6B]">
+                  Explore complete matching aesthetic sets for desktop, phone, and tablet.
+                </p>
               </div>
-              <h3 className="font-heading font-semibold text-base text-[#26201F]">
-                Wallpaper Theme Sets &amp; Bundles
-              </h3>
-              <p className="text-xs text-[#7A6F6B]">
-                Matching desktop, mobile &amp; tablet series—save when bundling a theme.
-              </p>
-            </div>
-            <ArrowRight className="w-4 h-4 text-[#7A6F6B] group-hover:text-[#B04E45] group-hover:translate-x-0.5 transition-all shrink-0" />
-          </button>
 
-          <button
-            type="button"
-            onClick={() => navigateTo('collections', DIGITAL_STATIONERY_COLLECTION_SLUG)}
-            className="group text-left p-6 rounded-2xl bg-[#FAF5F0] hover:bg-[#FCF5E8] border border-[#EAE1DA] flex items-center justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Desk &amp; iPad Goods</span>
-              </div>
-              <h3 className="font-heading font-semibold text-base text-[#26201F]">
-                Digital Stationery Studio
-              </h3>
-              <p className="text-xs text-[#7A6F6B]">
-                Planners, cozy digital notebooks, sticker sheets &amp; printable journaling templates.
-              </p>
+              <button
+                type="button"
+                onClick={() => navigateTo('collections')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B04E45] hover:text-[#913D36] transition-colors cursor-pointer self-start sm:self-end"
+              >
+                <span>Browse All Wallpapers</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <ArrowRight className="w-4 h-4 text-[#7A6F6B] group-hover:text-[#B04E45] group-hover:translate-x-0.5 transition-all shrink-0" />
-          </button>
-        </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {homeWallpaperCollections.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => navigateTo('collections', c.slug)}
+                  className="group text-left bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] hover:border-[#D4CCC3] overflow-hidden hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#FAF5F0] relative">
+                    <img
+                      src={c.coverImage || '/src/assets/images/theme_mushroom_dreams_1794020165115.jpg'}
+                      alt={stripRichFormatting(c.name)}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                    />
+                    {c.isNew && (
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#B04E45] text-white shadow-xs">
+                        NEW
+                      </span>
+                    )}
+                    {c.isLimitedEdition && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#26201F] text-white shadow-xs">
+                        LIMITED
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2.5">
+                    <div className="min-w-0 space-y-0.5">
+                      <h4 className="font-heading font-semibold text-sm sm:text-base text-[#26201F] group-hover:text-[#B04E45] transition-colors truncate">
+                        <FormattedText text={c.name} inline disableLinks />
+                      </h4>
+                      <p className="text-[11px] sm:text-xs text-[#7A6F6B]">
+                        {c.productCount ?? 0} {(c.productCount ?? 0) === 1 ? 'design' : 'designs'}
+                      </p>
+                    </div>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FAF5F0] group-hover:bg-[#FDF1EE] flex items-center justify-center shrink-0 transition-colors">
+                      <ArrowRight className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#B04E45] group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Digital Stationery Studio shortcut card */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => navigateTo('collections', DIGITAL_STATIONERY_COLLECTION_SLUG)}
+                className="group text-left p-5 sm:p-6 rounded-2xl bg-[#FAF5F0] hover:bg-[#FCF5E8] border border-[#EAE1DA] flex items-center justify-between gap-4 transition-colors cursor-pointer w-full"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Desk &amp; iPad Goods</span>
+                  </div>
+                  <h4 className="font-heading font-semibold text-base text-[#26201F]">
+                    Digital Stationery Studio
+                  </h4>
+                  <p className="text-xs text-[#7A6F6B]">
+                    Planners, cozy digital notebooks, sticker sheets &amp; printable journaling templates.
+                  </p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#7A6F6B] group-hover:text-[#B04E45] group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

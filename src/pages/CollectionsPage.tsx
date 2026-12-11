@@ -5,12 +5,9 @@ import {
   Monitor,
   Smartphone,
   Tablet,
-  Package,
-  Grid2x2,
   Search,
   X,
   Check,
-  ArrowRight,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { ProductCard } from '../components/common/ProductCard.tsx';
@@ -418,51 +415,6 @@ export const CollectionsPage: React.FC = () => {
           </SectionHeading>
         </div>
 
-        {/* Dedicated Theme Collection Landing Cards (automatically returns whenever search & filters are cleared) */}
-        {filterCfg.showLandingCardsWhenIdle && !hasActiveFilters && wallpaperCollections.length > 0 && (
-          <div className="mb-12">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {wallpaperCollections.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => navigateTo('collections', c.slug)}
-                  className="group text-left bg-[#FFFFFF] rounded-2xl border border-neutral-200 overflow-hidden hover:shadow-md transition-all cursor-pointer flex flex-col"
-                >
-                  <div className="aspect-16/10 w-full overflow-hidden bg-neutral-100 relative">
-                    <img
-                      src={c.coverImage}
-                      alt={stripRichFormatting(c.name)}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {c.isNew && (
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#A64B3C] text-[#FFFFFF] text-[10px] font-extrabold">
-                        NEW
-                      </span>
-                    )}
-                    {c.isLimitedEdition && (
-                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#292929] text-[#FFFFFF] text-[10px] font-extrabold">
-                        LIMITED
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-3.5 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-heading font-bold text-xs sm:text-sm text-[#292929] group-hover:text-[#A64B3C] truncate">
-                        {c.name}
-                      </p>
-                      <p className="text-[11px] text-[#777777] font-semibold">
-                        {c.productCount ?? 0} designs
-                      </p>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#A64B3C] shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Device & Format Segmented Control Filter Bar */}
         {filterCfg.showDeviceBar && (
           <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
@@ -533,58 +485,6 @@ export const CollectionsPage: React.FC = () => {
               >
                 <Tablet className="w-4 h-4" />
                 <span>{filterCfg.tabletLabel}</span>
-              </button>
-            )}
-            {filterCfg.showIconsFilter && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedType((prev) => (prev === 'icon_pack' ? 'all' : 'icon_pack'));
-                  setSelectedDevice('all');
-                  setOnlyFree(false);
-                }}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  selectedType === 'icon_pack'
-                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-                }`}
-              >
-                <Grid2x2 className="w-4 h-4" />
-                <span>{filterCfg.iconsLabel}</span>
-              </button>
-            )}
-            {filterCfg.showBundlesFilter && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedType((prev) => (prev === 'bundle' ? 'all' : 'bundle'));
-                  setSelectedDevice('all');
-                  setOnlyFree(false);
-                }}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  selectedType === 'bundle'
-                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-                }`}
-              >
-                <Package className="w-4 h-4" />
-                <span>{filterCfg.bundlesLabel}</span>
-              </button>
-            )}
-            {filterCfg.showFreebiesFilter && (
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlyFree((prev) => !prev);
-                  setSelectedType('all');
-                }}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  onlyFree
-                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs ring-2 ring-[#A64B3C]/40'
-                    : 'bg-[#FCF3E2] text-[#A64B3C] border-2 border-[#EADCC8] hover:bg-[#EADCC8]/40'
-                }`}
-              >
-                <span>🎁 {filterCfg.freebiesLabel} ({formatPrice(0)})</span>
               </button>
             )}
           </div>

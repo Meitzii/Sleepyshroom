@@ -358,12 +358,12 @@ export const SearchFilterSettingsPanel: React.FC<SearchFilterSettingsPanelProps>
             )}
           </div>
 
-          {/* Screen / Format Filter Buttons */}
+          {/* Screen Filter Buttons (Top Bar: All Screens, Desktop, Phone, Tablet) */}
           <div className="space-y-2.5 pt-2 border-t border-[#E8C9C1]/60">
             <h4 className="text-xs font-bold text-[#1E1419]">
-              Screen, Format &amp; Price Filter Options
+              Top Screen Filter Buttons (Desktop, Phone, Tablet)
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {renderToggleRow(
                 'Desktop Filter',
                 filterCfg.wallpapers.showDesktopFilter,
@@ -385,47 +385,36 @@ export const SearchFilterSettingsPanel: React.FC<SearchFilterSettingsPanelProps>
                 filterCfg.wallpapers.tabletLabel,
                 (label) => updateSection('wallpapers', { tabletLabel: label })
               )}
+            </div>
+          </div>
+
+          {/* Sidebar Filter Options (Icons, Bundles, Price) */}
+          <div className="space-y-2.5 pt-2 border-t border-[#E8C9C1]/60">
+            <h4 className="text-xs font-bold text-[#1E1419]">
+              Sidebar Filter Options (Icons, Bundles &amp; Price)
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {renderToggleRow(
-                'Icons Filter',
-                filterCfg.wallpapers.showIconsFilter,
-                (val) => updateSection('wallpapers', { showIconsFilter: val }),
-                filterCfg.wallpapers.iconsLabel,
-                (label) => updateSection('wallpapers', { iconsLabel: label })
-              )}
-              {renderToggleRow(
-                'Bundles Filter',
-                filterCfg.wallpapers.showBundlesFilter,
-                (val) => updateSection('wallpapers', { showBundlesFilter: val }),
-                filterCfg.wallpapers.bundlesLabel,
-                (label) => updateSection('wallpapers', { bundlesLabel: label })
-              )}
-              {renderToggleRow(
-                'Freebies Filter',
-                filterCfg.wallpapers.showFreebiesFilter,
-                (val) => updateSection('wallpapers', { showFreebiesFilter: val }),
-                filterCfg.wallpapers.freebiesLabel,
-                (label) => updateSection('wallpapers', { freebiesLabel: label })
-              )}
-              {renderToggleRow(
-                'Show Icons & Bundles Sidebar Group',
+                'Show Icons & Bundles Group',
                 filterCfg.wallpapers.showIconsBundlesGroup,
                 (val) => updateSection('wallpapers', { showIconsBundlesGroup: val }),
                 filterCfg.wallpapers.iconsBundlesGroupTitle,
                 (label) => updateSection('wallpapers', { iconsBundlesGroupTitle: label })
               )}
-              <div className="bg-white rounded-2xl border border-[#E8C9C1] p-3 space-y-2">
-                <label className="block text-xs font-bold text-[#1E1419]">
-                  Sidebar Icons Row Label
-                </label>
-                <input
-                  type="text"
-                  value={filterCfg.wallpapers.iconsSidebarLabel}
-                  onChange={(e) =>
-                    updateSection('wallpapers', { iconsSidebarLabel: e.target.value })
-                  }
-                  className="w-full px-3 py-1.5 text-xs bg-[#F9F6F0] border border-[#E8C9C1] rounded-xl text-[#1E1419]"
-                />
-              </div>
+              {renderToggleRow(
+                'Sidebar Icons Option',
+                filterCfg.wallpapers.showIconsFilter,
+                (val) => updateSection('wallpapers', { showIconsFilter: val }),
+                filterCfg.wallpapers.iconsSidebarLabel,
+                (label) => updateSection('wallpapers', { iconsSidebarLabel: label })
+              )}
+              {renderToggleRow(
+                'Sidebar Bundles Option',
+                filterCfg.wallpapers.showBundlesFilter,
+                (val) => updateSection('wallpapers', { showBundlesFilter: val }),
+                filterCfg.wallpapers.bundlesLabel,
+                (label) => updateSection('wallpapers', { bundlesLabel: label })
+              )}
               {renderToggleRow(
                 'Max Price Slider',
                 filterCfg.wallpapers.showPriceFilter,
