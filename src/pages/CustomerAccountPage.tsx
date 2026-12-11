@@ -11,7 +11,8 @@ import {
   CheckCircle, 
   AlertCircle,
   ShieldCheck,
-  Loader2
+  Loader2,
+  Send
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import type { Order } from '../types/index.ts';
@@ -59,6 +60,7 @@ export const CustomerAccountPage: React.FC = () => {
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState<{ text: string; isError?: boolean } | null>(null);
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [resendingOrderToken, setResendingOrderToken] = useState<string | null>(null);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -245,6 +247,39 @@ export const CustomerAccountPage: React.FC = () => {
         text: result.error || 'Download is locked until payment is confirmed.',
         isError: true,
       });
+    }
+  };
+
+  const handleResendOrderEmail = async (downloadToken: string, orderNumber: string) => {
+    if (!downloadToken || resendingOrderToken) return;
+    setResendingOrderToken(downloadToken);
+    setDownloadNotice(null);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(downloadToken)}/resend-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: downloadToken }),
+      });
+      const parsed = await parseJsonResponse<{ success?: boolean; message?: string; error?: string }>(res);
+      if (parsed.ok && parsed.data?.success) {
+        setDownloadNotice({
+          text:
+            parsed.data.message ||
+            `Download links & receipt for Order ${orderNumber} resent to your email!`,
+        });
+      } else {
+        setDownloadNotice({
+          text: parsed.data?.error || 'Could not resend download email right now.',
+          isError: true,
+        });
+      }
+    } catch {
+      setDownloadNotice({
+        text: 'Network error while resending download email.',
+        isError: true,
+      });
+    } finally {
+      setResendingOrderToken(null);
     }
   };
 
@@ -535,6 +570,16 @@ export const CustomerAccountPage: React.FC = () => {
               </div>
             )}
 
+            <div className="mt-5 pt-4 border-t border-[#EAE1DA] text-center">
+              <button
+                type="button"
+                onClick={() => navigateTo('confirmation', '')}
+                className="text-xs font-bold text-[#B04E45] hover:underline cursor-pointer"
+              >
+                Checked out as a guest? Find your digital downloads &rarr;
+              </button>
+            </div>
+
           </div>
 
         </div>
@@ -781,16 +826,26 @@ export const CustomerAccountPage: React.FC = () => {
 
         {/* Order History */}
         <section className="space-y-4">
-          <h2 className="font-heading font-bold text-xl text-[#292929] flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#A64B3C]" />
-            <span>Order History</span>
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading font-bold text-xl text-[#292929] flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-[#A64B3C]" />
+              <span>Order History</span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigateTo('confirmation', '')}
+              className="text-xs font-bold text-[#B04E45] hover:underline cursor-pointer"
+            >
+              Find Guest Order / Downloads
+            </button>
+          </div>
 
           {userOrders.length > 0 ? (
             <div className="bg-[#FFFFFF] rounded-3xl border border-neutral-200 divide-y divide-neutral-200 overflow-hidden">
               {userOrders.map(ord => {
                 const st = String(ord.paymentStatus || 'pending').toLowerCase();
                 const isPaid = st === 'paid' || st === 'completed';
+                const isResendingThis = resendingOrderToken === ord.downloadToken;
                 const badgeClass = isPaid
                   ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
                   : st === 'pending'
@@ -817,8 +872,8 @@ export const CustomerAccountPage: React.FC = () => {
                         {ord.paymentReference ? ` · Ref: ${ord.paymentReference}` : ''}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                      <div className="text-left sm:text-right">
                         <span className="text-base font-extrabold text-[#A64B3C] tabular-nums block">
                           {formatOrderMoney(ord.total, ord.currency)}
                         </span>
@@ -828,11 +883,27 @@ export const CustomerAccountPage: React.FC = () => {
                           </span>
                         )}
                       </div>
+                      {isPaid && ord.downloadToken && (
+                        <button
+                          type="button"
+                          disabled={isResendingThis}
+                          onClick={() => void handleResendOrderEmail(ord.downloadToken, ord.orderNumber)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5F0] hover:bg-[#FDF1EE] border border-[#EAE1DA] text-[11px] font-bold text-[#26201F] hover:text-[#B04E45] transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {isResendingThis ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Send className="w-3 h-3 text-[#B04E45]" />
+                          )}
+                          <span>{isResendingThis ? 'Sending...' : 'Resend Email'}</span>
+                        </button>
+                      )}
                       <button
+                        type="button"
                         onClick={() => navigateTo('confirmation', ord.downloadToken)}
-                        className="text-xs font-bold text-[#292929] hover:underline cursor-pointer"
+                        className="text-xs font-bold text-[#B04E45] hover:underline cursor-pointer"
                       >
-                        {isPaid ? 'View Receipt' : 'Verify Status'}
+                        {isPaid ? 'Download Page' : 'Verify Status'}
                       </button>
                     </div>
                   </div>

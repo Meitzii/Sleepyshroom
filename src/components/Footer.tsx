@@ -132,6 +132,15 @@ export const Footer: React.FC = () => {
                   Stationery Studio
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('confirmation', '')}
+                  className="hover:text-[#A64B3C] hover:underline transition-colors cursor-pointer text-left font-bold text-[#B04E45]"
+                >
+                  Find My Downloads &amp; Order
+                </button>
+              </li>
             </ul>
           </div>
 

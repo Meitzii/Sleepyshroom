@@ -14,6 +14,10 @@ import {
   RotateCcw,
   Copy,
   Check,
+  Mail,
+  HelpCircle,
+  Search,
+  Send,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import type { Order } from '../types/index.ts';
@@ -52,9 +56,77 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
   const [downloadFeedback, setDownloadFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
   const [setupTab, setSetupTab] = useState<'iphone' | 'android' | 'mac' | 'windows'>('iphone');
   const [copiedToken, setCopiedToken] = useState(false);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [resendResult, setResendResult] = useState<{ success: boolean; message: string } | null>(null);
+
+  // Recovery lookup state when order token is missing or not found
+  const [lookupOrderNumber, setLookupOrderNumber] = useState('');
+  const [lookupEmail, setLookupEmail] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+
   const clearedCartForTokenRef = useRef<string | null>(null);
   const attemptedCaptureKeyRef = useRef<string | null>(null);
   const autoPollCountRef = useRef(0);
+
+  const handleResendEmail = async () => {
+    if (!order?.downloadToken || resendingEmail) return;
+    setResendingEmail(true);
+    setResendResult(null);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(order.downloadToken)}/resend-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: order.downloadToken }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setResendResult({
+          success: true,
+          message: data.message || `Confirmation email and individual download links resent to ${order.customerEmail}!`,
+        });
+      } else {
+        setResendResult({
+          success: false,
+          message: data.error || 'Failed to resend confirmation email. Please try again shortly or contact support.',
+        });
+      }
+    } catch {
+      setResendResult({
+        success: false,
+        message: 'Network error while attempting to resend email.',
+      });
+    } finally {
+      setResendingEmail(false);
+    }
+  };
+
+  const handleLookupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lookupOrderNumber.trim() || !lookupEmail.trim() || lookingUp) return;
+    setLookingUp(true);
+    setLookupError(null);
+    try {
+      const res = await fetch('/api/orders/lookup-downloads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderNumber: lookupOrderNumber.trim(),
+          customerEmail: lookupEmail.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.downloadToken) {
+        navigateTo('confirmation', data.downloadToken);
+      } else {
+        setLookupError(data.error || 'Could not find a verified order matching that Order Number and Email.');
+      }
+    } catch {
+      setLookupError('Network error while looking up order. Please check your connection.');
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   const fetchVerifiedOrder = useCallback(async (showSpinner = false) => {
     if (!token) {
@@ -233,26 +305,95 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
 
   if (!order) {
     return (
-      <div className="py-20 text-center max-w-md mx-auto px-4">
-        <h2 className="font-heading font-bold text-2xl text-[#292929] mb-2">
-          Order Reference Unavailable
-        </h2>
-        <p className="text-sm text-[#777777] font-medium mb-6">
-          Could not locate this order. Please sign in to check your order history or return to checkout.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={() => navigateTo('account')}
-            className="px-6 py-3 bg-[#A64B3C] text-[#FFFCF7] rounded-xl text-sm font-bold hover:bg-[#8E3E30] transition-all cursor-pointer"
-          >
-            Go to My Account
-          </button>
-          <button
-            onClick={() => navigateTo('collections')}
-            className="px-6 py-3 bg-[#FFFCF7] text-[#292929] border border-[#EADCC8] rounded-xl text-sm font-bold hover:bg-[#FCF3E2] transition-all cursor-pointer"
-          >
-            Browse Wallpapers
-          </button>
+      <div className="py-14 sm:py-20 bg-[#FFFDFB]">
+        <div className="max-w-lg mx-auto px-4 sm:px-6">
+          <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-8 border border-[#EAE1DA] shadow-xs text-center space-y-6">
+            <div className="w-14 h-14 rounded-2xl bg-[#FDF1EE] text-[#B04E45] flex items-center justify-center mx-auto">
+              <Download className="w-7 h-7" />
+            </div>
+
+            <div className="space-y-2">
+              <SectionHeading as="h1" size="md">
+                Find Your Digital Downloads
+              </SectionHeading>
+              <p className="text-xs sm:text-sm text-[#7A6F6B] leading-relaxed">
+                Need to access your files or lost your download link? Enter your Order Number and Email to open your on-site download portal and resend your download links.
+              </p>
+            </div>
+
+            <form onSubmit={handleLookupSubmit} className="space-y-4 text-left">
+              <div>
+                <label className="block text-xs font-semibold text-[#26201F] mb-1.5">
+                  Order Number
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={lookupOrderNumber}
+                  onChange={(e) => setLookupOrderNumber(e.target.value)}
+                  placeholder="e.g. CHM-1001"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FAF5F0] border border-[#EAE1DA] text-sm text-[#26201F] placeholder:text-[#A89F9B] focus:outline-none focus:border-[#B04E45] transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#26201F] mb-1.5">
+                  Customer Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={lookupEmail}
+                  onChange={(e) => setLookupEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FAF5F0] border border-[#EAE1DA] text-sm text-[#26201F] placeholder:text-[#A89F9B] focus:outline-none focus:border-[#B04E45] transition-colors"
+                />
+              </div>
+
+              {lookupError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{lookupError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={lookingUp}
+                className="w-full py-3 bg-[#B04E45] hover:bg-[#913D36] text-[#FFFFFF] text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {lookingUp ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Searching Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4" />
+                    <span>Find &amp; Unlock Downloads</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="pt-4 border-t border-[#EAE1DA] flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#7A6F6B]">
+              <button
+                type="button"
+                onClick={() => navigateTo('account')}
+                className="hover:text-[#B04E45] transition-colors cursor-pointer"
+              >
+                View Account Order History
+              </button>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={() => navigateTo('contact')}
+                className="hover:text-[#B04E45] transition-colors cursor-pointer"
+              >
+                Need Help? Contact Support
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -453,7 +594,9 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
           </SectionHeading>
 
           <p className="text-sm sm:text-base text-[#777777] font-medium">
-            Payment verified via {providerDisplay}. Your digital wallpapers are unlocked for{' '}
+            {isFreePromoOrder || Number(order.total || 0) === 0
+              ? `Confirmed via ${providerDisplay}. Your digital creations are unlocked for `
+              : `Payment verified via ${providerDisplay}. Your digital creations are unlocked for `}
             <strong className="text-[#292929] font-bold">{order.customerEmail}</strong>.
           </p>
         </div>
@@ -476,6 +619,68 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
           </div>
         )}
 
+        {/* Dual Delivery Card: Automated Email + On-Site Access */}
+        <div className="bg-[#FAF5F0] rounded-2xl p-4 sm:p-5 border border-[#EAE1DA] mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#EAE1DA] text-[#B04E45] flex items-center justify-center shrink-0 mt-0.5">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-heading font-bold text-sm text-[#26201F]">
+                  Automated Email &amp; Backup Delivery
+                </h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  Sent to Inbox
+                </span>
+              </div>
+              <p className="text-xs text-[#7A6F6B] leading-relaxed">
+                Individual download links for every purchased item have been sent to{' '}
+                <strong className="text-[#26201F] font-semibold">{order.customerEmail}</strong>. Keep this on-site page bookmarked as your permanent backup!
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <button
+              type="button"
+              disabled={resendingEmail}
+              onClick={handleResendEmail}
+              className="w-full sm:w-auto px-4 py-2.5 bg-[#FFFFFF] hover:bg-[#FDF1EE] text-[#26201F] border border-[#EAE1DA] hover:border-[#B04E45]/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              {resendingEmail ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B04E45]" />
+                  <span>Resending Email...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5 text-[#B04E45]" />
+                  <span>Resend Download Email</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Email Resend Feedback Notification */}
+        {resendResult && (
+          <div
+            className={`mb-6 p-4 rounded-2xl flex items-center gap-3 text-xs font-medium border ${
+              resendResult.success
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : 'bg-red-50 border-red-200 text-red-700'
+            }`}
+          >
+            {resendResult.success ? (
+              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-700" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-700" />
+            )}
+            <span>{resendResult.message}</span>
+          </div>
+        )}
+
         {/* Main Digital Downloads Card */}
         <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-8 border border-neutral-200 shadow-xs mb-8 space-y-6">
 
@@ -489,7 +694,8 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
               </h2>
             </div>
             <span className="text-xs font-semibold text-[#777777] tabular-nums">
-              Paid on {new Date(order.paidAt || order.createdAt).toLocaleDateString()}
+              {isFreePromoOrder || Number(order.total || 0) === 0 ? 'Confirmed on' : 'Paid on'}{' '}
+              {new Date(order.paidAt || order.createdAt).toLocaleDateString()}
             </span>
           </div>
 
@@ -753,7 +959,9 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
               </div>
 
               <div className="text-left sm:text-right">
-                <span className="text-[11px] text-[#777777] font-semibold block">Total Paid</span>
+                <span className="text-[11px] text-[#777777] font-semibold block">
+                  {isFreePromoOrder || Number(order.total || 0) === 0 ? 'Order Total' : 'Total Paid'}
+                </span>
                 <span className="text-lg font-extrabold text-[#A64B3C] tabular-nums">
                   {formatOrderMoney(order.total, order.currency)}
                 </span>
@@ -821,6 +1029,30 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
             </div>
           </div>
 
+        </div>
+
+        {/* Dedicated Support Contact Box */}
+        <div className="bg-[#FAF5F0] rounded-2xl p-5 border border-[#EAE1DA] mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#EAE1DA] text-[#B04E45] flex items-center justify-center shrink-0 mt-0.5">
+              <HelpCircle className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <h4 className="font-heading font-bold text-sm text-[#26201F]">
+                Need help with your downloads or didn't receive your files?
+              </h4>
+              <p className="text-xs text-[#7A6F6B] leading-relaxed">
+                Contact Mei at <strong className="text-[#26201F]">shop.sleepyshroom@gmail.com</strong> with Order <strong className="text-[#B04E45]">#{order.orderNumber}</strong>. We'll make sure you get your high-resolution files right away!
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigateTo('contact')}
+            className="px-4 py-2.5 bg-[#B04E45] hover:bg-[#913D36] text-[#FFFFFF] text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 whitespace-nowrap text-center"
+          >
+            Contact Support
+          </button>
         </div>
 
         {/* Next Actions */}

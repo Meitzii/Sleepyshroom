@@ -45,6 +45,7 @@ import {
   handleAuthorizedDownload,
   handleAdminListEmailLogs,
   handleAdminResendOrderConfirmation,
+  handleCustomerResendDownloadEmail,
 } from './lib/checkout-service.js';
 import {
   handleNewsletterSubscribe,
@@ -1049,6 +1050,46 @@ app.get('/api/orders/:idOrToken', async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[Order Lookup Error]', err);
     res.status(500).json({ error: 'Unable to load order.' });
+  }
+});
+
+// Customer-Facing Order Download Email Resend & Lookup APIs (must precede /api/orders/:idOrToken)
+app.post('/api/orders/resend-download-email', async (req: Request, res: Response) => {
+  try {
+    const result = await handleCustomerResendDownloadEmail(req);
+    res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('[Customer Resend Email Error]', err);
+    res.status(500).json({ success: false, error: 'Unable to resend confirmation email.' });
+  }
+});
+
+app.post('/api/orders/lookup-downloads', async (req: Request, res: Response) => {
+  try {
+    const orderNumber = String(req.body?.orderNumber || '').trim();
+    const customerEmail = String(req.body?.customerEmail || req.body?.email || '').trim().toLowerCase();
+    if (!orderNumber || !customerEmail) {
+      res.status(400).json({
+        success: false,
+        error: 'Please enter both your Order Number and the Email address used at checkout.',
+      });
+      return;
+    }
+    const result = await handleCustomerResendDownloadEmail(req);
+    res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('[Customer Lookup Downloads Error]', err);
+    res.status(500).json({ success: false, error: 'Unable to look up order downloads.' });
+  }
+});
+
+app.post('/api/orders/:idOrToken/resend-email', async (req: Request, res: Response) => {
+  try {
+    const result = await handleCustomerResendDownloadEmail(req, String(req.params.idOrToken || ''));
+    res.status(result.status).json(result.body);
+  } catch (err: any) {
+    console.error('[Customer Resend Email Error]', err);
+    res.status(500).json({ success: false, error: 'Unable to resend confirmation email.' });
   }
 });
 

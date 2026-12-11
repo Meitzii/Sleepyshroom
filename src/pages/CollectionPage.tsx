@@ -548,6 +548,29 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     return (
       <div className="py-8 sm:py-12 bg-[#FFFFFF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb Navigation */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#7A6F6B] font-medium mb-6 flex-wrap">
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="hover:text-[#B04E45] transition-colors cursor-pointer"
+            >
+              Home
+            </button>
+            <span className="text-[#A89F9B]">/</span>
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="hover:text-[#B04E45] transition-colors cursor-pointer"
+            >
+              Digital Shop
+            </button>
+            <span className="text-[#A89F9B]">/</span>
+            <span className="text-[#26201F] font-bold">
+              {pageTitle}
+            </span>
+          </nav>
+
           {/* Centered Page Header */}
           <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <SectionHeading as="h1" size="lg">

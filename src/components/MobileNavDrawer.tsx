@@ -16,6 +16,7 @@ import {
   Clock,
   Scale,
   Globe,
+  Download,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon } from './common/Icons.tsx';
@@ -257,6 +258,15 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
           >
             <User className="w-4 h-4 text-[#777777]" />
             <span>{user ? `Account (${user.name})` : 'Sign In / Account'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('confirmation', '')}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-[#B04E45] hover:bg-[#FDF1EE] transition-colors text-left cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#B04E45]" />
+            <span>Find My Downloads &amp; Order</span>
           </button>
 
           {isAdmin && (

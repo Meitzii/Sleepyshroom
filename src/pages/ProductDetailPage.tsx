@@ -418,34 +418,57 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               {/* Purchase or Freebie Action Buttons */}
               <div className="space-y-3 pt-2">
                 {Boolean(product.isFree || product.price === 0) ? (
-                  <button
-                    onClick={() => {
-                      setDownloading(true);
-                      downloadFreebie(product);
-                      setTimeout(() => setDownloading(false), 2500);
-                    }}
-                    className={`w-full py-4 px-6 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
-                      downloading
-                        ? 'bg-emerald-700 text-[#FFFCF7]'
-                        : 'bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] active:scale-98'
-                    }`}
-                  >
-                    {downloading ? (
-                      <>
-                        <Check className="w-5 h-5" />
-                        <span>Download Started! Check Your Downloads</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-5 h-5" />
-                        <span>
-                          {isStationery
-                            ? 'Download Free Stationery (Instant Access)'
-                            : 'Download Free Wallpaper (Instant Access)'}
-                        </span>
-                      </>
-                    )}
-                  </button>
+                  <div className="space-y-2.5">
+                    <button
+                      onClick={() => {
+                        setDownloading(true);
+                        downloadFreebie(product);
+                        setTimeout(() => setDownloading(false), 2500);
+                      }}
+                      className={`w-full py-4 px-6 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
+                        downloading
+                          ? 'bg-emerald-700 text-[#FFFCF7]'
+                          : 'bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] active:scale-98'
+                      }`}
+                    >
+                      {downloading ? (
+                        <>
+                          <Check className="w-5 h-5" />
+                          <span>Download Started! Check Your Downloads</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-5 h-5" />
+                          <span>
+                            {isStationery
+                              ? 'Download Free Stationery (Instant Access)'
+                              : 'Download Free Wallpaper (Instant Access)'}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                        added
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-[#FAF5F0] hover:bg-[#F3EBE3] border-[#EAE1DA] text-[#5C5350]'
+                      }`}
+                    >
+                      {added ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Added to Bag ($0.00) — Complete free checkout for email link</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          <span>Or Add to Bag ($0.00) for Email Delivery &amp; Order Portal</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <button

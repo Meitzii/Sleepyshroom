@@ -283,8 +283,8 @@ export const AdminDashboard: React.FC = () => {
       const [statsRes, contentRes, prodsRes, colsRes, ordersRes, checkoutCfgRes] = await Promise.all([
         fetch(`/api/admin/stats?${bust}`, { headers: authHeaders, cache: 'no-store' }),
         fetch(`/api/admin/content?${bust}`, { headers: authHeaders, cache: 'no-store' }),
-        fetch(`/api/products?includeDrafts=true&${bust}`, { cache: 'no-store' }),
-        fetch(`/api/collections?includeAll=true&${bust}`, { cache: 'no-store' }),
+        fetch(`/api/products?includeDrafts=true&${bust}`, { headers: authHeaders, cache: 'no-store' }),
+        fetch(`/api/collections?includeAll=true&${bust}`, { headers: authHeaders, cache: 'no-store' }),
         fetch(`/api/orders?${bust}`, { headers: authHeaders, cache: 'no-store' }),
         fetch(`/api/checkout?${bust}`, { cache: 'no-store' }),
       ]);
