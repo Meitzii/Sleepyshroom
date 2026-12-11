@@ -1,6 +1,16 @@
 import React from 'react';
-import { SlidersHorizontal, X, Check, RotateCcw, Sparkles, Tag } from 'lucide-react';
+import {
+  SlidersHorizontal,
+  X,
+  Check,
+  RotateCcw,
+  Sparkles,
+  Tag,
+  Search,
+} from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
+import type { SearchFilterSettings } from '../../types/index.ts';
+import { resolveSearchFilterSettings } from '../../utils/searchFiltersConfig.ts';
 
 export interface CollectionFilterState {
   category: string;
@@ -21,6 +31,9 @@ interface CollectionFiltersProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   showBundleToggle?: boolean;
+  searchQuery?: string;
+  onSearchChange?: (val: string) => void;
+  filterConfig?: SearchFilterSettings['collectionDetail'];
 }
 
 export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
@@ -33,8 +46,13 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
   mobileOpen,
   onCloseMobile,
   showBundleToggle = true,
+  searchQuery = '',
+  onSearchChange,
+  filterConfig,
 }) => {
-  const { formatPrice } = useShop();
+  const { formatPrice, settings } = useShop();
+  const cfg =
+    filterConfig || resolveSearchFilterSettings(settings?.searchFilterSettings).collectionDetail;
   const maxSlider = Math.max(10, Math.ceil(priceCeiling));
 
   return (
@@ -55,7 +73,7 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
         <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#292929] flex items-center gap-1.5">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#A64B3C]" />
-            <span>Filter Collection</span>
+            <span>{cfg.sidebarTitle}</span>
           </span>
           <div className="flex items-center gap-2">
             {hasActiveFilters && (
@@ -81,53 +99,82 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
           </div>
         </div>
 
-        {/* Quick Toggles */}
-        <div className="space-y-2.5">
-          <h3 className="text-xs font-bold text-[#292929]">Highlights & Offers</h3>
-          <button
-            type="button"
-            onClick={() => onChange({ onSaleOnly: !filters.onSaleOnly })}
-            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-              filters.onSaleOnly
-                ? 'bg-[#A64B3C] text-[#FFFCF7] border-[#8E3E30] shadow-xs'
-                : 'bg-[#FFFFFF] text-[#292929] border-neutral-200 hover:border-[#A64B3C]/40 hover:bg-neutral-50'
-            }`}
-          >
-            <span className="flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5" />
-              <span>On Sale Only</span>
-            </span>
-            {filters.onSaleOnly && <Check className="w-3.5 h-3.5" />}
-          </button>
+        {/* Optional Collection Search Bar */}
+        {cfg.showSearchBar && onSearchChange && (
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={cfg.searchPlaceholder}
+              aria-label="Search inside collection"
+              className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFFCF7] border border-[#EADCC8] rounded-xl text-[#292929] font-medium placeholder-[#777777] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear collection search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#292929] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
 
-          {showBundleToggle && (
-            <button
-              type="button"
-              onClick={() =>
-                onChange({
-                  bundlesOnly: !filters.bundlesOnly,
-                  category: !filters.bundlesOnly ? 'bundle' : 'all',
-                })
-              }
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                filters.bundlesOnly
-                  ? 'bg-[#A64B3C] text-[#FFFCF7] border-[#8E3E30] shadow-xs'
-                  : 'bg-[#FFFFFF] text-[#292929] border-neutral-200 hover:border-[#A64B3C]/40 hover:bg-neutral-50'
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Theme Bundles Only</span>
-              </span>
-              {filters.bundlesOnly && <Check className="w-3.5 h-3.5" />}
-            </button>
-          )}
-        </div>
+        {/* Quick Toggles */}
+        {cfg.showHighlightsGroup && (cfg.showOnSaleToggle || (showBundleToggle && cfg.showBundlesToggle)) && (
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-bold text-[#292929]">{cfg.highlightsGroupTitle}</h3>
+            {cfg.showOnSaleToggle && (
+              <button
+                type="button"
+                onClick={() => onChange({ onSaleOnly: !filters.onSaleOnly })}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  filters.onSaleOnly
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] border-[#8E3E30] shadow-xs'
+                    : 'bg-[#FFFFFF] text-[#292929] border-neutral-200 hover:border-[#A64B3C]/40 hover:bg-neutral-50'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  <span>{cfg.onSaleLabel}</span>
+                </span>
+                {filters.onSaleOnly && <Check className="w-3.5 h-3.5" />}
+              </button>
+            )}
+
+            {showBundleToggle && cfg.showBundlesToggle && (
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({
+                    bundlesOnly: !filters.bundlesOnly,
+                    category: !filters.bundlesOnly ? 'bundle' : 'all',
+                  })
+                }
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  filters.bundlesOnly
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] border-[#8E3E30] shadow-xs'
+                    : 'bg-[#FFFFFF] text-[#292929] border-neutral-200 hover:border-[#A64B3C]/40 hover:bg-neutral-50'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{cfg.bundlesOnlyLabel}</span>
+                </span>
+                {filters.bundlesOnly && <Check className="w-3.5 h-3.5" />}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Product Type */}
-        {availableProductTypes.length > 1 && (
+        {cfg.showProductTypeGroup && availableProductTypes.length > 1 && (
           <div className="border-t border-neutral-200 pt-4 space-y-2">
-            <h3 className="text-xs font-bold text-[#292929]">Product Type</h3>
+            <h3 className="text-xs font-bold text-[#292929]">{cfg.productTypeGroupTitle}</h3>
             <div className="space-y-1.5">
               {['all', ...availableProductTypes].map((type) => {
                 const labelMap: Record<string, string> = {
@@ -159,28 +206,30 @@ export const CollectionFilters: React.FC<CollectionFiltersProps> = ({
         )}
 
         {/* Max Price Filter */}
-        <div className="border-t border-[#EADCC8] pt-4">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-bold text-[#292929]">Maximum Price</h3>
-            <span className="text-xs font-extrabold text-[#A64B3C] tabular-nums">
-              {formatPrice(filters.maxPrice)}
-            </span>
+        {cfg.showPriceFilter && (
+          <div className="border-t border-[#EADCC8] pt-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-bold text-[#292929]">{cfg.priceFilterLabel}</h3>
+              <span className="text-xs font-extrabold text-[#A64B3C] tabular-nums">
+                {formatPrice(filters.maxPrice)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={maxSlider}
+              step={0.5}
+              value={filters.maxPrice}
+              onChange={(e) => onChange({ maxPrice: Number(e.target.value) })}
+              aria-label="Filter by maximum price"
+              className="w-full accent-[#A64B3C] cursor-pointer"
+            />
+            <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
+              <span>Free ({formatPrice(0)})</span>
+              <span>{formatPrice(maxSlider)}</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={maxSlider}
-            step={0.5}
-            value={filters.maxPrice}
-            onChange={(e) => onChange({ maxPrice: Number(e.target.value) })}
-            aria-label="Filter by maximum price"
-            className="w-full accent-[#A64B3C] cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-            <span>Free ({formatPrice(0)})</span>
-            <span>{formatPrice(maxSlider)}</span>
-          </div>
-        </div>
+        )}
 
         {mobileOpen && (
           <button

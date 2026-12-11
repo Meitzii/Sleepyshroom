@@ -22,6 +22,10 @@ import {
   mergeProductsWithThemeBundles,
 } from '../utils/bundleProduct.ts';
 import {
+  matchesCustomSearchTag,
+  resolveSearchFilterSettings,
+} from '../utils/searchFiltersConfig.ts';
+import {
   isStationeryCollection,
   isStationeryProduct,
   isStationeryProductHiddenByCategory,
@@ -60,6 +64,11 @@ export const CollectionsPage: React.FC = () => {
     return params;
   }, [viewParam]);
 
+  const filterCfg = useMemo(
+    () => resolveSearchFilterSettings(settings?.searchFilterSettings).wallpapers,
+    [settings?.searchFilterSettings]
+  );
+
   const [selectedDevice, setSelectedDevice] = useState<string>(initialParams.device || 'all');
   const [selectedType, setSelectedType] = useState<'all' | 'icon_pack' | 'bundle'>(() => {
     if (initialParams.type === 'icon_pack' || initialParams.type === 'bundle') {
@@ -69,12 +78,20 @@ export const CollectionsPage: React.FC = () => {
   });
   const [selectedTheme, setSelectedTheme] = useState<string>(initialParams.theme || 'all');
   const [selectedCollection, setSelectedCollection] = useState<string>(initialParams.collection || 'all');
-  const [sortBy, setSortBy] = useState<string>('newest');
+  const [selectedCustomTagId, setSelectedCustomTagId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<string>(filterCfg.defaultSort || 'newest');
+  const [userChangedSort, setUserChangedSort] = useState(false);
   const [searchFilter, setSearchFilter] = useState<string>(initialParams.search || '');
   const [onlyFree, setOnlyFree] = useState<boolean>(
     initialParams.free === 'true' || initialParams.collection === 'Free Wallpapers'
   );
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  useEffect(() => {
+    if (!userChangedSort) {
+      setSortBy(filterCfg.defaultSort || 'newest');
+    }
+  }, [filterCfg.defaultSort, userChangedSort]);
 
   // Sync when viewParam changes externally
   useEffect(() => {
@@ -86,6 +103,7 @@ export const CollectionsPage: React.FC = () => {
     );
     setSelectedTheme(initialParams.theme || 'all');
     setSelectedCollection(initialParams.collection || 'all');
+    setSelectedCustomTagId(null);
     setSearchFilter(initialParams.search || '');
     setOnlyFree(initialParams.free === 'true' || initialParams.collection === 'Free Wallpapers');
   }, [initialParams]);
@@ -119,20 +137,31 @@ export const CollectionsPage: React.FC = () => {
     return collections.filter((c) => !isStationeryCollection(c));
   }, [collections]);
 
-  // Uniform Theme/Collection options matching the top Wallpaper Collections + always including Free Wallpapers
+  // Uniform Theme/Collection options matching the top Wallpaper Collections + always including Free Wallpapers (respecting hiddenThemeSlugs)
   const themeOptions: UniformThemeOption[] = useMemo(() => {
-    const opts: UniformThemeOption[] = wallpaperCollections.map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      theme: c.theme,
-      isFreeCollection:
-        c.slug.toLowerCase() === 'free-wallpapers' ||
-        c.id.toLowerCase() === 'col-freebies' ||
-        c.name.trim().toLowerCase() === 'free wallpapers',
-    }));
+    const hiddenSet = new Set(filterCfg.hiddenThemeSlugs.map((s) => s.toLowerCase()));
+    const opts: UniformThemeOption[] = wallpaperCollections
+      .filter(
+        (c) =>
+          !hiddenSet.has(c.slug.toLowerCase()) &&
+          !hiddenSet.has(c.id.toLowerCase())
+      )
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        theme: c.theme,
+        isFreeCollection:
+          c.slug.toLowerCase() === 'free-wallpapers' ||
+          c.id.toLowerCase() === 'col-freebies' ||
+          c.name.trim().toLowerCase() === 'free wallpapers',
+      }));
 
-    if (!opts.some((opt) => opt.isFreeCollection)) {
+    if (
+      !hiddenSet.has('free-wallpapers') &&
+      !hiddenSet.has('col-freebies') &&
+      !opts.some((opt) => opt.isFreeCollection)
+    ) {
       opts.push({
         id: 'col-freebies',
         name: 'Free Wallpapers',
@@ -143,7 +172,17 @@ export const CollectionsPage: React.FC = () => {
     }
 
     return opts;
-  }, [wallpaperCollections]);
+  }, [wallpaperCollections, filterCfg.hiddenThemeSlugs]);
+
+  const activeCustomTags = useMemo(
+    () => filterCfg.customTags.filter((tag) => tag.enabled !== false),
+    [filterCfg.customTags]
+  );
+
+  const selectedCustomTag = useMemo(
+    () => activeCustomTags.find((tag) => tag.id === selectedCustomTagId) || null,
+    [activeCustomTags, selectedCustomTagId]
+  );
 
   const matchedSelectedThemeOption = useMemo(() => {
     if (selectedTheme === 'all') return null;
@@ -225,6 +264,11 @@ export const CollectionsPage: React.FC = () => {
       }
     }
 
+    // Custom admin filter tag
+    if (selectedCustomTag) {
+      list = list.filter((p) => matchesCustomSearchTag(p, selectedCustomTag));
+    }
+
     // Freebie filter
     if (onlyFree) {
       list = list.filter((p) => p.isFree || Number(p.price) === 0);
@@ -269,6 +313,7 @@ export const CollectionsPage: React.FC = () => {
     selectedTheme,
     matchedSelectedThemeOption,
     selectedCollection,
+    selectedCustomTag,
     maxPrice,
     searchFilter,
     sortBy,
@@ -296,6 +341,9 @@ export const CollectionsPage: React.FC = () => {
   const handleSelectThemeOption = (optName: string) => {
     setSelectedTheme(optName);
     setSelectedCollection('all');
+    if (optName === 'all') {
+      setSelectedCustomTagId(null);
+    }
   };
 
   const clearFilters = () => {
@@ -303,10 +351,12 @@ export const CollectionsPage: React.FC = () => {
     setSelectedType('all');
     setSelectedTheme('all');
     setSelectedCollection('all');
+    setSelectedCustomTagId(null);
     setOnlyFree(false);
     setSearchFilter('');
     setCustomMaxPrice(null);
-    setSortBy('newest');
+    setUserChangedSort(false);
+    setSortBy(filterCfg.defaultSort || 'newest');
     if (window.location.search) {
       try {
         window.history.replaceState(null, '', '/wallpaper-collections');
@@ -321,6 +371,7 @@ export const CollectionsPage: React.FC = () => {
     selectedType !== 'all' ||
     selectedTheme !== 'all' ||
     selectedCollection !== 'all' ||
+    selectedCustomTag !== null ||
     searchFilter.trim() !== '' ||
     (customMaxPrice !== null && maxPrice < priceCeiling) ||
     onlyFree;
@@ -368,7 +419,7 @@ export const CollectionsPage: React.FC = () => {
         </div>
 
         {/* Dedicated Theme Collection Landing Cards (automatically returns whenever search & filters are cleared) */}
-        {!hasActiveFilters && wallpaperCollections.length > 0 && (
+        {filterCfg.showLandingCardsWhenIdle && !hasActiveFilters && wallpaperCollections.length > 0 && (
           <div className="mb-12">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {wallpaperCollections.map((c) => (
@@ -413,117 +464,131 @@ export const CollectionsPage: React.FC = () => {
         )}
 
         {/* Device & Format Segmented Control Filter Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDevice('all');
-              setSelectedType('all');
-              setOnlyFree(false);
-            }}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedDevice === 'all' && selectedType === 'all' && !onlyFree
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            All Screens
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDevice('desktop');
-              setSelectedType('all');
-              setOnlyFree(false);
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedDevice === 'desktop' && selectedType === 'all' && !onlyFree
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            <Monitor className="w-4 h-4" />
-            <span>Desktop</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDevice('mobile');
-              setSelectedType('all');
-              setOnlyFree(false);
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedDevice === 'mobile' && selectedType === 'all' && !onlyFree
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            <Smartphone className="w-4 h-4" />
-            <span>Phone</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDevice('tablet');
-              setSelectedType('all');
-              setOnlyFree(false);
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedDevice === 'tablet' && selectedType === 'all' && !onlyFree
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            <Tablet className="w-4 h-4" />
-            <span>Tablet</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedType((prev) => (prev === 'icon_pack' ? 'all' : 'icon_pack'));
-              setSelectedDevice('all');
-              setOnlyFree(false);
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedType === 'icon_pack'
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            <Grid2x2 className="w-4 h-4" />
-            <span>Icons</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedType((prev) => (prev === 'bundle' ? 'all' : 'bundle'));
-              setSelectedDevice('all');
-              setOnlyFree(false);
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedType === 'bundle'
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span>Bundles</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setOnlyFree((prev) => !prev);
-              setSelectedType('all');
-            }}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              onlyFree
-                ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs ring-2 ring-[#A64B3C]/40'
-                : 'bg-[#FCF3E2] text-[#A64B3C] border-2 border-[#EADCC8] hover:bg-[#EADCC8]/40'
-            }`}
-          >
-            <span>🎁 Freebies ({formatPrice(0)})</span>
-          </button>
-        </div>
+        {filterCfg.showDeviceBar && (
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDevice('all');
+                setSelectedType('all');
+                setOnlyFree(false);
+              }}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                selectedDevice === 'all' && selectedType === 'all' && !onlyFree
+                  ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                  : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+              }`}
+            >
+              {filterCfg.allScreensLabel}
+            </button>
+            {filterCfg.showDesktopFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDevice('desktop');
+                  setSelectedType('all');
+                  setOnlyFree(false);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedDevice === 'desktop' && selectedType === 'all' && !onlyFree
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                <Monitor className="w-4 h-4" />
+                <span>{filterCfg.desktopLabel}</span>
+              </button>
+            )}
+            {filterCfg.showPhoneFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDevice('mobile');
+                  setSelectedType('all');
+                  setOnlyFree(false);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedDevice === 'mobile' && selectedType === 'all' && !onlyFree
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                <Smartphone className="w-4 h-4" />
+                <span>{filterCfg.phoneLabel}</span>
+              </button>
+            )}
+            {filterCfg.showTabletFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDevice('tablet');
+                  setSelectedType('all');
+                  setOnlyFree(false);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedDevice === 'tablet' && selectedType === 'all' && !onlyFree
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                <Tablet className="w-4 h-4" />
+                <span>{filterCfg.tabletLabel}</span>
+              </button>
+            )}
+            {filterCfg.showIconsFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType((prev) => (prev === 'icon_pack' ? 'all' : 'icon_pack'));
+                  setSelectedDevice('all');
+                  setOnlyFree(false);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedType === 'icon_pack'
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                <Grid2x2 className="w-4 h-4" />
+                <span>{filterCfg.iconsLabel}</span>
+              </button>
+            )}
+            {filterCfg.showBundlesFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType((prev) => (prev === 'bundle' ? 'all' : 'bundle'));
+                  setSelectedDevice('all');
+                  setOnlyFree(false);
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedType === 'bundle'
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                <Package className="w-4 h-4" />
+                <span>{filterCfg.bundlesLabel}</span>
+              </button>
+            )}
+            {filterCfg.showFreebiesFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyFree((prev) => !prev);
+                  setSelectedType('all');
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  onlyFree
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs ring-2 ring-[#A64B3C]/40'
+                    : 'bg-[#FCF3E2] text-[#A64B3C] border-2 border-[#EADCC8] hover:bg-[#EADCC8]/40'
+                }`}
+              >
+                <span>🎁 {filterCfg.freebiesLabel} ({formatPrice(0)})</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Toolbar: Result count + Mobile filter toggle + Sorting */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 py-3 px-4 bg-[#FFFFFF] rounded-2xl border border-neutral-200 mb-8">
@@ -556,22 +621,27 @@ export const CollectionsPage: React.FC = () => {
           )}
 
           {/* Sort By Dropdown */}
-          <div className="flex items-center gap-2 self-end sm:self-auto">
-            <label htmlFor="sort-select" className="text-xs text-[#777777] font-bold shrink-0">
-              Sort by:
-            </label>
-            <select
-              id="sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="text-xs font-bold text-[#292929] bg-transparent border-0 focus:ring-0 cursor-pointer p-1"
-            >
-              <option value="newest">Newest Releases</option>
-              <option value="popularity">Most Popular</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-            </select>
-          </div>
+          {filterCfg.showSortDropdown && (
+            <div className="flex items-center gap-2 self-end sm:self-auto">
+              <label htmlFor="sort-select" className="text-xs text-[#777777] font-bold shrink-0">
+                Sort by:
+              </label>
+              <select
+                id="sort-select"
+                value={sortBy}
+                onChange={(e) => {
+                  setUserChangedSort(true);
+                  setSortBy(e.target.value);
+                }}
+                className="text-xs font-bold text-[#292929] bg-transparent border-0 focus:ring-0 cursor-pointer p-1"
+              >
+                <option value="newest">Newest Releases</option>
+                <option value="popularity">Most Popular</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Main Content Grid: Sidebar Search & Filters + Products */}
@@ -582,7 +652,7 @@ export const CollectionsPage: React.FC = () => {
               <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#292929] flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#A64B3C]" />
-                  <span>Search Filter</span>
+                  <span>{filterCfg.sidebarTitle}</span>
                 </span>
                 {hasActiveFilters && (
                   <button
@@ -596,143 +666,189 @@ export const CollectionsPage: React.FC = () => {
               </div>
 
               {/* Real-Time Search Box */}
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchFilter}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search themes, icons, bundles..."
-                  aria-label="Search wallpaper themes, icons, and bundles"
-                  className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFFCF7] border border-[#EADCC8] rounded-xl text-[#292929] font-medium placeholder-[#777777] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C]"
-                />
-                {searchFilter && (
-                  <button
-                    type="button"
-                    onClick={() => handleSearchChange('')}
-                    aria-label="Clear search query"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#292929] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+              {filterCfg.showSearchBar && (
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchFilter}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder={filterCfg.searchPlaceholder}
+                    aria-label="Search wallpaper themes, icons, and bundles"
+                    className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFFCF7] border border-[#EADCC8] rounded-xl text-[#292929] font-medium placeholder-[#777777] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C]"
+                  />
+                  {searchFilter && (
+                    <button
+                      type="button"
+                      onClick={() => handleSearchChange('')}
+                      aria-label="Clear search query"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#292929] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Uniform Themes / Collections Filter (Synced 1:1 with Wallpaper Collections above + Free Wallpapers) */}
-              <div>
-                <h3 className="text-xs font-bold text-[#292929] mb-2.5">
-                  Themes &amp; Collections
-                </h3>
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectThemeOption('all')}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
-                      selectedTheme === 'all'
-                        ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
-                        : 'text-[#777777] hover:bg-[#FFFCF7]/60'
-                    }`}
-                  >
-                    <span>All Themes</span>
-                    {selectedTheme === 'all' && (
-                      <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
-                    )}
-                  </button>
+              {filterCfg.showThemesGroup && (
+                <div>
+                  <h3 className="text-xs font-bold text-[#292929] mb-2.5">
+                    {filterCfg.themesGroupTitle}
+                  </h3>
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectThemeOption('all')}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
+                        selectedTheme === 'all'
+                          ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                          : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                      }`}
+                    >
+                      <span>{filterCfg.allThemesLabel}</span>
+                      {selectedTheme === 'all' && (
+                        <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
+                      )}
+                    </button>
 
-                  {themeOptions.map((opt) => {
-                    const active = isThemeOptionActive(opt);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => handleSelectThemeOption(opt.name)}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                          active
-                            ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
-                            : 'text-[#777777] hover:bg-[#FFFCF7]/60'
-                        }`}
-                      >
-                        <span className="truncate">{opt.name}</span>
-                        {active && <Check className="w-3.5 h-3.5 text-[#A64B3C] shrink-0" />}
-                      </button>
-                    );
-                  })}
+                    {themeOptions.map((opt) => {
+                      const active = isThemeOptionActive(opt);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSelectThemeOption(opt.name)}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                            active
+                              ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                              : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                          }`}
+                        >
+                          <span className="truncate">{opt.name}</span>
+                          {active && <Check className="w-3.5 h-3.5 text-[#A64B3C] shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* Custom Filter Tags configured by Admin */}
+              {activeCustomTags.length > 0 && (
+                <div className="border-t border-[#EADCC8] pt-4">
+                  <h3 className="text-xs font-bold text-[#292929] mb-2.5">
+                    Curated Filters
+                  </h3>
+                  <div className="space-y-1.5">
+                    {activeCustomTags.map((tag) => {
+                      const active = selectedCustomTagId === tag.id;
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedCustomTagId((prev) => (prev === tag.id ? null : tag.id))
+                          }
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                            active
+                              ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                              : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                          }`}
+                        >
+                          <span className="truncate">{tag.label}</span>
+                          {active && <Check className="w-3.5 h-3.5 text-[#A64B3C] shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Icons & Bundles Cross-Theme Filter */}
-              <div className="border-t border-[#EADCC8] pt-4">
-                <h3 className="text-xs font-bold text-[#292929] mb-2.5">
-                  Icons &amp; Bundles
-                </h3>
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedType((prev) => (prev === 'icon_pack' ? 'all' : 'icon_pack'));
-                      setSelectedDevice('all');
-                      setOnlyFree(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
-                      selectedType === 'icon_pack'
-                        ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
-                        : 'text-[#777777] hover:bg-[#FFFCF7]/60'
-                    }`}
-                  >
-                    <span>Icons (All Themes)</span>
-                    {selectedType === 'icon_pack' && (
-                      <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
-                    )}
-                  </button>
+              {filterCfg.showIconsBundlesGroup &&
+                (filterCfg.showIconsFilter || filterCfg.showBundlesFilter) && (
+                  <div className="border-t border-[#EADCC8] pt-4">
+                    <h3 className="text-xs font-bold text-[#292929] mb-2.5">
+                      {filterCfg.iconsBundlesGroupTitle}
+                    </h3>
+                    <div className="space-y-1.5">
+                      {filterCfg.showIconsFilter && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedType((prev) =>
+                              prev === 'icon_pack' ? 'all' : 'icon_pack'
+                            );
+                            setSelectedDevice('all');
+                            setOnlyFree(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
+                            selectedType === 'icon_pack'
+                              ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                              : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                          }`}
+                        >
+                          <span>{filterCfg.iconsSidebarLabel}</span>
+                          {selectedType === 'icon_pack' && (
+                            <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          )}
+                        </button>
+                      )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedType((prev) => (prev === 'bundle' ? 'all' : 'bundle'));
-                      setSelectedDevice('all');
-                      setOnlyFree(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
-                      selectedType === 'bundle'
-                        ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
-                        : 'text-[#777777] hover:bg-[#FFFCF7]/60'
-                    }`}
-                  >
-                    <span>Bundles</span>
-                    {selectedType === 'bundle' && (
-                      <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
-                    )}
-                  </button>
-                </div>
-              </div>
+                      {filterCfg.showBundlesFilter && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedType((prev) => (prev === 'bundle' ? 'all' : 'bundle'));
+                            setSelectedDevice('all');
+                            setOnlyFree(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
+                            selectedType === 'bundle'
+                              ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                              : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                          }`}
+                        >
+                          <span>{filterCfg.bundlesLabel}</span>
+                          {selectedType === 'bundle' && (
+                            <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
               {/* Price Filter */}
-              <div className="border-t border-[#EADCC8] pt-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-bold text-[#292929]">
-                    Max Price
-                  </h3>
-                  <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
-                    {formatPrice(maxPrice)}
-                  </span>
+              {filterCfg.showPriceFilter && (
+                <div className="border-t border-[#EADCC8] pt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-xs font-bold text-[#292929]">
+                      {filterCfg.priceFilterLabel}
+                    </h3>
+                    <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
+                      {formatPrice(maxPrice)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="2"
+                    max={priceCeiling}
+                    step="0.5"
+                    value={maxPrice}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setCustomMaxPrice(next >= priceCeiling ? null : next);
+                    }}
+                    className="w-full accent-[#A64B3C] cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
+                    <span>{formatPrice(2)}</span>
+                    <span>{formatPrice(priceCeiling)}</span>
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min="2"
-                  max={priceCeiling}
-                  step="0.5"
-                  value={maxPrice}
-                  onChange={(e) => {
-                    const next = Number(e.target.value);
-                    setCustomMaxPrice(next >= priceCeiling ? null : next);
-                  }}
-                  className="w-full accent-[#A64B3C] cursor-pointer"
-                />
-                <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-                  <span>{formatPrice(2)}</span>
-                  <span>{formatPrice(priceCeiling)}</span>
-                </div>
-              </div>
+              )}
             </div>
           </aside>
 

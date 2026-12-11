@@ -51,10 +51,12 @@ import { CollectionsBundlesAdminPanel } from '../components/admin/CollectionsBun
 import { NewsletterEmailsAdminPanel } from '../components/admin/NewsletterEmailsAdminPanel.tsx';
 import { ReviewsFaqsAdminPanel } from '../components/admin/ReviewsFaqsAdminPanel.tsx';
 import { PortfolioCommissionsAdminPanel } from '../components/admin/PortfolioCommissionsAdminPanel.tsx';
+import { SearchFilterSettingsPanel } from '../components/admin/SearchFilterSettingsPanel.tsx';
 import { ImageUploadField } from '../components/admin/ImageUploadField.tsx';
 import { RichTextField } from '../components/admin/RichTextField.tsx';
 import { FormattedText } from '../components/common/FormattedText.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
+import { resolveSearchFilterSettings } from '../utils/searchFiltersConfig.ts';
 import {
   PaypalIcon,
   GooglePayIcon,
@@ -138,6 +140,9 @@ export const AdminDashboard: React.FC = () => {
       },
       stationeryCategoryVisibility: resolveStationeryCategoryVisibility(
         src.stationeryCategoryVisibility ?? base.stationeryCategoryVisibility
+      ),
+      searchFilterSettings: resolveSearchFilterSettings(
+        src.searchFilterSettings ?? base.searchFilterSettings
       ),
       announcements: src.announcements ?? base.announcements,
     };
@@ -2667,6 +2672,19 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="border-t border-[#E8C9C1]/50 pt-6">
               {renderStationeryVisibilityPanel()}
+            </div>
+
+            <div className="border-t border-[#E8C9C1]/50 pt-6">
+              <SearchFilterSettingsPanel
+                settings={settings}
+                collections={allCollections}
+                products={allProducts}
+                onChangeSettings={setSettings}
+                onSaveSettings={handleSaveSettings}
+                savingSettings={savingSettings}
+                onToggleStationeryCategory={handleToggleStationeryCategory}
+                togglingCategoryId={togglingCategoryId}
+              />
             </div>
 
             {/* Social Media Accounts Management */}

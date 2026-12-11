@@ -32,6 +32,7 @@ import {
   upsertSupabaseSettings,
   mergeWithDefaultSettings,
   sanitizePaymentProviders,
+  sanitizeSearchFilterSettings,
 } from './lib/settings-service.js';
 import {
   handleGetPaymentConfig,
@@ -846,6 +847,10 @@ app.put('/api/admin/settings', async (req: Request, res: Response) => {
     socialMedia: sanitizeSocialMedia(body.socialMedia ?? store.settings.socialMedia),
     paymentProviders: sanitizePaymentProviders(
       body.paymentProviders ?? store.settings.paymentProviders
+    ),
+    searchFilterSettings: sanitizeSearchFilterSettings(
+      body.searchFilterSettings,
+      store.settings.searchFilterSettings
     ),
   };
   store.settings = nextSettings;

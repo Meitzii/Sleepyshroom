@@ -10,19 +10,28 @@ import {
   isStationeryProduct,
   isStationeryProductHiddenByCategory,
 } from '../../data/stationeryCatalog.ts';
+import { resolveSearchFilterSettings } from '../../utils/searchFiltersConfig.ts';
 
 type HomeShopTab = 'featured' | 'wallpapers' | 'stationery' | 'freebies';
-
-const HOME_SHOP_TABS: { id: HomeShopTab; label: string }[] = [
-  { id: 'featured', label: 'Featured' },
-  { id: 'wallpapers', label: 'Wallpapers' },
-  { id: 'stationery', label: 'Stationery' },
-  { id: 'freebies', label: 'Freebies' },
-];
 
 export const FeaturedShopProductsSection: React.FC = () => {
   const { products, navigateTo, settings } = useShop();
   const [activeTab, setActiveTab] = useState<HomeShopTab>('featured');
+
+  const homeFilterCfg = useMemo(
+    () => resolveSearchFilterSettings(settings?.searchFilterSettings).exploreAndHome,
+    [settings?.searchFilterSettings]
+  );
+
+  const homeShopTabs = useMemo<{ id: HomeShopTab; label: string }[]>(
+    () => [
+      { id: 'featured', label: homeFilterCfg.homeTabFeaturedLabel },
+      { id: 'wallpapers', label: homeFilterCfg.homeTabWallpapersLabel },
+      { id: 'stationery', label: homeFilterCfg.homeTabStationeryLabel },
+      { id: 'freebies', label: homeFilterCfg.homeTabFreebiesLabel },
+    ],
+    [homeFilterCfg]
+  );
 
   const published = useMemo(
     () =>
@@ -76,25 +85,27 @@ export const FeaturedShopProductsSection: React.FC = () => {
         </div>
 
         {/* Clean Segmented Tabs for Quick Home Browsing */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#FAF5F0] border border-[#EAE1DA] w-fit max-w-full">
-          {HOME_SHOP_TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#FFFFFF] text-[#26201F] shadow-xs'
-                    : 'text-[#7A6F6B] hover:text-[#26201F]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {homeFilterCfg.showHomeShopTabs && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#FAF5F0] border border-[#EAE1DA] w-fit max-w-full">
+            {homeShopTabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#FFFFFF] text-[#26201F] shadow-xs'
+                      : 'text-[#7A6F6B] hover:text-[#26201F]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* 4-Card Product Showcase */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

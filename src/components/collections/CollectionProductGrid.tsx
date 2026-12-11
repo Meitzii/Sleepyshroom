@@ -11,6 +11,7 @@ interface CollectionProductGridProps {
   hasActiveFilters: boolean;
   onClearFilters: () => void;
   onOpenMobileFilters: () => void;
+  showSortDropdown?: boolean;
 }
 
 export const CollectionProductGrid: React.FC<CollectionProductGridProps> = ({
@@ -20,6 +21,7 @@ export const CollectionProductGrid: React.FC<CollectionProductGridProps> = ({
   hasActiveFilters,
   onClearFilters,
   onOpenMobileFilters,
+  showSortDropdown = true,
 }) => {
   return (
     <div className="lg:col-span-9 space-y-6">
@@ -52,23 +54,25 @@ export const CollectionProductGrid: React.FC<CollectionProductGridProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="collection-sort" className="text-xs font-bold text-[#777777]">
-            Sort by:
-          </label>
-          <select
-            id="collection-sort"
-            value={sortBy}
-            onChange={(e) => onSortChange(e.target.value as CollectionFilterState['sortBy'])}
-            className="text-xs font-bold text-[#292929] bg-[#FFFFFF] border border-neutral-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/30 cursor-pointer"
-          >
-            <option value="featured">Featured</option>
-            <option value="newest">Newest</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="best-selling">Best Selling</option>
-          </select>
-        </div>
+        {showSortDropdown && (
+          <div className="flex items-center gap-2">
+            <label htmlFor="collection-sort" className="text-xs font-bold text-[#777777]">
+              Sort by:
+            </label>
+            <select
+              id="collection-sort"
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as CollectionFilterState['sortBy'])}
+              className="text-xs font-bold text-[#292929] bg-[#FFFFFF] border border-neutral-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/30 cursor-pointer"
+            >
+              <option value="featured">Featured</option>
+              <option value="newest">Newest</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="best-selling">Best Selling</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Product Grid or Cozy Empty State */}

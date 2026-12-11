@@ -532,6 +532,10 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         nextSettings.stationeryCategoryVisibility ??
         prev?.stationeryCategoryVisibility ??
         initialSettings.stationeryCategoryVisibility,
+      searchFilterSettings:
+        nextSettings.searchFilterSettings ??
+        prev?.searchFilterSettings ??
+        initialSettings.searchFilterSettings,
       socialMedia: nextSettings.socialMedia ?? prev?.socialMedia ?? initialSettings.socialMedia,
       paymentProviders: {
         ...(prev?.paymentProviders || initialSettings.paymentProviders),
@@ -592,6 +596,10 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
               incoming.stationeryCategoryVisibility ??
               prev?.stationeryCategoryVisibility ??
               initialSettings.stationeryCategoryVisibility,
+            searchFilterSettings:
+              incoming.searchFilterSettings ??
+              prev?.searchFilterSettings ??
+              initialSettings.searchFilterSettings,
             ...(cleanSeo ? { seo: cleanSeo } : {}),
             socialMedia:
               incoming.socialMedia ??

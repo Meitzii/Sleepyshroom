@@ -152,6 +152,94 @@ export interface SocialMediaLinkConfig {
 
 export type SocialMediaSettings = Record<SocialPlatformKey, SocialMediaLinkConfig>;
 
+export interface CustomSearchFilterTag {
+  id: string;
+  label: string;
+  matchQuery: string;
+  enabled: boolean;
+}
+
+export interface SearchFilterSettings {
+  wallpapers: {
+    sidebarTitle: string;
+    showSearchBar: boolean;
+    searchPlaceholder: string;
+    showLandingCardsWhenIdle: boolean;
+    showDeviceBar: boolean;
+    allScreensLabel: string;
+    showDesktopFilter: boolean;
+    desktopLabel: string;
+    showPhoneFilter: boolean;
+    phoneLabel: string;
+    showTabletFilter: boolean;
+    tabletLabel: string;
+    showIconsFilter: boolean;
+    iconsLabel: string;
+    iconsSidebarLabel: string;
+    showBundlesFilter: boolean;
+    bundlesLabel: string;
+    showFreebiesFilter: boolean;
+    freebiesLabel: string;
+    showThemesGroup: boolean;
+    themesGroupTitle: string;
+    allThemesLabel: string;
+    hiddenThemeSlugs: string[];
+    customTags: CustomSearchFilterTag[];
+    showIconsBundlesGroup: boolean;
+    iconsBundlesGroupTitle: string;
+    showPriceFilter: boolean;
+    priceFilterLabel: string;
+    showSortDropdown: boolean;
+    defaultSort: 'newest' | 'popularity' | 'price-low' | 'price-high';
+  };
+  stationery: {
+    sidebarTitle: string;
+    showSearchBar: boolean;
+    searchPlaceholder: string;
+    showCategoryBar: boolean;
+    allItemsLabel: string;
+    showThemesGroup: boolean;
+    themesGroupTitle: string;
+    allThemesLabel: string;
+    hiddenThemes: string[];
+    customTags: CustomSearchFilterTag[];
+    showPriceFilter: boolean;
+    priceFilterLabel: string;
+    showSortDropdown: boolean;
+    defaultSort: 'newest' | 'best-selling' | 'price-low' | 'price-high';
+  };
+  collectionDetail: {
+    sidebarTitle: string;
+    showSearchBar: boolean;
+    searchPlaceholder: string;
+    showCategoryBar: boolean;
+    showHighlightsGroup: boolean;
+    highlightsGroupTitle: string;
+    showOnSaleToggle: boolean;
+    onSaleLabel: string;
+    showBundlesToggle: boolean;
+    bundlesOnlyLabel: string;
+    showProductTypeGroup: boolean;
+    productTypeGroupTitle: string;
+    showPriceFilter: boolean;
+    priceFilterLabel: string;
+    showSortDropdown: boolean;
+    defaultSort: 'featured' | 'newest' | 'best-selling' | 'price-low' | 'price-high';
+  };
+  exploreAndHome: {
+    showHomeShopTabs: boolean;
+    homeTabFeaturedLabel: string;
+    homeTabWallpapersLabel: string;
+    homeTabStationeryLabel: string;
+    homeTabFreebiesLabel: string;
+    showExploreSearchBar: boolean;
+    exploreSearchPlaceholder: string;
+    showExploreCategoryTabs: boolean;
+    hiddenExploreCategories: string[];
+    exploreCategoryLabels: Partial<Record<string, string>>;
+  };
+}
+
 export interface WebsiteSettings {
   storeName: string;
   tagline: string;
@@ -172,6 +260,7 @@ export interface WebsiteSettings {
   showMobileSection: boolean;
   showBrandIntro: boolean;
   stationeryCategoryVisibility?: Partial<Record<StationeryCategorySlug, boolean>>;
+  searchFilterSettings?: SearchFilterSettings;
   paymentProviders: {
     paypalEnabled: boolean;
     paypalAllowCards: boolean;

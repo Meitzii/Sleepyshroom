@@ -6,12 +6,14 @@ import {
   ExternalLink,
   Maximize2,
   BookOpen,
+  Search,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { SocialPlatformIcon } from '../components/common/Icons.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
 import { getVisibleSocialPlatforms } from '../utils/socialMedia.ts';
+import { resolveSearchFilterSettings } from '../utils/searchFiltersConfig.ts';
 import type { ArtworkCategory, PortfolioArtwork } from '../types/index.ts';
 
 const ARTWORK_FILTERS: { id: ArtworkCategory; label: string }[] = [
@@ -26,9 +28,22 @@ const ARTWORK_FILTERS: { id: ArtworkCategory; label: string }[] = [
 export const ExplorePage: React.FC = () => {
   const { artworks, settings, navigateTo, viewParam } = useShop();
   const [selectedCategory, setSelectedCategory] = useState<ArtworkCategory>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [lightboxArtwork, setLightboxArtwork] = useState<PortfolioArtwork | null>(null);
 
   const visibleSocials = getVisibleSocialPlatforms(settings);
+  const exploreCfg = useMemo(
+    () => resolveSearchFilterSettings(settings?.searchFilterSettings).exploreAndHome,
+    [settings?.searchFilterSettings]
+  );
+
+  const visibleArtworkFilters = useMemo(() => {
+    const hidden = new Set(exploreCfg.hiddenExploreCategories);
+    return ARTWORK_FILTERS.filter((f) => !hidden.has(f.id)).map((f) => ({
+      ...f,
+      label: exploreCfg.exploreCategoryLabels[f.id] || f.label,
+    }));
+  }, [exploreCfg]);
 
   useEffect(() => {
     if (viewParam) {
@@ -49,17 +64,34 @@ export const ExplorePage: React.FC = () => {
   }, [lightboxArtwork]);
 
   const filteredArtworks = useMemo(() => {
-    const published = artworks.filter((a) => a.status !== 'draft');
-    if (selectedCategory === 'all') return published;
-    if (selectedCategory === 'featured') return published.filter((a) => a.featured || a.category === 'featured');
-    return published.filter((a) => a.category === selectedCategory);
-  }, [artworks, selectedCategory]);
+    let published = artworks.filter((a) => a.status !== 'draft');
+    if (selectedCategory === 'featured') {
+      published = published.filter((a) => a.featured || a.category === 'featured');
+    } else if (selectedCategory !== 'all') {
+      published = published.filter((a) => a.category === selectedCategory);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      published = published.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          (a.caption || '').toLowerCase().includes(q) ||
+          (a.description || '').toLowerCase().includes(q) ||
+          (a.collectionName || '').toLowerCase().includes(q) ||
+          (a.medium || '').toLowerCase().includes(q)
+      );
+    }
+    return published;
+  }, [artworks, selectedCategory, searchQuery]);
 
   const categoryLabelMap = useMemo(() => {
     const map: Record<string, string> = {};
-    for (const f of ARTWORK_FILTERS) map[f.id] = f.label;
+    for (const f of ARTWORK_FILTERS) {
+      map[f.id] = exploreCfg.exploreCategoryLabels[f.id] || f.label;
+    }
     return map;
-  }, []);
+  }, [exploreCfg.exploreCategoryLabels]);
 
   return (
     <div className="bg-[#FFFDFB] min-h-screen">
@@ -124,24 +156,52 @@ export const ExplorePage: React.FC = () => {
       <section className="py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F5F3F0] overflow-x-auto no-scrollbar max-w-full">
-              {ARTWORK_FILTERS.map((filter) => {
-                const active = selectedCategory === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(filter.id)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[#FFFFFF] text-[#242120] shadow-xs'
-                        : 'text-[#6E6863] hover:text-[#242120]'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-3">
+              {exploreCfg.showExploreCategoryTabs && visibleArtworkFilters.length > 0 && (
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F5F3F0] overflow-x-auto no-scrollbar max-w-full">
+                  {visibleArtworkFilters.map((filter) => {
+                    const active = selectedCategory === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setSelectedCategory(filter.id)}
+                        className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                          active
+                            ? 'bg-[#FFFFFF] text-[#242120] shadow-xs'
+                            : 'text-[#6E6863] hover:text-[#242120]'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {exploreCfg.showExploreSearchBar && (
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-[#6E6863] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={exploreCfg.exploreSearchPlaceholder}
+                    aria-label="Search portfolio artworks"
+                    className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFFFFF] border border-[#EAE1DA] rounded-xl text-[#242120] placeholder-[#7A6F6B] focus:outline-none focus:ring-2 focus:ring-[#B04E45]/25 focus:border-[#B04E45]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear portfolio search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6E6863] hover:text-[#242120] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <span className="text-xs font-medium text-[#6E6863] tabular-nums shrink-0">

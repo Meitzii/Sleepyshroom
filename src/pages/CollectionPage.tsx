@@ -9,14 +9,21 @@ import {
   HeartPulse,
   ListChecks,
   NotebookPen,
+  Search,
   SlidersHorizontal,
   Sparkles,
   Sticker,
   Wallet,
+  X,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import type { Collection, Product, ThemeBundle } from '../types/index.ts';
 import { parseJsonResponse } from '../utils/apiClient.ts';
+import { stripRichFormatting } from '../utils/richText.ts';
+import {
+  matchesCustomSearchTag,
+  resolveSearchFilterSettings,
+} from '../utils/searchFiltersConfig.ts';
 import { CollectionHero } from '../components/collections/CollectionHero.tsx';
 import { CollectionCategoryNav, type CategoryOption } from '../components/collections/CollectionCategoryNav.tsx';
 import { CollectionFilters, type CollectionFilterState } from '../components/collections/CollectionFilters.tsx';
@@ -80,6 +87,13 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     [settings?.stationeryCategoryVisibility]
   );
 
+  const allSearchCfg = useMemo(
+    () => resolveSearchFilterSettings(settings?.searchFilterSettings),
+    [settings?.searchFilterSettings]
+  );
+  const stationeryFilterCfg = allSearchCfg.stationery;
+  const collectionFilterCfg = allSearchCfg.collectionDetail;
+
   const [loading, setLoading] = useState(!stationeryRoute);
   const [expiredInfo, setExpiredInfo] = useState<{ name: string; endDate?: string | null } | null>(null);
   const [collection, setCollection] = useState<Collection | null>(null);
@@ -88,6 +102,9 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
   const [relatedCollections, setRelatedCollections] = useState<Collection[]>([]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [stationeryTheme, setStationeryTheme] = useState<string>('all');
+  const [stationerySearch, setStationerySearch] = useState<string>('');
+  const [stationeryCustomTagId, setStationeryCustomTagId] = useState<string | null>(null);
+  const [collectionSearch, setCollectionSearch] = useState<string>('');
 
   const [filters, setFilters] = useState<CollectionFilterState>({
     category: stationeryRoute ? stationeryRoute.activeCategory : 'all',
@@ -95,7 +112,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     onSaleOnly: false,
     bundlesOnly: false,
     productType: 'all',
-    sortBy: stationeryRoute ? 'newest' : 'featured',
+    sortBy: stationeryRoute ? stationeryFilterCfg.defaultSort : collectionFilterCfg.defaultSort,
   });
 
   // All published & visible Digital Stationery products (used on /collections/digital-stationery & category pages)
@@ -109,8 +126,21 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
   }, [products, settings?.stationeryCategoryVisibility]);
 
   const stationeryThemes = useMemo(() => {
-    return Array.from(new Set(allStationeryProducts.map((p) => p.theme).filter(Boolean)));
-  }, [allStationeryProducts]);
+    const hiddenSet = new Set(stationeryFilterCfg.hiddenThemes.map((t) => t.toLowerCase()));
+    return Array.from(new Set(allStationeryProducts.map((p) => p.theme).filter(Boolean))).filter(
+      (t) => !hiddenSet.has(t.toLowerCase())
+    );
+  }, [allStationeryProducts, stationeryFilterCfg.hiddenThemes]);
+
+  const activeStationeryCustomTags = useMemo(
+    () => stationeryFilterCfg.customTags.filter((tag) => tag.enabled !== false),
+    [stationeryFilterCfg.customTags]
+  );
+
+  const selectedStationeryCustomTag = useMemo(
+    () => activeStationeryCustomTags.find((tag) => tag.id === stationeryCustomTagId) || null,
+    [activeStationeryCustomTags, stationeryCustomTagId]
+  );
 
   // Sync stationery route changes immediately without reload spinner
   useEffect(() => {
@@ -123,9 +153,10 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
       category: stationeryRoute.activeCategory,
       bundlesOnly: false,
       productType: 'all',
+      sortBy: stationeryFilterCfg.defaultSort,
       maxPrice: Math.max(prev.maxPrice, Math.ceil(ceiling)),
     }));
-  }, [stationeryRoute, allStationeryProducts]);
+  }, [stationeryRoute, allStationeryProducts, stationeryFilterCfg.defaultSort]);
 
   // Load standard Wallpaper Theme Collection
   useEffect(() => {
@@ -184,8 +215,9 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
             onSaleOnly: false,
             bundlesOnly: false,
             productType: 'all',
-            sortBy: 'featured',
+            sortBy: collectionFilterCfg.defaultSort,
           });
+          setCollectionSearch('');
           setLoading(false);
           return;
         }
@@ -230,13 +262,14 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
         setCollectionProducts(matchedProds);
         setCollectionBundles(matchedBundles);
         setRelatedCollections(rel);
+        setCollectionSearch('');
         setFilters({
           category: 'all',
           maxPrice: Math.ceil(ceiling),
           onSaleOnly: false,
           bundlesOnly: false,
           productType: 'all',
-          sortBy: 'featured',
+          sortBy: collectionFilterCfg.defaultSort,
         });
       } else {
         setCollection(null);
@@ -248,7 +281,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     return () => {
       cancelled = true;
     };
-  }, [slug, stationeryRoute, collections, products, bundles]);
+  }, [slug, stationeryRoute, collections, products, bundles, collectionFilterCfg.defaultSort]);
 
   const activeDataset = isStationeryView ? allStationeryProducts : collectionProducts;
 
@@ -316,12 +349,48 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
         ) {
           return false;
         }
+        if (selectedStationeryCustomTag && !matchesCustomSearchTag(p, selectedStationeryCustomTag)) {
+          return false;
+        }
+        if (stationerySearch.trim()) {
+          const q = stationerySearch.toLowerCase().trim();
+          const haystack = [
+            p.title,
+            stripRichFormatting(p.title),
+            p.subtitle || '',
+            stripRichFormatting(p.subtitle || ''),
+            p.description,
+            stripRichFormatting(p.description),
+            p.theme,
+            p.collection,
+            String(p.category || ''),
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
       } else {
         if (!matchesCollectionCategory(p, filters.category)) return false;
         if (filters.bundlesOnly && !p.isBundle && p.category !== 'bundle') return false;
         if (filters.productType !== 'all') {
           const pType = String(p.productType || (p.isBundle ? 'bundle' : 'wallpaper'));
           if (pType !== filters.productType) return false;
+        }
+        if (collectionSearch.trim()) {
+          const q = collectionSearch.toLowerCase().trim();
+          const haystack = [
+            p.title,
+            stripRichFormatting(p.title),
+            p.subtitle || '',
+            stripRichFormatting(p.subtitle || ''),
+            p.description,
+            stripRichFormatting(p.description),
+            p.theme,
+            String(p.category || ''),
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
         }
       }
       if (Number(p.price) > filters.maxPrice) return false;
@@ -349,27 +418,41 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
     }
 
     return list;
-  }, [activeDataset, isStationeryView, filters, stationeryTheme]);
+  }, [
+    activeDataset,
+    isStationeryView,
+    filters,
+    stationeryTheme,
+    selectedStationeryCustomTag,
+    stationerySearch,
+    collectionSearch,
+  ]);
 
   const hasActiveFilters = isStationeryView
     ? filters.category !== 'all' ||
       stationeryTheme !== 'all' ||
+      selectedStationeryCustomTag !== null ||
+      stationerySearch.trim() !== '' ||
       filters.maxPrice < Math.ceil(priceCeiling)
     : filters.category !== 'all' ||
       filters.onSaleOnly ||
       filters.bundlesOnly ||
       filters.productType !== 'all' ||
+      collectionSearch.trim() !== '' ||
       filters.maxPrice < Math.ceil(priceCeiling);
 
   const resetFilters = () => {
     setStationeryTheme('all');
+    setStationeryCustomTagId(null);
+    setStationerySearch('');
+    setCollectionSearch('');
     setFilters({
       category: 'all',
       maxPrice: Math.ceil(priceCeiling),
       onSaleOnly: false,
       bundlesOnly: false,
       productType: 'all',
-      sortBy: isStationeryView ? 'newest' : 'featured',
+      sortBy: isStationeryView ? stationeryFilterCfg.defaultSort : collectionFilterCfg.defaultSort,
     });
     if (isStationeryView && slug !== DIGITAL_STATIONERY_COLLECTION_SLUG) {
       navigateTo('collections', DIGITAL_STATIONERY_COLLECTION_SLUG);
@@ -473,40 +556,42 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
           </div>
 
           {/* Centered Category Segmented Control Filter Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-            <button
-              type="button"
-              onClick={() =>
-                handleSelectStationeryCategory('all', DIGITAL_STATIONERY_COLLECTION_SLUG)
-              }
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                filters.category === 'all'
-                  ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                  : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-              }`}
-            >
-              All Items
-            </button>
+          {stationeryFilterCfg.showCategoryBar && (
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+              <button
+                type="button"
+                onClick={() =>
+                  handleSelectStationeryCategory('all', DIGITAL_STATIONERY_COLLECTION_SLUG)
+                }
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  filters.category === 'all'
+                    ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                    : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                }`}
+              >
+                {stationeryFilterCfg.allItemsLabel}
+              </button>
 
-            {visibleStationeryCategories.map((category) => {
-              const active = filters.category === category.id;
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  onClick={() => handleSelectStationeryCategory(category.id, category.slug)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
-                      : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
-                  }`}
-                >
-                  {getCategoryIcon(category.id)}
-                  <span>{category.label}</span>
-                </button>
-              );
-            })}
-          </div>
+              {visibleStationeryCategories.map((category) => {
+                const active = filters.category === category.id;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => handleSelectStationeryCategory(category.id, category.slug)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[#A64B3C] text-[#FFFCF7] shadow-xs'
+                        : 'bg-[#FCF3E2] text-[#292929] hover:bg-[#EADCC8] border border-[#EADCC8]'
+                    }`}
+                  >
+                    {getCategoryIcon(category.id)}
+                    <span>{category.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Toolbar: Result count + Mobile filter toggle + Sorting */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 py-3 px-4 bg-[#FFFFFF] rounded-2xl border border-neutral-200 mb-8">
@@ -539,30 +624,32 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
             )}
 
             {/* Sort By Dropdown */}
-            <div className="flex items-center gap-2 self-end sm:self-auto">
-              <label
-                htmlFor="stationery-sort-select"
-                className="text-xs text-[#777777] font-bold shrink-0"
-              >
-                Sort by:
-              </label>
-              <select
-                id="stationery-sort-select"
-                value={filters.sortBy}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    sortBy: e.target.value as CollectionFilterState['sortBy'],
-                  }))
-                }
-                className="text-xs font-bold text-[#292929] bg-transparent border-0 focus:ring-0 cursor-pointer p-1"
-              >
-                <option value="newest">Newest Releases</option>
-                <option value="best-selling">Most Popular</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-              </select>
-            </div>
+            {stationeryFilterCfg.showSortDropdown && (
+              <div className="flex items-center gap-2 self-end sm:self-auto">
+                <label
+                  htmlFor="stationery-sort-select"
+                  className="text-xs text-[#777777] font-bold shrink-0"
+                >
+                  Sort by:
+                </label>
+                <select
+                  id="stationery-sort-select"
+                  value={filters.sortBy}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      sortBy: e.target.value as CollectionFilterState['sortBy'],
+                    }))
+                  }
+                  className="text-xs font-bold text-[#292929] bg-transparent border-0 focus:ring-0 cursor-pointer p-1"
+                >
+                  <option value="newest">Newest Releases</option>
+                  <option value="best-selling">Most Popular</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </div>
+            )}
           </div>
 
           {/* Main Content Grid: Sidebar Filters (desktop) + Products */}
@@ -571,11 +658,11 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
             <aside
               className={`md:col-span-3 space-y-6 ${mobileFilterOpen ? 'block' : 'hidden md:block'}`}
             >
-              <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-neutral-200 space-y-6">
+              <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-neutral-200 space-y-5">
                 <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#292929] flex items-center gap-1.5">
                     <SlidersHorizontal className="w-3.5 h-3.5 text-[#A64B3C]" />
-                    <span>Refine Catalog</span>
+                    <span>{stationeryFilterCfg.sidebarTitle}</span>
                   </span>
                   {hasActiveFilters && (
                     <button
@@ -588,69 +675,135 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
                   )}
                 </div>
 
-                {/* Theme Filter */}
-                <div>
-                  <h3 className="text-xs font-bold text-[#292929] mb-2.5">Themes</h3>
-                  <div className="space-y-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setStationeryTheme('all')}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
-                        stationeryTheme === 'all'
-                          ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
-                          : 'text-[#777777] hover:bg-[#FFFCF7]/60'
-                      }`}
-                    >
-                      <span>All Themes</span>
-                      {stationeryTheme === 'all' && (
-                        <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
-                      )}
-                    </button>
-                    {stationeryThemes.map((t) => (
+                {/* Real-Time Stationery Search Box */}
+                {stationeryFilterCfg.showSearchBar && (
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={stationerySearch}
+                      onChange={(e) => setStationerySearch(e.target.value)}
+                      placeholder={stationeryFilterCfg.searchPlaceholder}
+                      aria-label="Search digital stationery"
+                      className="w-full pl-8 pr-8 py-2 text-xs bg-[#FFFCF7] border border-[#EADCC8] rounded-xl text-[#292929] font-medium placeholder-[#777777] focus:outline-none focus:ring-2 focus:ring-[#A64B3C]/25 focus:border-[#A64B3C]"
+                    />
+                    {stationerySearch && (
                       <button
-                        key={t}
                         type="button"
-                        onClick={() => setStationeryTheme(t)}
+                        onClick={() => setStationerySearch('')}
+                        aria-label="Clear stationery search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#292929] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Theme Filter */}
+                {stationeryFilterCfg.showThemesGroup && (
+                  <div>
+                    <h3 className="text-xs font-bold text-[#292929] mb-2.5">
+                      {stationeryFilterCfg.themesGroupTitle}
+                    </h3>
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setStationeryTheme('all')}
                         className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
-                          stationeryTheme.toLowerCase() === t.toLowerCase()
+                          stationeryTheme === 'all'
                             ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
                             : 'text-[#777777] hover:bg-[#FFFCF7]/60'
                         }`}
                       >
-                        <span>{t}</span>
-                        {stationeryTheme.toLowerCase() === t.toLowerCase() && (
+                        <span>{stationeryFilterCfg.allThemesLabel}</span>
+                        {stationeryTheme === 'all' && (
                           <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
                         )}
                       </button>
-                    ))}
+                      {stationeryThemes.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setStationeryTheme(t)}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between cursor-pointer ${
+                            stationeryTheme.toLowerCase() === t.toLowerCase()
+                              ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                              : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                          }`}
+                        >
+                          <span>{t}</span>
+                          {stationeryTheme.toLowerCase() === t.toLowerCase() && (
+                            <Check className="w-3.5 h-3.5 text-[#A64B3C]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* Custom Stationery Filter Tags */}
+                {activeStationeryCustomTags.length > 0 && (
+                  <div className="border-t border-[#EADCC8] pt-4">
+                    <h3 className="text-xs font-bold text-[#292929] mb-2.5">
+                      Curated Filters
+                    </h3>
+                    <div className="space-y-1.5">
+                      {activeStationeryCustomTags.map((tag) => {
+                        const active = stationeryCustomTagId === tag.id;
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onClick={() =>
+                              setStationeryCustomTagId((prev) =>
+                                prev === tag.id ? null : tag.id
+                              )
+                            }
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                              active
+                                ? 'bg-[#FFFCF7] text-[#292929] border border-[#EADCC8]'
+                                : 'text-[#777777] hover:bg-[#FFFCF7]/60'
+                            }`}
+                          >
+                            <span className="truncate">{tag.label}</span>
+                            {active && <Check className="w-3.5 h-3.5 text-[#A64B3C] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Max Price Filter */}
-                <div className="border-t border-[#EADCC8] pt-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-xs font-bold text-[#292929]">Max Price</h3>
-                    <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
-                      {formatPrice(Math.min(filters.maxPrice, maxSliderPrice))}
-                    </span>
+                {stationeryFilterCfg.showPriceFilter && (
+                  <div className="border-t border-[#EADCC8] pt-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-xs font-bold text-[#292929]">
+                        {stationeryFilterCfg.priceFilterLabel}
+                      </h3>
+                      <span className="text-xs font-bold text-[#A64B3C] tabular-nums tracking-tight">
+                        {formatPrice(Math.min(filters.maxPrice, maxSliderPrice))}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max={maxSliderPrice}
+                      step="0.5"
+                      value={Math.min(filters.maxPrice, maxSliderPrice)}
+                      onChange={(e) =>
+                        setFilters((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))
+                      }
+                      aria-label="Filter by max price"
+                      className="w-full accent-[#A64B3C] cursor-pointer"
+                    />
+                    <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
+                      <span>{formatPrice(0)}</span>
+                      <span>{formatPrice(maxSliderPrice)}</span>
+                    </div>
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max={maxSliderPrice}
-                    step="0.5"
-                    value={Math.min(filters.maxPrice, maxSliderPrice)}
-                    onChange={(e) =>
-                      setFilters((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))
-                    }
-                    aria-label="Filter by max price"
-                    className="w-full accent-[#A64B3C] cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[10px] text-[#777777] font-bold mt-1">
-                    <span>{formatPrice(0)}</span>
-                    <span>{formatPrice(maxSliderPrice)}</span>
-                  </div>
-                </div>
+                )}
               </div>
             </aside>
 
@@ -746,17 +899,19 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
       <CollectionHero collection={collection} totalProducts={collectionProducts.length} />
 
       {/* Category Navigation Bar */}
-      <CollectionCategoryNav
-        categories={categories}
-        selectedCategory={filters.category}
-        onSelectCategory={(category) =>
-          setFilters((prev) => ({
-            ...prev,
-            category,
-            bundlesOnly: category === 'bundle' ? true : false,
-          }))
-        }
-      />
+      {collectionFilterCfg.showCategoryBar && (
+        <CollectionCategoryNav
+          categories={categories}
+          selectedCategory={filters.category}
+          onSelectCategory={(category) =>
+            setFilters((prev) => ({
+              ...prev,
+              category,
+              bundlesOnly: category === 'bundle' ? true : false,
+            }))
+          }
+        />
+      )}
 
       {/* Filter Sidebar + Product Grid */}
       <section className="py-10 sm:py-12">
@@ -771,6 +926,9 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
               hasActiveFilters={hasActiveFilters}
               mobileOpen={mobileFilterOpen}
               onCloseMobile={() => setMobileFilterOpen(false)}
+              searchQuery={collectionSearch}
+              onSearchChange={setCollectionSearch}
+              filterConfig={collectionFilterCfg}
             />
 
             <CollectionProductGrid
@@ -780,6 +938,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
               hasActiveFilters={hasActiveFilters}
               onClearFilters={resetFilters}
               onOpenMobileFilters={() => setMobileFilterOpen(true)}
+              showSortDropdown={collectionFilterCfg.showSortDropdown}
             />
           </div>
         </div>
