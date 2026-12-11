@@ -7,9 +7,11 @@ import { stripRichFormatting } from '../../utils/richText.ts';
 import { ProductCard } from '../common/ProductCard.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
+  getVisibleStationeryCategories,
   isStationeryCollection,
   isStationeryProduct,
   isStationeryProductHiddenByCategory,
+  normalizeStationerySlug,
 } from '../../data/stationeryCatalog.ts';
 import { resolveSearchFilterSettings } from '../../utils/searchFiltersConfig.ts';
 
@@ -86,6 +88,70 @@ export const FeaturedShopProductsSection: React.FC = () => {
       )
       .slice(0, 4);
   }, [collections, settings?.searchFilterSettings?.wallpapers?.hiddenThemeSlugs]);
+
+  const homeStationeryCollections = useMemo(() => {
+    const fallbackCoverBySlug: Record<string, string> = {
+      'digital-notes': '/src/assets/images/stationery_notes_journal_1794967640146.jpg',
+      'digital-journals': '/src/assets/images/stationery_notes_journal_1794967640146.jpg',
+      'calendars-schedules': '/src/assets/images/stationery_planner_calendar_1794967641000.jpg',
+      'to-do-lists': '/src/assets/images/stationery_planner_calendar_1794967641000.jpg',
+      'habit-mood-trackers': '/src/assets/images/stationery_trackers_budget_1794967641815.jpg',
+      'digital-stickers': '/src/assets/images/stationery_digital_stickers_1794967641996.jpg',
+      'budget-planners': '/src/assets/images/stationery_trackers_budget_1794967641815.jpg',
+    };
+
+    const visibleCats = getVisibleStationeryCategories(settings?.stationeryCategoryVisibility);
+    const stationeryProds = published.filter((p) => isStationeryProduct(p));
+
+    const categoryCards = visibleCats.map((cat) => {
+      const catProds = stationeryProds.filter(
+        (p) => normalizeStationerySlug(p.category) === cat.id
+      );
+      const customCol = collections.find(
+        (c) => normalizeStationerySlug(c.slug) === cat.slug && c.status !== 'draft'
+      );
+      return {
+        id: cat.id,
+        slug: cat.slug,
+        name: cat.label,
+        coverImage:
+          customCol?.coverImage ||
+          catProds[0]?.images?.[0] ||
+          fallbackCoverBySlug[cat.id] ||
+          '/src/assets/images/stationery_notes_journal_1794967640146.jpg',
+        productCount: catProds.length,
+        isNew: Boolean(customCol?.isNew || catProds.some((p) => p.isNew)),
+        isLimitedEdition: Boolean(customCol?.isLimitedEdition),
+      };
+    });
+
+    const knownSlugs = new Set(categoryCards.map((c) => c.slug.toLowerCase()));
+    const extraCustomStationery = collections
+      .filter(
+        (c) =>
+          c.collectionType === 'stationery' &&
+          c.status !== 'draft' &&
+          c.slug.toLowerCase() !== DIGITAL_STATIONERY_COLLECTION_SLUG &&
+          c.id.toLowerCase() !== 'col-digital-stationery' &&
+          !knownSlugs.has(c.slug.toLowerCase())
+      )
+      .map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        coverImage:
+          c.coverImage || '/src/assets/images/stationery_notes_journal_1794967640146.jpg',
+        productCount:
+          c.productCount ??
+          stationeryProds.filter(
+            (p) => p.collectionId === c.id || normalizeStationerySlug(p.category) === normalizeStationerySlug(c.slug)
+          ).length,
+        isNew: Boolean(c.isNew),
+        isLimitedEdition: Boolean(c.isLimitedEdition),
+      }));
+
+    return [...categoryCards, ...extraCustomStationery].slice(0, 4);
+  }, [published, collections, settings?.stationeryCategoryVisibility]);
 
   if (published.length === 0) return null;
 
@@ -205,27 +271,76 @@ export const FeaturedShopProductsSection: React.FC = () => {
               ))}
             </div>
 
-            {/* Digital Stationery Studio shortcut card */}
-            <div className="pt-2">
+            {/* Digital Stationery Studio Collections Display */}
+          </div>
+        )}
+
+        {homeStationeryCollections.length > 0 && (
+          <div className="pt-8 border-t border-[#EAE1DA] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Desk &amp; iPad Goods</span>
+                </div>
+                <h3 className="font-heading font-semibold text-xl sm:text-2xl text-[#26201F]">
+                  Digital Stationery
+                </h3>
+                <p className="text-xs sm:text-sm text-[#7A6F6B]">
+                  Cozy digital notebooks, planners, checklists, and hand-drawn sticker sets.
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => navigateTo('collections', DIGITAL_STATIONERY_COLLECTION_SLUG)}
-                className="group text-left p-5 sm:p-6 rounded-2xl bg-[#FAF5F0] hover:bg-[#FCF5E8] border border-[#EAE1DA] flex items-center justify-between gap-4 transition-colors cursor-pointer w-full"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B04E45] hover:text-[#913D36] transition-colors cursor-pointer self-start sm:self-end"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#B04E45]">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Desk &amp; iPad Goods</span>
-                  </div>
-                  <h4 className="font-heading font-semibold text-base text-[#26201F]">
-                    Digital Stationery Studio
-                  </h4>
-                  <p className="text-xs text-[#7A6F6B]">
-                    Planners, cozy digital notebooks, sticker sheets &amp; printable journaling templates.
-                  </p>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#7A6F6B] group-hover:text-[#B04E45] group-hover:translate-x-0.5 transition-all shrink-0" />
+                <span>Browse All Stationery</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {homeStationeryCollections.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => navigateTo('collections', c.slug)}
+                  className="group text-left bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] hover:border-[#D4CCC3] overflow-hidden hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#FAF5F0] relative">
+                    <img
+                      src={c.coverImage}
+                      alt={stripRichFormatting(c.name)}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                    />
+                    {c.isNew && (
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#B04E45] text-white shadow-xs">
+                        NEW
+                      </span>
+                    )}
+                    {c.isLimitedEdition && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#26201F] text-white shadow-xs">
+                        LIMITED
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2.5">
+                    <div className="min-w-0 space-y-0.5">
+                      <h4 className="font-heading font-semibold text-sm sm:text-base text-[#26201F] group-hover:text-[#B04E45] transition-colors truncate">
+                        <FormattedText text={c.name} inline disableLinks />
+                      </h4>
+                      <p className="text-[11px] sm:text-xs text-[#7A6F6B]">
+                        {c.productCount ?? 0} {(c.productCount ?? 0) === 1 ? 'design' : 'designs'}
+                      </p>
+                    </div>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FAF5F0] group-hover:bg-[#FDF1EE] flex items-center justify-center shrink-0 transition-colors">
+                      <ArrowRight className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#B04E45] group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         )}
