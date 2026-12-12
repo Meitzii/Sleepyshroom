@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Menu, Search, ShoppingBag, User, X, ArrowRight, Globe, ChevronDown, Check } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
 import { CheumeitziiLogoIcon } from './common/Icons.tsx';
+import { OptimizedImage } from './common/OptimizedImage.tsx';
 import { SUPPORTED_CURRENCIES } from '../utils/currency.ts';
 import { isStationeryProductHiddenByCategory } from '../data/stationeryCatalog.ts';
 
@@ -295,9 +296,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMenu }) => {
                           onClick={() => handleSelectProduct(prod.slug)}
                           className="w-full flex items-center gap-3 p-2 text-left rounded-xl hover:bg-[#F6F4F1] transition-colors group cursor-pointer"
                         >
-                          <img
+                          <OptimizedImage
                             src={prod.images[0]}
                             alt={prod.title}
+                            variant="thumb"
+                            loading="eager"
+                            width={40}
+                            height={40}
                             className="w-10 h-10 object-cover rounded-lg shrink-0 border border-[#EAE6E1]"
                           />
                           <div className="min-w-0 flex-1">

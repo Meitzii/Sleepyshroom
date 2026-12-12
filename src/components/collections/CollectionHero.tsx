@@ -3,6 +3,7 @@ import { Sparkles, Home, ChevronRight, Layers, Smartphone, Monitor } from 'lucid
 import type { Collection } from '../../types/index.ts';
 import { useShop } from '../../context/ShopContext.tsx';
 import { FormattedText } from '../common/FormattedText.tsx';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 
 interface CollectionHeroProps {
   collection: Collection;
@@ -124,11 +125,15 @@ export const CollectionHero: React.FC<CollectionHeroProps> = ({ collection, tota
 
           {/* Right Column: Theme Banner Artwork */}
           <div className="lg:col-span-5 relative min-h-[260px] sm:min-h-[340px] lg:min-h-full bg-neutral-100 overflow-hidden">
-            <img
+            <OptimizedImage
               src={heroImage}
               alt={collection.name}
-              className="w-full h-full object-cover object-center select-none"
+              variant="hero"
               loading="eager"
+              fetchPriority="high"
+              fallbackWidth={1280}
+              fallbackHeight={800}
+              className="w-full h-full object-cover object-center select-none"
             />
             {/* Subtle bottom gradient shadow */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 
 export const DigitalStationeryFeatureSection: React.FC = () => {
   const { navigateTo } = useShop();
@@ -70,11 +71,14 @@ export const DigitalStationeryFeatureSection: React.FC = () => {
 
               {/* Right Column: Cozy Digital Stationery Illustration */}
               <div className="md:col-span-7 order-1 md:order-2 relative aspect-16/10 bg-[#FCF3E2] border-b md:border-b-0 md:border-l border-[#EADCC8]/70 overflow-hidden">
-                <img
+                <OptimizedImage
                   src="/src/assets/images/stationery_homepage_feature_1794968172632.jpg"
                   alt="Cozy hand-drawn digital stationery illustration with open notebook, twine-tied paper sheets, wooden pen, stars, and little woodland mushrooms"
+                  variant="hero"
+                  loading="eager"
+                  fallbackWidth={1280}
+                  fallbackHeight={714}
                   className="w-full h-full object-cover"
-                  loading="lazy"
                 />
               </div>
             </div>

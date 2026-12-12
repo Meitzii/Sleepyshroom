@@ -21,6 +21,7 @@ import { parseJsonResponse, getOptionalSupabaseAuthHeader } from '../utils/apiCl
 import { formatOrderMoney } from '../utils/currency.ts';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { FormattedText } from '../components/common/FormattedText.tsx';
+import { OptimizedImage } from '../components/common/OptimizedImage.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
 
 export const CustomerAccountPage: React.FC = () => {
@@ -728,9 +729,13 @@ export const CustomerAccountPage: React.FC = () => {
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex items-center gap-4">
-                            <img
+                            <OptimizedImage
                               src={item.image}
                               alt={stripRichFormatting(item.title)}
+                              variant="thumb"
+                              loading="eager"
+                              width={64}
+                              height={64}
                               className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EADCC8]"
                             />
                             <div>
@@ -781,9 +786,13 @@ export const CustomerAccountPage: React.FC = () => {
                                     className="flex items-center justify-between gap-2 p-2.5 bg-[#FFFCF7] rounded-xl border border-[#EADCC8]"
                                   >
                                     <div className="flex items-center gap-2.5 min-w-0">
-                                      <img
+                                      <OptimizedImage
                                         src={child.images[0]}
                                         alt={stripRichFormatting(child.title)}
+                                        variant="thumb"
+                                        loading="eager"
+                                        width={36}
+                                        height={36}
                                         className="w-9 h-9 rounded-lg object-cover border border-[#EADCC8] shrink-0"
                                       />
                                       <div className="min-w-0">

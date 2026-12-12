@@ -72,14 +72,14 @@ const MainLayout: React.FC = () => {
                 <HeroSection />
               </ScrollReveal>
             )}
-            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+            <ScrollReveal direction="up" distance={12} durationMs={450} initialVisible={true}>
               <FeaturedShopProductsSection />
             </ScrollReveal>
-            <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+            <ScrollReveal direction="up" distance={12} durationMs={450} initialVisible={true}>
               <CommissionsPreviewSection />
             </ScrollReveal>
             {settings?.showBrandIntro !== false && (
-              <ScrollReveal direction="up" distance={18} durationMs={600} threshold={0.08}>
+              <ScrollReveal direction="up" distance={12} durationMs={450} initialVisible={true}>
                 <BrandIntroSection />
               </ScrollReveal>
             )}

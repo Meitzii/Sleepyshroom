@@ -12,6 +12,7 @@ import { useShop } from '../context/ShopContext.tsx';
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { SocialPlatformIcon } from '../components/common/Icons.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
+import { OptimizedImage } from '../components/common/OptimizedImage.tsx';
 import { getVisibleSocialPlatforms } from '../utils/socialMedia.ts';
 import { resolveSearchFilterSettings } from '../utils/searchFiltersConfig.ts';
 import type { ArtworkCategory, PortfolioArtwork } from '../types/index.ts';
@@ -140,9 +141,14 @@ export const ExplorePage: React.FC = () => {
             <div className="lg:col-span-5">
               <div className="p-2 bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] shadow-xs">
                 <div className="rounded-2xl overflow-hidden bg-[#FAF5F0] aspect-4/3">
-                  <img
+                  <OptimizedImage
                     src="/src/assets/images/cheumeitzii_hero_studio_1796613191897.jpg"
                     alt="Cheumeitzii Illustration Desk"
+                    variant="hero"
+                    loading="eager"
+                    fetchPriority="high"
+                    fallbackWidth={1280}
+                    fallbackHeight={714}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -332,6 +338,8 @@ export const ExplorePage: React.FC = () => {
               <ProtectedArtworkPreview
                 src={lightboxArtwork.imageUrl}
                 alt={lightboxArtwork.title}
+                variant="hero"
+                fetchPriority="high"
                 watermarkOpacity={0.18}
                 showWatermark={true}
                 containerClassName="relative max-h-[72vh] w-full flex items-center justify-center select-none"

@@ -19,6 +19,7 @@ import {
 import { useShop } from '../context/ShopContext.tsx';
 import { ProductCard } from '../components/common/ProductCard.tsx';
 import { ProtectedArtworkPreview } from '../components/common/ProtectedArtworkPreview.tsx';
+import { OptimizedImage } from '../components/common/OptimizedImage.tsx';
 import { FormattedText } from '../components/common/FormattedText.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
 import { ProductReviewsSection } from '../components/product/ProductReviewsSection.tsx';
@@ -229,6 +230,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                         <ProtectedArtworkPreview
                           src={activeImage}
                           alt={plainProductTitle}
+                          variant="hero"
+                          fetchPriority="high"
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -257,6 +260,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                         <ProtectedArtworkPreview
                           src={activeImage}
                           alt={plainProductTitle}
+                          variant="hero"
+                          fetchPriority="high"
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -277,6 +282,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                         <ProtectedArtworkPreview
                           src={activeImage}
                           alt={plainProductTitle}
+                          variant="hero"
+                          fetchPriority="high"
                           watermarkOpacity={0.24}
                           showWatermark={true}
                           className="w-full h-full object-cover"
@@ -297,6 +304,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                 <ProtectedArtworkPreview
                   src={activeImage}
                   alt={plainProductTitle}
+                  variant="hero"
+                  fetchPriority="high"
                   watermarkOpacity={0.22}
                   showWatermark={true}
                   containerClassName="relative inline-block max-w-full overflow-hidden rounded-2xl border border-[#EADCC8]/80 bg-[#FFFCF7] shadow-sm select-none"
@@ -580,9 +589,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                             className="w-full flex items-center justify-between gap-2 p-2 rounded-lg bg-[#FFFFFF] hover:bg-neutral-50 border border-neutral-200 text-left transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <img
+                              <OptimizedImage
                                 src={child.images[0]}
                                 alt={child.title}
+                                variant="thumb"
+                                loading="eager"
+                                width={32}
+                                height={32}
                                 className="w-8 h-8 rounded object-cover border border-neutral-200 shrink-0"
                               />
                               <span className="font-bold text-[#292929] truncate">{child.title}</span>

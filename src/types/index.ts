@@ -240,6 +240,26 @@ export interface SearchFilterSettings {
   };
 }
 
+export interface AboutPortfolioItem {
+  id: string;
+  title: string;
+  imageUrl: string;
+  sortOrder: number;
+}
+
+export interface AboutPortfolioCategory {
+  id: string;
+  name: string;
+  visible: boolean;
+  sortOrder: number;
+  items: AboutPortfolioItem[];
+}
+
+export interface AboutPortfolioSettings {
+  sectionTitle?: string;
+  categories: AboutPortfolioCategory[];
+}
+
 export interface WebsiteSettings {
   storeName: string;
   tagline: string;
@@ -261,6 +281,7 @@ export interface WebsiteSettings {
   showBrandIntro: boolean;
   stationeryCategoryVisibility?: Partial<Record<StationeryCategorySlug, boolean>>;
   searchFilterSettings?: SearchFilterSettings;
+  aboutPortfolio?: AboutPortfolioSettings;
   paymentProviders: {
     paypalEnabled: boolean;
     paypalAllowCards: boolean;

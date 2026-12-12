@@ -27,6 +27,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext.tsx';
+import { OptimizedImage } from '../components/common/OptimizedImage.tsx';
 import type { Order, PaymentProviderKey } from '../types/index.ts';
 import {
   parseJsonResponse,
@@ -1545,9 +1546,13 @@ export const CheckoutPage: React.FC = () => {
                       return (
                         <div key={item.product.id} className="p-3.5 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <img
+                            <OptimizedImage
                               src={item.product.images[0]}
                               alt={item.product.title}
+                              variant="thumb"
+                              loading="eager"
+                              width={44}
+                              height={44}
                               referrerPolicy="no-referrer"
                               className="w-11 h-11 object-cover rounded-xl border border-[#EADCC8] shrink-0"
                             />

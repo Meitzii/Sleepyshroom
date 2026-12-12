@@ -787,14 +787,70 @@ app.post('/api/webhooks/paypal', express.raw({ type: '*/*', limit: '2mb' }), asy
   }
 });
 
+// Static image & thumbnail browser caching helpers
+const THUMBS_DIR = path.join(__dirname, 'public', 'thumbs');
+
+const setImageAssetHeaders = (res: Response, filePath: string, immutable = false) => {
+  const lower = filePath.toLowerCase();
+  if (lower.endsWith('.avif')) {
+    res.setHeader('Content-Type', 'image/avif');
+  } else if (lower.endsWith('.webp')) {
+    res.setHeader('Content-Type', 'image/webp');
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (immutable) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (/\.(avif|webp|jpe?g|png|gif|svg|ico)$/i.test(lower)) {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+  }
+};
+
 // Middleware
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use('/uploads', express.static(UPLOADS_DIR));
-app.use('/wallpapers', express.static(path.join(__dirname, 'public', 'wallpapers')));
-app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
-app.use('/src/assets/images', express.static(path.join(__dirname, 'public', 'src', 'assets', 'images')));
-app.use('/src/assets/images', express.static(path.join(__dirname, 'src', 'assets', 'images')));
+app.use(
+  '/thumbs',
+  express.static(THUMBS_DIR, {
+    maxAge: '1y',
+    immutable: true,
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, true),
+  })
+);
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR, {
+    maxAge: '7d',
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, false),
+  })
+);
+app.use(
+  '/wallpapers',
+  express.static(path.join(__dirname, 'public', 'wallpapers'), {
+    maxAge: '7d',
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, false),
+  })
+);
+app.use(
+  '/images',
+  express.static(path.join(__dirname, 'public', 'images'), {
+    maxAge: '7d',
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, false),
+  })
+);
+app.use(
+  '/src/assets/images',
+  express.static(path.join(__dirname, 'public', 'src', 'assets', 'images'), {
+    maxAge: '7d',
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, false),
+  })
+);
+app.use(
+  '/src/assets/images',
+  express.static(path.join(__dirname, 'src', 'assets', 'images'), {
+    maxAge: '7d',
+    setHeaders: (res, filePath) => setImageAssetHeaders(res, filePath, false),
+  })
+);
 
 // API ROUTES
 
@@ -1780,8 +1836,24 @@ async function startServer() {
   let viteServer: Awaited<ReturnType<typeof createViteServer>> | null = null;
 
   if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    app.use(
+      express.static(path.join(__dirname, 'dist'), {
+        setHeaders: (res, filePath) => {
+          const normalized = filePath.replace(/\\/g, '/').toLowerCase();
+          if (normalized.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+            return;
+          }
+          if (normalized.includes('/thumbs/') || normalized.includes('/assets/')) {
+            setImageAssetHeaders(res, filePath, true);
+            return;
+          }
+          setImageAssetHeaders(res, filePath, false);
+        },
+      })
+    );
     app.get('*', (_req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   } else {

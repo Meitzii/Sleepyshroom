@@ -5,6 +5,7 @@ import { EmptyCartIllustration, PaymentBadges } from '../common/Icons.tsx';
 import { FormattedText } from '../common/FormattedText.tsx';
 import { stripRichFormatting } from '../../utils/richText.ts';
 import { calculateCheckoutBreakdown, formatUsd } from '../../utils/currency.ts';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -91,9 +92,13 @@ export const CartDrawer: React.FC = () => {
                 className="flex items-start gap-4 p-3.5 bg-[#FAF5F0] rounded-2xl border border-[#EAE1DA] relative group"
               >
                 {/* Thumbnail */}
-                <img
+                <OptimizedImage
                   src={item.product.images[0]}
                   alt={stripRichFormatting(item.product.title)}
+                  variant="thumb"
+                  loading="eager"
+                  width={64}
+                  height={64}
                   className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EAE1DA]"
                 />
 

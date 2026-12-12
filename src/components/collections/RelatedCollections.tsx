@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Collection } from '../../types/index.ts';
 import { useShop } from '../../context/ShopContext.tsx';
 import { SectionHeading } from '../common/SectionHeading.tsx';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 
 interface RelatedCollectionsProps {
   collections: Collection[];
@@ -41,9 +42,13 @@ export const RelatedCollections: React.FC<RelatedCollectionsProps> = ({ collecti
               className="group text-left bg-[#FFFFFF] rounded-3xl border border-neutral-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col cursor-pointer"
             >
               <div className="aspect-16/10 w-full overflow-hidden bg-neutral-100 relative">
-                <img
+                <OptimizedImage
                   src={col.coverImage}
                   alt={col.name}
+                  variant="thumb"
+                  loading="eager"
+                  fallbackWidth={640}
+                  fallbackHeight={400}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 {col.isNew && (

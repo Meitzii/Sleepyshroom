@@ -42,9 +42,10 @@ export const FreeWallpapersSection: React.FC = () => {
             <ScrollReveal
               key={product.id}
               direction="up"
-              distance={18}
-              delayMs={idx * 100}
-              durationMs={600}
+              distance={12}
+              delayMs={idx * 60}
+              durationMs={450}
+              initialVisible={true}
             >
               <ProductCard
                 product={product}

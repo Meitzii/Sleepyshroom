@@ -52,11 +52,13 @@ import { NewsletterEmailsAdminPanel } from '../components/admin/NewsletterEmails
 import { ReviewsFaqsAdminPanel } from '../components/admin/ReviewsFaqsAdminPanel.tsx';
 import { PortfolioCommissionsAdminPanel } from '../components/admin/PortfolioCommissionsAdminPanel.tsx';
 import { SearchFilterSettingsPanel } from '../components/admin/SearchFilterSettingsPanel.tsx';
+import { AboutPortfolioSettingsPanel } from '../components/admin/AboutPortfolioSettingsPanel.tsx';
 import { ImageUploadField } from '../components/admin/ImageUploadField.tsx';
 import { RichTextField } from '../components/admin/RichTextField.tsx';
 import { FormattedText } from '../components/common/FormattedText.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
 import { resolveSearchFilterSettings } from '../utils/searchFiltersConfig.ts';
+import { resolveAboutPortfolioSettings } from '../utils/aboutPortfolioConfig.ts';
 import {
   PaypalIcon,
   GooglePayIcon,
@@ -143,6 +145,9 @@ export const AdminDashboard: React.FC = () => {
       ),
       searchFilterSettings: resolveSearchFilterSettings(
         src.searchFilterSettings ?? base.searchFilterSettings
+      ),
+      aboutPortfolio: resolveAboutPortfolioSettings(
+        src.aboutPortfolio ?? base.aboutPortfolio
       ),
       announcements: src.announcements ?? base.announcements,
     };
@@ -1886,19 +1891,36 @@ export const AdminDashboard: React.FC = () => {
                     Update your portrait photo and introduction displayed on the About Me page.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleSaveSettings}
-                  disabled={savingSettings}
-                  className="px-4 py-2 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-                >
-                  {savingSettings ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Save className="w-3.5 h-3.5" />
-                  )}
-                  <span>Save About &amp; Homepage</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('settings');
+                      setTimeout(() => {
+                        document
+                          .getElementById('admin-creative-portfolio')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 80);
+                    }}
+                    className="px-3.5 py-2 bg-white hover:bg-[#FCF3E2] text-[#26201F] border border-[#E8C9C1] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Palette className="w-3.5 h-3.5 text-[#A64B3C]" />
+                    <span>Manage Creative Portfolio</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveSettings}
+                    disabled={savingSettings}
+                    className="px-4 py-2 bg-[#A64B3C] hover:bg-[#8E3E30] text-[#FFFCF7] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    {savingSettings ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Save className="w-3.5 h-3.5" />
+                    )}
+                    <span>Save About &amp; Homepage</span>
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -2684,6 +2706,16 @@ export const AdminDashboard: React.FC = () => {
                 savingSettings={savingSettings}
                 onToggleStationeryCategory={handleToggleStationeryCategory}
                 togglingCategoryId={togglingCategoryId}
+              />
+            </div>
+
+            <div className="border-t border-[#E8C9C1]/50 pt-6">
+              <AboutPortfolioSettingsPanel
+                settings={settings}
+                getToken={getFreshAdminToken}
+                onChangeSettings={setSettings}
+                onSaveSettings={handleSaveSettings}
+                savingSettings={savingSettings}
               />
             </div>
 

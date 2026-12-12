@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheumeitziiLogoIcon } from './Icons.tsx';
 import { useShop } from '../../context/ShopContext.tsx';
+import { OptimizedImage, type ImageVariantTier } from './OptimizedImage.tsx';
 
 interface ProtectedArtworkPreviewProps {
   src: string;
@@ -12,6 +13,10 @@ interface ProtectedArtworkPreviewProps {
   watermarkType?: 'diagonal' | 'center' | 'corner';
   enableDeterrence?: boolean;
   loading?: 'lazy' | 'eager';
+  variant?: ImageVariantTier;
+  width?: number;
+  height?: number;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 /**
@@ -36,7 +41,11 @@ export const ProtectedArtworkPreview: React.FC<ProtectedArtworkPreviewProps> = (
   watermarkOpacity,
   watermarkType,
   enableDeterrence,
-  loading = 'lazy',
+  loading = 'eager',
+  variant = 'thumb',
+  width,
+  height,
+  fetchPriority,
 }) => {
   const { settings } = useShop();
   const protection = settings?.artworkProtection;
@@ -82,11 +91,15 @@ export const ProtectedArtworkPreview: React.FC<ProtectedArtworkPreviewProps> = (
         WebkitTouchCallout: 'none',
       }}
     >
-      {/* Underlying Image Element */}
-      <img
+      {/* Underlying Optimized Image Element */}
+      <OptimizedImage
         src={src}
         alt={alt}
+        variant={variant}
+        width={width}
+        height={height}
         loading={loading}
+        fetchPriority={fetchPriority}
         draggable={false}
         onDragStart={handleDragStart}
         className={`${className} select-none pointer-events-none transition-transform duration-500`}

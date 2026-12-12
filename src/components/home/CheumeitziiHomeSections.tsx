@@ -5,6 +5,7 @@ import { SectionHeading } from '../common/SectionHeading.tsx';
 import { FormattedText } from '../common/FormattedText.tsx';
 import { stripRichFormatting } from '../../utils/richText.ts';
 import { ProductCard } from '../common/ProductCard.tsx';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 import {
   DIGITAL_STATIONERY_COLLECTION_SLUG,
   getVisibleStationeryCategories,
@@ -238,9 +239,13 @@ export const FeaturedShopProductsSection: React.FC = () => {
                   className="group text-left bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] hover:border-[#D4CCC3] overflow-hidden hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#FAF5F0] relative">
-                    <img
+                    <OptimizedImage
                       src={c.coverImage || '/src/assets/images/theme_mushroom_dreams_1794020165115.jpg'}
                       alt={stripRichFormatting(c.name)}
+                      variant="thumb"
+                      loading="eager"
+                      fallbackWidth={640}
+                      fallbackHeight={357}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
                     />
                     {c.isNew && (
@@ -310,9 +315,13 @@ export const FeaturedShopProductsSection: React.FC = () => {
                   className="group text-left bg-[#FFFFFF] rounded-2xl border border-[#EAE1DA] hover:border-[#D4CCC3] overflow-hidden hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#FAF5F0] relative">
-                    <img
+                    <OptimizedImage
                       src={c.coverImage}
                       alt={stripRichFormatting(c.name)}
+                      variant="thumb"
+                      loading="eager"
+                      fallbackWidth={640}
+                      fallbackHeight={478}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
                     />
                     {c.isNew && (
@@ -405,9 +414,13 @@ export const CommissionsPreviewSection: React.FC = () => {
               className="group text-left bg-[#FFFFFF] rounded-2xl border border-[#EAE6E1] hover:border-[#D4CCC3] overflow-hidden hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col"
             >
               <div className="aspect-square w-full overflow-hidden bg-[#F7F5F2]">
-                <img
+                <OptimizedImage
                   src={pkg.sampleImages?.[0] || '/src/assets/images/commission_chibi_ych_1796613191819.jpg'}
                   alt={`${stripRichFormatting(pkg.title)} sample`}
+                  variant="thumb"
+                  loading="eager"
+                  fallbackWidth={640}
+                  fallbackHeight={640}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
                 />
               </div>

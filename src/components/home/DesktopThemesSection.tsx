@@ -40,9 +40,10 @@ export const DesktopThemesSection: React.FC = () => {
             <ScrollReveal
               key={product.id}
               direction="up"
-              distance={18}
-              delayMs={idx * 75}
-              durationMs={600}
+              distance={12}
+              delayMs={idx * 45}
+              durationMs={450}
+              initialVisible={true}
             >
               <ProductCard product={product} orientation="landscape" />
             </ScrollReveal>

@@ -161,6 +161,83 @@ export const initialSettings: WebsiteSettings = {
     "designInspiration": "Inspired by gentle Japanese stationery, quiet rainy mornings, fairy-tale moss gardens, and the warmth of a hot cup of tea. Every digital download is crafted with care, high pixel density, and subtle grain textures that feel like real paper.",
     "profileImage": "/src/assets/images/theme_sleepy_garden_1794020165839.jpg"
   },
+  "aboutPortfolio": {
+    "sectionTitle": "Creative Portfolio",
+    "categories": [
+      {
+        "id": "illustrations",
+        "name": "Illustrations",
+        "visible": true,
+        "sortOrder": 1,
+        "items": [
+          {
+            "id": "abp-ill-1",
+            "title": "Clover Meadow Sketchbook Afternoon",
+            "imageUrl": "/src/assets/images/portfolio_character_meadow_1796613191770.jpg",
+            "sortOrder": 1
+          },
+          {
+            "id": "abp-ill-2",
+            "title": "Twilight Camellia Portrait",
+            "imageUrl": "/src/assets/images/commission_custom_icon_1796613192656.jpg",
+            "sortOrder": 2
+          },
+          {
+            "id": "abp-ill-3",
+            "title": "Goodnight Crescent Chibi",
+            "imageUrl": "/src/assets/images/commission_chibi_ych_1796613191819.jpg",
+            "sortOrder": 3
+          }
+        ]
+      },
+      {
+        "id": "gfx",
+        "name": "GFX",
+        "visible": true,
+        "sortOrder": 2,
+        "items": [
+          {
+            "id": "abp-gfx-1",
+            "title": "Strawberry Milk Bear Hoodie GFX",
+            "imageUrl": "/src/assets/images/commission_roblox_gfx_1796613192999.jpg",
+            "sortOrder": 1
+          },
+          {
+            "id": "abp-gfx-2",
+            "title": "Starlit Mushroom Studio Render",
+            "imageUrl": "/src/assets/images/theme_mushroom_dreams_1794020165115.jpg",
+            "sortOrder": 2
+          }
+        ]
+      },
+      {
+        "id": "graphic-design",
+        "name": "Graphic Design",
+        "visible": true,
+        "sortOrder": 3,
+        "items": [
+          {
+            "id": "abp-gd-1",
+            "title": "Cozy Desk Stationery Suite",
+            "imageUrl": "/src/assets/images/stationery_homepage_feature_1794968172632.jpg",
+            "sortOrder": 1
+          },
+          {
+            "id": "abp-gd-2",
+            "title": "Pastel Botanical Journal Layout",
+            "imageUrl": "/src/assets/images/stationery_notes_journal_1794967640146.jpg",
+            "sortOrder": 2
+          },
+          {
+            "id": "abp-gd-3",
+            "title": "Soft Meadow Sticker Sheet",
+            "imageUrl": "/src/assets/images/stationery_digital_stickers_1794967641996.jpg",
+            "sortOrder": 3
+          }
+        ]
+      }
+    ]
+  },
   "returnPolicy": {
     "title": "Digital Goods Return & Refund Policy",
     "lastUpdated": "December 2026",

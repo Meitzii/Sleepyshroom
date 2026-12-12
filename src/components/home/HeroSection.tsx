@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useShop } from '../../context/ShopContext.tsx';
+import { OptimizedImage } from '../common/OptimizedImage.tsx';
 
 export const HeroSection: React.FC = () => {
   const { navigateTo, commissionSettings, settings } = useShop();
@@ -82,13 +83,19 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="p-2.5 bg-[#FFFFFF] rounded-3xl border border-[#EAE1DA] shadow-sm">
               <div className="rounded-2xl overflow-hidden bg-[#FAF5F0] aspect-16/10">
-                <img
+                <OptimizedImage
                   src={heroImageSrc}
                   alt="Cheumeitzii cozy desk studio illustration by Mei.tzii"
+                  variant="hero"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                  fallbackWidth={1280}
+                  fallbackHeight={714}
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const img = e.currentTarget;
-                    if (!img.src.endsWith('cheumeitzii_hero_studio_1796613191897.jpg')) {
+                    if (!img.src.includes('cheumeitzii_hero_studio_1796613191897')) {
                       img.src = defaultHeroImage;
                     }
                   }}

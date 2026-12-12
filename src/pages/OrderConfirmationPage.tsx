@@ -34,6 +34,7 @@ import {
 import { SectionHeading } from '../components/common/SectionHeading.tsx';
 import { FormattedText } from '../components/common/FormattedText.tsx';
 import { stripRichFormatting } from '../utils/richText.ts';
+import { OptimizedImage } from '../components/common/OptimizedImage.tsx';
 
 interface OrderConfirmationPageProps {
   token: string;
@@ -721,9 +722,13 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <img
+                      <OptimizedImage
                         src={item.image}
                         alt={stripRichFormatting(item.title)}
+                        variant="thumb"
+                        loading="eager"
+                        width={64}
+                        height={64}
                         referrerPolicy="no-referrer"
                         className="w-16 h-16 object-cover rounded-xl shrink-0 border border-[#EADCC8]"
                       />
@@ -774,9 +779,13 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ to
                               className="flex items-center justify-between gap-2 p-2.5 bg-[#FCF3E2]/60 rounded-xl border border-[#EADCC8]"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <img
+                                <OptimizedImage
                                   src={child.images[0]}
                                   alt={stripRichFormatting(child.title)}
+                                  variant="thumb"
+                                  loading="eager"
+                                  width={36}
+                                  height={36}
                                   referrerPolicy="no-referrer"
                                   className="w-9 h-9 rounded-lg object-cover border border-[#EADCC8] shrink-0"
                                 />
